@@ -35,7 +35,9 @@ const FIELDS = {
   nrr_band: ["Net revenue retention", 30, ["under_100", "100_to_120", "over_120"]],
   tam_band: ["Addressable accounts", 30, ["under_500", "500_to_10000", "over_10000"]],
   deal_source: ["Main deal source", 30, ["referrals", "outbound", "partnerships", "inbound", "mixed"]],
-  geography: ["Primary market", 30, ["india", "us_eu", "middle_east", "apac", "global"]],
+  geography: ["Primary market", 30, ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other",
+    // Codes the form sent before 4 Dec 2026, kept so a page opened earlier still submits.
+    "us_eu", "middle_east", "apac"]],
   self_serve: ["Self-serve sign-up", 10, ["yes", "no"]],
   confirm_consultation: ["The confirmation box", 10, ["on"]]
 };
