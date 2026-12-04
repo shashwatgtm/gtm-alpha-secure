@@ -1,10 +1,12 @@
+import { readLimitedText } from "../lib/read-limited-text.js";
+import { epicInputs, hasEpicContext } from '../lib/epic-inputs.js';
 import { missingEvidence, copyEvidenceReview } from '../lib/input-evidence.js';
 import { readableAlpha, serviceRoadmap } from '../lib/alpha-reader.js';
 import { regionNotes } from '../lib/region-reader.js';
 import { regionalInputs, ROADMAP_REGION_LIMIT } from '../lib/region-adapter.js';
 import { readingGuide } from '../lib/reader-actions.js';
 import { softwareAdvice } from '../lib/software-policy.js';
-import { scoreEpic, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
+import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
@@ -199,6 +201,12 @@ function handleToolCall(name, rawArgs) {
   if (advice) return advice;
   const evidenceIssue = missingEvidence(rawArgs, TOOLS.find(t => t.name === name)?.inputSchema) || copyEvidenceReview(name, rawArgs);
   if (evidenceIssue) return evidenceIssue;
+  let interpretation;
+  if (name === "epic_audit") {
+    interpretation = epicInputs(rawArgs);
+    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage (pre-seed, seed, Series A to D+, growth, public or bootstrapped). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
+    rawArgs = interpretation.args;
+  }
   var args = escapeDeep(rawArgs);
   if (name === "gtm_consultation") {
     return GTM_CONSULTANT.generateConsultation(args);
@@ -206,6 +214,8 @@ function handleToolCall(name, rawArgs) {
     // Run 19 (D80, problem 8): the scores are unchanged; the company name given is echoed and, when the inputs name a
     // sector clearly, its buying committee and usual objections follow the scores (nothing is invented about the company).
     var audit = GTM_CONSULTANT.analyzeEPIC(Object.assign({}, args, { gtm_challenge: args.challenge || "" }));
+    if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
+    if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
     var named = typeof args.company_name === "string" ? args.company_name.trim() : "";
     var sv = detectVertical(args.industry, args.challenge, args.current_channels);
     return Object.assign(named ? { company: escapePiece(named) } : {}, audit, sv ? { sector_notes: sectorNotes(sv, named || args.challenge) } : {});
@@ -343,7 +353,7 @@ function normalizeToolArgs(tool, args) {
       if (typeof v === "string" && v.trim() === "") { if (!isRequired) delete out[key]; return; }
       var mapped = typeof v === "string" || typeof v === "number" ? matchChoice(key, p.enum, v) : null;
       if (mapped) out[key] = mapped;
-      else if (!isRequired) leaveOut(key, "the value given is not one of " + p.enum.join(", "));
+      else if (!isRequired && key !== "geography" && key !== "deal_source") leaveOut(key, "the value given is not one of " + p.enum.join(", "));
       return;
     }
     if (isRequired) return;
@@ -383,6 +393,10 @@ function belowMinimum(tool, args) {
   Object.keys(props).forEach(function(key) {
     var p = props[key], v = args[key];
     if (v === undefined || v === null) return;
+    if ((key === "geography" || key === "deal_source") && !p.enum.includes(v)) {
+      problems.push("choose " + key + " from: " + p.enum.join(", "));
+      return;
+    }
     if (Array.isArray(p.enum) && typeof v === "string" && p.enum.indexOf(v) === -1) { problems.push(key + " must be one of: " + p.enum.join(", ")); return; }
     // Run 12 R12-12 a (A5-4 d): a value of the wrong type is refused with the type it must be, as on the connectors.
     if (p.type === "string" && typeof v !== "string") { problems.push(key + " must be text"); return; }
@@ -432,9 +446,8 @@ export default async function handler(req, context) {
 
   var body;
   try {
-    var text = await req.text();
-    // Run 11 R11-A3-9 c: the limit counts bytes (UTF-8), not characters, so multi-byte text cannot pass 64 KB.
-    if (Buffer.byteLength(text, "utf8") > MAX_BODY) {
+    var text = await readLimitedText(req, MAX_BODY);
+    if (text === null) {
       return rpcError(null, -32600, "Invalid request: the request body is larger than 64 KB.", 413);
     }
     body = JSON.parse(text);
@@ -492,6 +505,22 @@ export default async function handler(req, context) {
         // Run 12 R12-12 a (A5-4 a): a name that is not text, or is longer than 100 characters, is never echoed back.
         if (typeof toolName !== "string" || toolName.length > 100) return toolError(id, "Unknown tool.");
         return toolError(id, "Unknown tool: " + escapeText(toolName) + ". Available tools: " + TOOLS.map(function(t) { return t.name; }).join(", ") + ".");
+      }
+      if (toolName === "generate_roadmap") {
+        const choices = tool.inputSchema.properties.timeframe.enum;
+        const values = [toolArgs.timeframe, toolArgs.horizon_days].filter(
+          value => value != null && !(typeof value === "string" && !value.trim())
+        );
+        const horizons = values.map(value => {
+          if (typeof value !== "string" && typeof value !== "number") return null;
+          const duration = String(value).normalize("NFKC").trim();
+          if (!/^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration)) return null;
+          return matchChoice("timeframe", choices, duration);
+        });
+        if (horizons.some(value => !value || value !== horizons[0])) {
+          return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+        }
+        if (horizons.length) toolArgs.timeframe = horizons[0];
       }
       var inputNotes = [];
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;

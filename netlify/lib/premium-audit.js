@@ -1,3 +1,4 @@
+import { readLimitedText } from "./read-limited-text.js";
 import { softwareAdvice } from './software-policy.js';
 // netlify/lib/premium-audit.js (served by netlify/functions/api.js at POST /api/premium-audit)
 // Owner decision 3 (25 September 2026): while GTM Alpha is free, the Premium Audit form delivers the report directly,
@@ -75,7 +76,7 @@ const lookOn = (html) => html.replace(/<html lang="en">/, '<html lang="en" class
 function messagePage(status, title, lines) {
   const csp = "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
   const body = `<!DOCTYPE html>
-<html lang="en" class="hx-look"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
+<html lang="en" class="hx-look"><head><meta name="googlebot-news" content="noindex"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex">
 <title>${esc(title)} | GTM Alpha</title>${STYLESHEETS}</head>
 <body>${SKIP}${HEADER}<main id="main" class="hx-wrap hx-message"><h1>${esc(title)}</h1>
 <ul>${lines.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
@@ -84,8 +85,8 @@ function messagePage(status, title, lines) {
 }
 
 async function readInput(req) {
-  const text = await req.text();
-  if (Buffer.byteLength(text, "utf8") > MAX_BODY) return { error: "too_large" };
+  const text = await readLimitedText(req, MAX_BODY);
+  if (text === null) return { error: "too_large" };
   const type = (req.headers.get("content-type") || "").toLowerCase();
   if (type.includes("application/json")) {
     try {
