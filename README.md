@@ -1,4 +1,4 @@
-# GTM Alpha MCP Server v1.3.22
+# GTM Alpha MCP Server v1.3.23
 
 [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-Listed-green)](https://registry.modelcontextprotocol.io)
 [![npm version](https://img.shields.io/npm/v/@shashwatgtmalpha/gtm-alpha-mcp-server)](https://www.npmjs.com/package/@shashwatgtmalpha/gtm-alpha-mcp-server)
@@ -77,7 +77,7 @@ Use the function declarations in gemini-functions.json:
 
 ## Tools and inputs
 
-Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-server 1.3.22 on 17 November 2026. Query `tools/list` for current descriptions. Tools analyze supplied data and leave business records unchanged. Hosted calls record usage metadata.
+Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-server 1.3.23 on 4 December 2026. Query `tools/list` for current descriptions. Tools analyze supplied data and leave business records unchanged. Hosted calls record usage metadata.
 
 | # | Tool | Title | What it does |
 |---|---|---|---|
@@ -101,7 +101,7 @@ Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-
 | `tam_accounts` | No | number (0 or more) | Optional. Number of addressable accounts (for example 2500) |
 | `self_serve` | No | boolean | Optional. true if customers can sign up and get value without talking to sales |
 | `deal_source` | No | one of: `referrals`, `outbound`, `partnerships`, `inbound`, `mixed` | Optional. Where the majority of deals come from |
-| `geography` | No | one of: `india`, `us_eu`, `middle_east`, `apac`, `global` | Optional. Primary market |
+| `geography` | No | one of: `india`, `southeast_asia`, `middle_east_africa`, `united_kingdom`, `united_states`, `western_europe`, `global`, `other` | Optional. Primary market (Middle East and Africa covers the Gulf states, North Africa, Nigeria and Kenya; United States is the US only; Europe is read as Western Europe; `other` gets no region adjustment) |
 | `current_channels` | No | string | Optional. What you do today (content, outbound, events, partnerships, PLG, community) |
 | `business_model` | No | one of: `saas`, `services`, `connectivity`, `transactions`, `marketplace`, `hardware_software`, `investment` | Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Read from your other inputs when left out |
 
@@ -119,7 +119,7 @@ Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-
 | `tam_accounts` | No | number (0 or more) | Optional. Number of addressable accounts (for example 2500) |
 | `self_serve` | No | boolean | Optional. true if customers can sign up and get value without talking to sales |
 | `deal_source` | No | one of: `referrals`, `outbound`, `partnerships`, `inbound`, `mixed` | Optional. Where the majority of deals come from |
-| `geography` | No | one of: `india`, `us_eu`, `middle_east`, `apac`, `global` | Optional. Primary market |
+| `geography` | No | one of: `india`, `southeast_asia`, `middle_east_africa`, `united_kingdom`, `united_states`, `western_europe`, `global`, `other` | Optional. Primary market (Middle East and Africa covers the Gulf states, North Africa, Nigeria and Kenya; United States is the US only; Europe is read as Western Europe; `other` gets no region adjustment) |
 | `current_channels` | No | string | Optional. What you do today (content, outbound, events, partnerships, PLG, community) |
 
 #### 3. GTM Roadmap (`generate_roadmap`)

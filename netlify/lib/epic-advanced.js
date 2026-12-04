@@ -122,6 +122,9 @@ export const ROADMAP_STEPS = {
 
 const STAGE_DEFAULTS = {
   seed: { label: "Pre-seed or Seed", scores: { E: 3, P: 4, I: 5, C: 2 } },
+  // Owner decision 2a (4 Dec 2026): Pre-Series A is its own stage, never Series A. The rubric has no Pre-Series A
+  // defaults, so this row starts from the Pre-seed or Seed scores and says so; no new figure is made up.
+  pre_series_a: { label: "Pre-Series A (Seed defaults)", scores: { E: 3, P: 4, I: 5, C: 2 } },
   series_a: { label: "Series A", scores: { E: 5, P: 5, I: 6, C: 4 } },
   series_b: { label: "Series B", scores: { E: 7, P: 5, I: 6, C: 6 } },
   series_c: { label: "Series C or later", scores: { E: 8, P: 4, I: 5, C: 7 } },
@@ -135,6 +138,7 @@ export function stageRow(stage) {
   const s = String(stage == null ? "" : stage).toLowerCase().trim();
   if (!s) return null;
   if (/bootstrap/.test(s)) return "bootstrapped";
+  if (/pre[\s_-]?series[\s_-]?a\b|\bpre[\s_-]?a\b/.test(s)) return "pre_series_a";
   if (/pre[\s_-]?seed|preseed|\bseed\b|\bidea\b|pre[\s_-]?launch|\bmvp\b|pre[\s_-]?revenue/.test(s)) return "seed";
   if (/series[\s_-]?a\b|early[\s_-]?traction/.test(s)) return "series_a";
   if (/series[\s_-]?[c-z]\b|series[\s_-]?c\+|\bscale|enterprise|mature|late[\s_-]?stage|\bipo\b|public/.test(s)) return "series_c";
@@ -215,14 +219,54 @@ function readSource(v) {
   return null;
 }
 
-function readGeo(v) {
-  const s = String(v == null ? "" : v).toLowerCase();
-  if (!s.trim()) return null;
-  if (/global|multi/.test(s)) return "global";
-  if (/india/.test(s)) return "india";
-  if (/middle[\s_-]?east|\bgcc\b|\buae\b|saudi/.test(s)) return "middle_east";
-  if (/apac|asia|singapore|australia|japan|sea\b/.test(s)) return "apac";
-  if (/\bus\b|usa|united states|north america|\beu\b|europe|\buk\b|us_eu|us[\s_-]?europe/.test(s)) return "us_eu";
+// Owner decision 2a (4 Dec 2026), the single region scope for every Helix tool:
+// - Africa means North Africa, Nigeria and Kenya only, read with the Middle East as one region (Middle East and Africa);
+// - "US", "United States" and "North America" mean the United States only (not Canada or Mexico);
+// - "UK" and "United Kingdom" are the same region;
+// - Europe means Western Europe only, never the EU as a whole;
+// - Southeast Asia is the Asia region (an "APAC" or "Asia" answer is read as Southeast Asia).
+// A named place outside these regions gets no geography adjustment and a note, never another region's adjustment.
+export const SERVED_REGIONS = "India, Southeast Asia, Middle East and Africa (North Africa, Nigeria, Kenya), United Kingdom, United States and Western Europe";
+export const GEO_RULES = {
+  india: { rule: "India B2B", change: { E: 1, C: 1 } },
+  middle_east_africa: { rule: "Middle East and Africa (Gulf states, North Africa, Nigeria, Kenya)", change: { E: 2 } },
+  southeast_asia: { rule: "Southeast Asia", change: { E: 1 } },
+  united_kingdom: { rule: "United Kingdom", change: { I: 1 } },
+  united_states: { rule: "United States", change: { I: 1 } },
+  western_europe: { rule: "Western Europe", change: { I: 1 } },
+  us_uk_western_europe: { rule: "United States, United Kingdom or Western Europe", change: { I: 1 } }
+};
+const GEO_CODES = { india: "india", southeast_asia: "southeast_asia", middle_east_africa: "middle_east_africa", united_kingdom: "united_kingdom",
+  united_states: "united_states", western_europe: "western_europe", global: "global", other: "other",
+  // Codes sent before 4 Dec 2026 by older forms and clients.
+  us_eu: "us_uk_western_europe", middle_east: "middle_east_africa", apac: "southeast_asia",
+  // Set by the challenge reader when the US, UK and Western Europe are named together (one shared adjustment).
+  us_uk_western_europe: "us_uk_western_europe" };
+const OUTSIDE = /south[\s-]?africa|sub[\s-]?saharan|\bghana\b|ethiopia|tanzania|uganda|rwanda|\bcanada\b|\bmexico\b|latin[\s-]?america|\blatam\b|south[\s-]?america|central[\s-]?america|\bamericas\b|brazil|argentina|\bchile\b|colombia|\bperu\b|australia|new[\s-]?zealand|\banz\b|japan|china|korea|taiwan|hong[\s-]?kong|eastern[\s-]?europe|central[\s-]?(?:and[\s-]?)?eastern[\s-]?europe|\bcee\b|russia|ukraine|poland|romania|pakistan|bangladesh|sri[\s-]?lanka|central[\s-]?asia/;
+const MEA = /middle[\s-]?east|\bmena\b|\bmea\b|\bgcc\b|\bgulf\b|\buae\b|emirates|dubai|abu[\s-]?dhabi|saudi|\bksa\b|qatar|bahrain|\boman\b|kuwait|north[\s-]?africa|egypt|morocco|tunisia|algeria|nigeria|kenya|\bafrica\b/;
+const SEA = /south[\s-]?east[\s-]?asia|\bsea\b|asean|singapore|indonesia|malaysia|philippines|vietnam|thailand|\bapac\b|asia[\s-]?pacific|\basia\b/;
+const UK = /\buk\b|\bu\.k\.|united[\s-]?kingdom|great[\s-]?britain|\bbritain\b|\bengland\b|scotland|\bwales\b|northern[\s-]?ireland/;
+const US_OR_EUROPE = /\b(?:us|usa)\b[\s\/&,-]*(?:or|and)?[\s\/&,-]*\b(?:eu|europe)\b/;
+const WE = /western[\s-]?europe|\beurope\b|\beu\b|european[\s-]?union|\beea\b|germany|france|netherlands|holland|belgium|luxembourg|benelux|\bdach\b|austria|switzerland|ireland|spain|portugal|italy|nordics?|sweden|denmark|norway|finland|iceland/;
+const US = /\bus\b|\busa\b|\bu\.s\.|united[\s-]?states|north[\s-]?america|\bamerica\b/;
+
+export function readGeo(v) {
+  const raw = String(v == null ? "" : v).trim();
+  if (!raw) return null;
+  const code = raw.toLowerCase().replace(/[\s-]+/g, "_");
+  if (Object.prototype.hasOwnProperty.call(GEO_CODES, code)) return GEO_CODES[code];
+  const s = raw.toLowerCase().replace(/_+/g, " ");
+  if (/global|multi|worldwide|international|several regions/.test(s)) return "global";
+  if (OUTSIDE.test(s)) return "other";
+  if (/\bindia\b|\bbharat\b/.test(s)) return "india";
+  if (MEA.test(s)) return "middle_east_africa";
+  // "South Asia" names India and its neighbours together: not read as Southeast Asia; the caller is asked instead.
+  if (/\bsouth[\s-]?asia\b/.test(s)) return null;
+  if (SEA.test(s)) return "southeast_asia";
+  if (UK.test(s)) return "united_kingdom";
+  if (US_OR_EUROPE.test(s)) return "us_uk_western_europe";
+  if (WE.test(s)) return "western_europe";
+  if (US.test(s)) return "united_states";
   return null;
 }
 
@@ -245,6 +289,7 @@ export function scoreEpic(input) {
   if (row) {
     sc = { ...STAGE_DEFAULTS[row].scores };
     stageLabel = STAGE_DEFAULTS[row].label;
+    if (row === "pre_series_a") notes.push("Pre-Series A is scored as its own stage, not as Series A. The rubric has no Pre-Series A defaults, so it starts from the Pre-seed or Seed row.");
   } else {
     sc = { ...STAGE_DEFAULTS.series_b.scores };
     stageLabel = "Series B (used because the stage was missing or not recognised)";
@@ -301,10 +346,8 @@ export function scoreEpic(input) {
   else if (source === null) skipped.push("deal source");
 
   const geo = readGeo(inp.geography || inp.region);
-  if (geo === "india") add("India B2B", { E: 1, C: 1 });
-  else if (geo === "us_eu") add("US or EU", { I: 1 });
-  else if (geo === "middle_east") add("Middle East", { E: 2 });
-  else if (geo === "apac") add("APAC excluding India", { E: 1 });
+  if (GEO_RULES[geo]) add(GEO_RULES[geo].rule, { ...GEO_RULES[geo].change });
+  else if (geo === "other") notes.push("The market you named is outside the regions Helix serves (" + SERVED_REGIONS + "): no geography adjustment applied.");
   else if (geo === "global") notes.push("Global or multi-geography: no geography adjustment applied. Different motions may lead in different regions.");
   else skipped.push("geography");
 

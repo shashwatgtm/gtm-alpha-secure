@@ -11,7 +11,10 @@ const base = { gtm_challenge: 'We sell billing software to mid-market retailers.
 
 for (const [near, exact] of [
   [{ geography: 'India' }, { geography: 'india' }],
-  [{ geography: 'United States' }, { geography: 'us_eu' }],
+  [{ geography: 'United States' }, { geography: 'united_states' }],
+  [{ geography: 'United Kingdom' }, { geography: 'united_kingdom' }],
+  [{ geography: 'Nigeria' }, { geography: 'middle_east_africa' }],
+  [{ geography: 'Australia' }, { geography: 'other' }],
   [{ deal_source: 'Outbound' }, { deal_source: 'outbound' }],
   [{ business_model: 'SaaS' }, { business_model: 'saas' }],
   [{ self_serve: 'yes' }, { self_serve: true }],
@@ -75,7 +78,7 @@ test('epic_audit still refuses a missing challenge and a negative amount', async
 
 for (const [name, input] of [['gtm_consultation', base], ['epic_audit', eb]]) {
   for (const [field, value, choices] of [
-    ['geography', 'South America', /india.*us_eu.*middle_east.*apac.*global/],
+    ['geography', 'Antarctica', /india.*southeast_asia.*middle_east_africa.*united_kingdom.*united_states.*western_europe.*global.*other/],
     ['deal_source', 'trade fairs', /referrals.*outbound.*partnerships.*inbound.*mixed/]
   ]) test(name + ' asks for a valid ' + field + ' before scoring', async () => {
     const response = await call({...input, [field]: value}, name);
