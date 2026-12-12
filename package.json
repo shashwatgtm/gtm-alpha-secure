@@ -9,6 +9,7 @@
     "netlify/lib/read-limited-text.js",
     "netlify/lib/escape-inputs.js",
     "netlify/lib/epic-advanced.js",
+    "netlify/lib/epic-inputs.js",
     "netlify/lib/verticals.js",
     "netlify/lib/usage-count.js",
     "README.md",
