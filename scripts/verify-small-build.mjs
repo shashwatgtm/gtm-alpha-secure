@@ -13,7 +13,7 @@ const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?wal
 const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
 const matchers=Object.entries(lock.packages).filter(([p])=>/(?:^|\/)node_modules\/minimatch$/.test(p)).map(([path,p])=>({path,version:p.version,dev:p.dev===true}));
 assert.ok(matchers.length>0,'locked matcher must be present');
-for(const m of matchers)assert.equal(m.version,'11.0.1',m.path);
+for(const m of matchers)assert.equal(m.version,'11.0.10',m.path);
 
 const build=()=>execFileSync(process.execPath,['scripts/build-site.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,COMMIT_REF:process.env.GITHUB_SHA||process.env.COMMIT_REF||''}});
 const snapshot=()=>Object.fromEntries(walk('site').map(p=>[relative('site',p),hash(readFileSync(p))]).filter(([p])=>p!=='version.json').sort(([a],[b])=>a.localeCompare(b)));
