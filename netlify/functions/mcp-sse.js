@@ -6,7 +6,7 @@ import { regionNotes } from '../lib/region-reader.js';
 import { regionalInputs, ROADMAP_REGION_LIMIT } from '../lib/region-adapter.js';
 import { readingGuide } from '../lib/reader-actions.js';
 import { softwareAdvice } from '../lib/software-policy.js';
-import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
+import { scoreEpic, readGeo, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
@@ -287,23 +287,8 @@ function missingRequired(tool, args) {
 // number below its minimum.
 var INPUT_SYNONYMS = {
   geography: {
-    // Owner decision 2a (4 Dec 2026): US and North America mean the US only; UK and United Kingdom are one region; Europe means
-    // Western Europe, never the whole EU; Africa means North Africa, Nigeria and Kenya, read with the Middle East; Asia means
-    // Southeast Asia. Places outside these regions map to "other" (no geography adjustment). Codes used before 4 Dec still work.
-    in: "india", bharat: "india",
-    us: "united_states", usa: "united_states", u_s: "united_states", united_states_of_america: "united_states", north_america: "united_states", america: "united_states",
-    uk: "united_kingdom", u_k: "united_kingdom", great_britain: "united_kingdom", britain: "united_kingdom", england: "united_kingdom",
-    eu: "western_europe", europe: "western_europe", european_union: "western_europe", dach: "western_europe", benelux: "western_europe", nordics: "western_europe",
-    germany: "western_europe", france: "western_europe", netherlands: "western_europe", ireland: "western_europe", spain: "western_europe", italy: "western_europe",
-    us_eu: "united_states", us_and_eu: "united_states", us_europe: "united_states", us_or_europe: "united_states",
-    middle_east: "middle_east_africa", middle_east_and_africa: "middle_east_africa", mea: "middle_east_africa", uae: "middle_east_africa", gcc: "middle_east_africa", mena: "middle_east_africa",
-    saudi_arabia: "middle_east_africa", ksa: "middle_east_africa", qatar: "middle_east_africa", bahrain: "middle_east_africa", oman: "middle_east_africa", kuwait: "middle_east_africa",
-    africa: "middle_east_africa", north_africa: "middle_east_africa", egypt: "middle_east_africa", morocco: "middle_east_africa", tunisia: "middle_east_africa", algeria: "middle_east_africa",
-    nigeria: "middle_east_africa", kenya: "middle_east_africa",
-    apac: "southeast_asia", asia: "southeast_asia", asia_pacific: "southeast_asia", sea: "southeast_asia", south_east_asia: "southeast_asia", asean: "southeast_asia",
-    singapore: "southeast_asia", indonesia: "southeast_asia", malaysia: "southeast_asia", philippines: "southeast_asia", vietnam: "southeast_asia", thailand: "southeast_asia",
-    canada: "other", mexico: "other", latin_america: "other", latam: "other", south_america: "other", brazil: "other", australia: "other", new_zealand: "other", anz: "other",
-    japan: "other", china: "other", south_korea: "other", korea: "other", south_africa: "other", eastern_europe: "other",
+    in: "india", u_s: "united_states", u_k: "united_kingdom",
+    us_and_eu: "us_eu", us_europe: "us_eu", us_or_europe: "us_eu",
     worldwide: "global", international: "global", multi_region: "global", several_regions: "global"
   },
   deal_source: {
@@ -350,6 +335,10 @@ function matchChoice(key, list, v) {
   var k = choiceKey(v);
   for (var i = 0; i < list.length; i++) if (choiceKey(list[i]) === k) return list[i];
   var mapped = Object.prototype.hasOwnProperty.call(INPUT_SYNONYMS[key] || {}, k) ? INPUT_SYNONYMS[key][k] : null;
+  if (key === "geography" && !mapped) {
+    mapped = readGeo(v);
+    if (mapped === "us_uk_western_europe") mapped = "us_eu";
+  }
   return mapped && list.indexOf(mapped) >= 0 ? mapped : null;
 }
 
