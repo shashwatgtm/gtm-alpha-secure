@@ -50,15 +50,15 @@ CRAFT GTM (go-to-market planning), CRAFT Content (B2B content), IMPACT (position
 
 ## Other connectors by Helix GTM Consulting
 
-- CRAFT GTM: https://craft-gtm.gtmhelix.com/
-- CRAFT Content: https://craft-content.gtmhelix.com/
-- IMPACT: https://impact.gtmhelix.com/
+- CRAFT GTM: https://gtmhelix.com/tools/craft-gtm/
+- CRAFT Content: https://gtmhelix.com/tools/craft-content/
+- IMPACT: https://gtmhelix.com/tools/impact/
 - ICP Intelligence: https://gtmhelix.com/tools/icp-intelligence/
 - Revenue Enablement: https://gtmhelix.com/tools/revenue-enablement/
-- All connectors and Helix skills packages: https://tools.gtmhelix.com/
-- [gtmexpert.com](https://www.gtmexpert.com/)
+- All connectors and Helix skills packages: https://gtmhelix.com/tools/
+- [gtmexpert.com](https://gtmexpert.com/)
 
 ## Continue the work
 
-- [Team workshops](https://tools.gtmhelix.com/workshops/): Compare market and positioning assumptions with your team, then use the larger Helix tools.
-- [All tools](https://tools.gtmhelix.com/tools/): 52 tools and 37 different skills, 89 in all, in six connectors and nine plugins.
+- [Team workshops](https://gtmhelix.com/tools/workshops/): Compare market and positioning assumptions with your team, then use the larger Helix tools.
+- [All tools](https://gtmhelix.com/tools/all/): 52 tools and 37 different skills, 89 in all, in six connectors and nine plugins.
