@@ -5,6 +5,7 @@ import { softwareAdvice } from './software-policy.js';
 import { randomUUID } from 'node:crypto';
 import { allowedOrigin } from './site-origin.js';
 import { escapeDeep, escapeText, quoteIfInstruction, jsonInert } from './escape-inputs.js';
+import { readLimitedText } from './read-limited-text.js';
 
 // Run 10 R10-09: the API accepts only the fields it reads (the same ones openapi.yaml documents), with a 32 KB body cap as
 // on the free audit form (premium-audit.js), and the server makes the storage key itself. The scoring code below is
@@ -893,8 +894,8 @@ export default async (req, context) => {
   }
 
   try {
-    const text = await req.text();
-    if (Buffer.byteLength(text, "utf8") > MAX_BODY) {
+    const text = await readLimitedText(req, MAX_BODY);
+    if (text === null) {
       return new Response(jsonInert(JSON.stringify({ error: 'Request body too large (limit 32 KB)' })), { status: 413, headers });
     }
     let raw;

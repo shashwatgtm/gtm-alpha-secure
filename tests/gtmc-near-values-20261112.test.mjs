@@ -11,7 +11,10 @@ const base = { gtm_challenge: 'We sell billing software to mid-market retailers.
 
 for (const [near, exact] of [
   [{ geography: 'India' }, { geography: 'india' }],
-  [{ geography: 'United States' }, { geography: 'us_eu' }],
+  [{ geography: 'United States' }, { geography: 'united_states' }],
+  [{ geography: 'United Kingdom' }, { geography: 'united_kingdom' }],
+  [{ geography: 'Nigeria' }, { geography: 'middle_east_africa' }],
+  [{ geography: 'Australia' }, { geography: 'other' }],
   [{ deal_source: 'Outbound' }, { deal_source: 'outbound' }],
   [{ business_model: 'SaaS' }, { business_model: 'saas' }],
   [{ self_serve: 'yes' }, { self_serve: true }],
@@ -24,10 +27,10 @@ for (const [near, exact] of [
   assert.deepEqual(a.structuredContent, b.structuredContent);
 });
 
-test('gtm_consultation leaves out an unknown optional choice and says so', async () => {
+test('gtm_consultation asks for a known deal source before scoring', async () => {
   const r = await call({ ...base, deal_source: 'events' });
-  assert.ok(!r.isError);
-  assert.match(r.content[0].text, /Input note: deal_source was left out/);
+  assert.ok(r.isError);
+  assert.match(r.content[0].text, /choose deal_source from/);
 });
 
 test('gtm_consultation reads arguments sent as a JSON string', async () => {
@@ -60,10 +63,10 @@ for (const [tool, near, exact] of [
   assert.deepEqual(a.structuredContent, b.structuredContent);
 });
 
-test('generate_roadmap leaves out an unknown timeframe with a note and still refuses an unknown or missing motion', async () => {
+test('generate_roadmap refuses an unsupported timeframe and an unknown or missing motion', async () => {
   const r = await call({ primary_focus: 'I', timeframe: '6 months' }, 'generate_roadmap');
-  assert.ok(!r.isError);
-  assert.match(r.content[0].text, /Input note: timeframe was left out/);
+  assert.ok(r.isError);
+  assert.match(r.content[0].text, /30-day.*60-day.*90-day/);
   assert.ok((await call({ primary_focus: 'Z' }, 'generate_roadmap')).isError);
   assert.ok((await call({ timeframe: '90-day' }, 'generate_roadmap')).isError);
 });
@@ -72,3 +75,16 @@ test('epic_audit still refuses a missing challenge and a negative amount', async
   assert.ok((await call({ challenge: '' }, 'epic_audit')).isError);
   assert.ok((await call({ ...eb, acv_usd: -5 }, 'epic_audit')).isError);
 });
+
+for (const [name, input] of [['gtm_consultation', base], ['epic_audit', eb]]) {
+  for (const [field, value, choices] of [
+    ['geography', 'Antarctica', /india.*southeast_asia.*middle_east_africa.*united_kingdom.*united_states.*western_europe.*global.*other/],
+    ['deal_source', 'trade fairs', /referrals.*outbound.*partnerships.*inbound.*mixed/]
+  ]) test(name + ' asks for a valid ' + field + ' before scoring', async () => {
+    const response = await call({...input, [field]: value}, name);
+    assert.equal(response.isError, true);
+    assert.match(response.content[0].text, choices);
+    assert.match(response.content[0].text, /choose|which/i);
+    assert.equal(response.structuredContent, undefined);
+  });
+}

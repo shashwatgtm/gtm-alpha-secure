@@ -1,17 +1,32 @@
+# Subfolder move (/tools/gtm-alpha/): only the indexable pages move. /mcp, /api, legal, connect and FAQ addresses stay.
+https://gtmalpha.gtmhelix.com/  https://gtmhelix.com/tools/gtm-alpha/  301!
+https://gtmalpha.gtmhelix.com/pricing  https://gtmhelix.com/tools/gtm-alpha/pricing/  301!
+https://gtmalpha.gtmhelix.com/pricing.html  https://gtmhelix.com/tools/gtm-alpha/pricing/  301!
+https://gtmalpha.gtmhelix.com/api-docs  https://gtmhelix.com/tools/gtm-alpha/api-docs/  301!
+https://gtmalpha.gtmhelix.com/api-docs.html  https://gtmhelix.com/tools/gtm-alpha/api-docs/  301!
+https://gtmalpha.gtmhelix.com/consultation  https://gtmhelix.com/tools/gtm-alpha/consultation/  301!
+https://gtmalpha.gtmhelix.com/consultation.html  https://gtmhelix.com/tools/gtm-alpha/consultation/  301!
+https://gtmalpha.gtmhelix.com/sample-report/  https://gtmhelix.com/tools/gtm-alpha/sample-report/  301!
+https://gtmalpha.gtmhelix.com/sample-report/index.html  https://gtmhelix.com/tools/gtm-alpha/sample-report/  301!
+https://gtmalpha.gtmhelix.com/faq  https://gtmhelix.com/tools/gtm-alpha/faq/  301!
+https://gtmalpha.gtmhelix.com/faq.html  https://gtmhelix.com/tools/gtm-alpha/faq/  301!
+https://gtmalpha.gtmhelix.com/index.html  https://gtmhelix.com/tools/gtm-alpha/  301!
+https://gtmalpha.gtmhelix.com/tools/gtm-alpha/*  https://gtmhelix.com/tools/gtm-alpha/:splat  301!
+
 # BEGIN old-address page redirects (domain_switch.py) (moved to _redirects: Netlify applies _redirects before netlify.toml)
 # Pages only. MCP and API paths on the old address keep answering directly (functions answer on every address of the site).
-https://gtmalpha.netlify.app/                      https://gtmalpha.gtmhelix.com/  301!
-https://gtmalpha.netlify.app/index.html            https://gtmalpha.gtmhelix.com/index.html  301!
-https://gtmalpha.netlify.app/pricing               https://gtmalpha.gtmhelix.com/pricing  301!
-https://gtmalpha.netlify.app/pricing.html          https://gtmalpha.gtmhelix.com/pricing.html  301!
-https://gtmalpha.netlify.app/consultation          https://gtmalpha.gtmhelix.com/consultation  301!
-https://gtmalpha.netlify.app/consultation.html     https://gtmalpha.gtmhelix.com/consultation.html  301!
+https://gtmalpha.netlify.app/                      https://gtmhelix.com/tools/gtm-alpha/  301!
+https://gtmalpha.netlify.app/index.html            https://gtmhelix.com/tools/gtm-alpha/  301!
+https://gtmalpha.netlify.app/pricing               https://gtmhelix.com/tools/gtm-alpha/pricing/  301!
+https://gtmalpha.netlify.app/pricing.html          https://gtmhelix.com/tools/gtm-alpha/pricing/  301!
+https://gtmalpha.netlify.app/consultation          https://gtmhelix.com/tools/gtm-alpha/consultation/  301!
+https://gtmalpha.netlify.app/consultation.html     https://gtmhelix.com/tools/gtm-alpha/consultation/  301!
 https://gtmalpha.netlify.app/integration           https://gtmalpha.gtmhelix.com/integration  301!
 https://gtmalpha.netlify.app/integration.html      https://gtmalpha.gtmhelix.com/integration.html  301!
-https://gtmalpha.netlify.app/faq                   https://gtmalpha.gtmhelix.com/faq  301!
-https://gtmalpha.netlify.app/faq.html              https://gtmalpha.gtmhelix.com/faq.html  301!
-https://gtmalpha.netlify.app/api-docs              https://gtmalpha.gtmhelix.com/api-docs  301!
-https://gtmalpha.netlify.app/api-docs.html         https://gtmalpha.gtmhelix.com/api-docs.html  301!
+https://gtmalpha.netlify.app/faq                   https://gtmhelix.com/tools/gtm-alpha/faq/  301!
+https://gtmalpha.netlify.app/faq.html              https://gtmhelix.com/tools/gtm-alpha/faq/  301!
+https://gtmalpha.netlify.app/api-docs              https://gtmhelix.com/tools/gtm-alpha/api-docs/  301!
+https://gtmalpha.netlify.app/api-docs.html         https://gtmhelix.com/tools/gtm-alpha/api-docs/  301!
 https://gtmalpha.netlify.app/privacy               https://gtmalpha.gtmhelix.com/privacy  301!
 https://gtmalpha.netlify.app/privacy.html          https://gtmalpha.gtmhelix.com/privacy.html  301!
 https://gtmalpha.netlify.app/terms                 https://gtmalpha.gtmhelix.com/terms  301!

@@ -135,7 +135,7 @@ var TOOLS = [
       properties: {
         company_name: { type: "string", description: "Company name. Format is text. For example, \"invoice review service\"." },
         gtm_challenge: { type: "string", description: "Your GTM challenge. Format is text. For example, \"invoice exceptions delay close\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, series-a, series-b, series-c, bootstrapped (growth counts as Series B). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
@@ -143,7 +143,7 @@ var TOOLS = [
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "us_eu", "middle_east", "apac", "global"], description: "Optional. Primary market. Format is text using one of the listed labels. For example, \"india\"." },
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
         current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." },
         business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Read from your other inputs when left out. Format is text using one of the listed labels. For example, \"saas\"." }
       },
@@ -161,14 +161,14 @@ var TOOLS = [
         challenge: { type: "string", description: "Describe your GTM situation. Format is text. For example, \"invoice exceptions delay month-end close\"." },
         company_name: { type: "string", description: "Optional. Your company or product name, repeated in the answer. Format is text. For example, \"invoice review service\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, series-a, series-b, series-c, bootstrapped (growth counts as Series B). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
         nrr_percent: { type: "number", description: "Optional. Net revenue retention in percent (for example 108). Format is a JSON number." },
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "us_eu", "middle_east", "apac", "global"], description: "Optional. Primary market. Format is text using one of the listed labels. For example, \"india\"." },
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
         current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." }
       },
       required: ["challenge"]
@@ -204,7 +204,7 @@ function handleToolCall(name, rawArgs) {
   let interpretation;
   if (name === "epic_audit") {
     interpretation = epicInputs(rawArgs);
-    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage (pre-seed, seed, Series A to D+, growth, public or bootstrapped). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
+    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage (pre-seed, seed, Pre-Series A, Series A to D+, growth, public or bootstrapped). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
     rawArgs = interpretation.args;
   }
   var args = escapeDeep(rawArgs);
@@ -234,7 +234,6 @@ function handleToolCall(name, rawArgs) {
 var SUPPORTED_PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 var CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
@@ -287,11 +286,24 @@ function missingRequired(tool, args) {
 // number below its minimum.
 var INPUT_SYNONYMS = {
   geography: {
+    // Owner decision 2a (4 Dec 2026): US and North America mean the US only; UK and United Kingdom are one region; Europe means
+    // Western Europe, never the whole EU; Africa means North Africa, Nigeria and Kenya, read with the Middle East; Asia means
+    // Southeast Asia. Places outside these regions map to "other" (no geography adjustment). Codes used before 4 Dec still work.
     in: "india", bharat: "india",
-    us: "us_eu", usa: "us_eu", united_states: "us_eu", north_america: "us_eu", america: "us_eu", eu: "us_eu", europe: "us_eu", uk: "us_eu", united_kingdom: "us_eu", us_and_eu: "us_eu", us_europe: "us_eu",
-    uae: "middle_east", gcc: "middle_east", mena: "middle_east", saudi_arabia: "middle_east", ksa: "middle_east",
-    asia: "apac", asia_pacific: "apac", sea: "apac", southeast_asia: "apac", singapore: "apac", australia: "apac", japan: "apac", anz: "apac",
-    worldwide: "global", international: "global"
+    us: "united_states", usa: "united_states", u_s: "united_states", united_states_of_america: "united_states", north_america: "united_states", america: "united_states",
+    uk: "united_kingdom", u_k: "united_kingdom", great_britain: "united_kingdom", britain: "united_kingdom", england: "united_kingdom",
+    eu: "western_europe", europe: "western_europe", european_union: "western_europe", dach: "western_europe", benelux: "western_europe", nordics: "western_europe",
+    germany: "western_europe", france: "western_europe", netherlands: "western_europe", ireland: "western_europe", spain: "western_europe", italy: "western_europe",
+    us_eu: "united_states", us_and_eu: "united_states", us_europe: "united_states", us_or_europe: "united_states",
+    middle_east: "middle_east_africa", middle_east_and_africa: "middle_east_africa", mea: "middle_east_africa", uae: "middle_east_africa", gcc: "middle_east_africa", mena: "middle_east_africa",
+    saudi_arabia: "middle_east_africa", ksa: "middle_east_africa", qatar: "middle_east_africa", bahrain: "middle_east_africa", oman: "middle_east_africa", kuwait: "middle_east_africa",
+    africa: "middle_east_africa", north_africa: "middle_east_africa", egypt: "middle_east_africa", morocco: "middle_east_africa", tunisia: "middle_east_africa", algeria: "middle_east_africa",
+    nigeria: "middle_east_africa", kenya: "middle_east_africa",
+    apac: "southeast_asia", asia: "southeast_asia", asia_pacific: "southeast_asia", sea: "southeast_asia", south_east_asia: "southeast_asia", asean: "southeast_asia",
+    singapore: "southeast_asia", indonesia: "southeast_asia", malaysia: "southeast_asia", philippines: "southeast_asia", vietnam: "southeast_asia", thailand: "southeast_asia",
+    canada: "other", mexico: "other", latin_america: "other", latam: "other", south_america: "other", brazil: "other", australia: "other", new_zealand: "other", anz: "other",
+    japan: "other", china: "other", south_korea: "other", korea: "other", south_africa: "other", eastern_europe: "other",
+    worldwide: "global", international: "global", multi_region: "global", several_regions: "global"
   },
   deal_source: {
     referral: "referrals", word_of_mouth: "referrals",
@@ -353,7 +365,7 @@ function normalizeToolArgs(tool, args) {
       if (typeof v === "string" && v.trim() === "") { if (!isRequired) delete out[key]; return; }
       var mapped = typeof v === "string" || typeof v === "number" ? matchChoice(key, p.enum, v) : null;
       if (mapped) out[key] = mapped;
-      else if (!isRequired) leaveOut(key, "the value given is not one of " + p.enum.join(", "));
+      else if (!isRequired && key !== "geography" && key !== "deal_source") leaveOut(key, "the value given is not one of " + p.enum.join(", "));
       return;
     }
     if (isRequired) return;
@@ -393,6 +405,10 @@ function belowMinimum(tool, args) {
   Object.keys(props).forEach(function(key) {
     var p = props[key], v = args[key];
     if (v === undefined || v === null) return;
+    if ((key === "geography" || key === "deal_source") && !p.enum.includes(v)) {
+      problems.push("choose " + key + " from: " + p.enum.join(", "));
+      return;
+    }
     if (Array.isArray(p.enum) && typeof v === "string" && p.enum.indexOf(v) === -1) { problems.push(key + " must be one of: " + p.enum.join(", ")); return; }
     // Run 12 R12-12 a (A5-4 d): a value of the wrong type is refused with the type it must be, as on the connectors.
     if (p.type === "string" && typeof v !== "string") { problems.push(key + " must be text"); return; }
@@ -476,7 +492,7 @@ export default async function handler(req, context) {
         id: id,
         result: {
           protocolVersion: version,
-          serverInfo: { name: "gtm-alpha-mcp-server", version: "1.3.22" },
+          serverInfo: { name: "gtm-alpha-mcp-server", version: "1.3.23" },
           capabilities: { tools: {} }
         }
       });
@@ -501,6 +517,22 @@ export default async function handler(req, context) {
         // Run 12 R12-12 a (A5-4 a): a name that is not text, or is longer than 100 characters, is never echoed back.
         if (typeof toolName !== "string" || toolName.length > 100) return toolError(id, "Unknown tool.");
         return toolError(id, "Unknown tool: " + escapeText(toolName) + ". Available tools: " + TOOLS.map(function(t) { return t.name; }).join(", ") + ".");
+      }
+      if (toolName === "generate_roadmap") {
+        const choices = tool.inputSchema.properties.timeframe.enum;
+        const values = [toolArgs.timeframe, toolArgs.horizon_days].filter(
+          value => value != null && !(typeof value === "string" && !value.trim())
+        );
+        const horizons = values.map(value => {
+          if (typeof value !== "string" && typeof value !== "number") return null;
+          const duration = String(value).normalize("NFKC").trim();
+          if (!/^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration)) return null;
+          return matchChoice("timeframe", choices, duration);
+        });
+        if (horizons.some(value => !value || value !== horizons[0])) {
+          return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+        }
+        if (horizons.length) toolArgs.timeframe = horizons[0];
       }
       var inputNotes = [];
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;

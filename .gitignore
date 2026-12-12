@@ -25,10 +25,5 @@ Thumbs.db
 # Built publish folder (scripts/build-site.mjs)
 site/
 
-# Registry and local authentication files
+# Never publish or commit MCP Registry tokens or environment files (run 6)
 .mcpregistry_*
-.netrc
-.npmrc.local
-*.p12
-*.pfx
-*.pem
