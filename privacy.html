@@ -147,6 +147,12 @@
    "url": "https://gtmalpha.gtmhelix.com/privacy",
    "name": "GTM Alpha Privacy Policy | Helix GTM",
    "description": "What GTM Alpha collects through its free EPIC audit form, audit API and MCP server, where it is kept, who processes it and how to ask for deletion.",
+   "author": {
+    "@id": "https://gtmhelix.com/about/#shashwat-ghosh"
+   },
+   "publisher": {
+    "@id": "https://gtmhelix.com/#org"
+   },
    "isPartOf": {
     "@id": "https://gtmalpha.gtmhelix.com/#site"
    },
@@ -275,7 +281,7 @@
         </ul>
 
         <h3>2.5 Usage counts</h3>
-        <p>Since 17 October 2026, each audit from the free EPIC audit form or the EPIC audit API, and each GTM Alpha tool call, adds one record to a usage count, kept in Netlify's storage for this site. It shows us which tools people use. Each record holds only:</p>
+        <p>Since 17 October 2026, each audit from the free EPIC audit form or the EPIC audit API, and each GTM Alpha tool call, adds one record to a <a href="https://github.com/shashwatgtm/gtm-alpha-secure/blob/5dcae54e7a63210179348f6a6af18d588db4187e/netlify/lib/usage-count.js#L1-L6">usage count</a>, kept in Netlify's storage for this site. It shows us which tools people use. Each record holds only:</p>
         <ul>
             <li>The day of the call (records made before 13 November 2026 also hold the time).</li>
             <li>This site's name and the tool's name.</li>
@@ -288,7 +294,7 @@
         <p>Earlier versions of this site saved the answers people gave in an older consultation form, in the same database at Netlify. For orders placed when that form took payments, the record also holds the service chosen and its price. These records hold no card or bank details. Nothing adds to them now, and they are deleted on request within 30 days.</p>
 
         <h3 id="audits">2.7 Audits from the same company</h3>
-        <p>From 13 November 2026, when you give a company website on the free EPIC audit form, we keep your GTM challenge, the company domain (the website address without www) and the day of the audit. We keep nothing else from the form. Free mail domains and shared hosts such as linkedin.com are never kept or matched.</p>
+        <p>From 13 November 2026, when you give a company website on the free EPIC audit form, we keep <a href="https://github.com/shashwatgtm/gtm-alpha-secure/blob/5dcae54e7a63210179348f6a6af18d588db4187e/netlify/lib/audit-memory.js#L1-L11">your GTM challenge, the company domain</a> (the website address without www) and the day of the audit. We keep nothing else from the form. Free mail domains and shared hosts such as linkedin.com are never kept or matched.</p>
         <p>Audits are kept for 90 days, then deleted automatically. On request we delete them within 30 days. Anyone who enters the same company website sees only that an audit was run and how many days ago; the GTM challenge itself is shown only after a work email check at that company.</p>
         <p>If a colleague confirms a work email, the email domain must equal the company domain, and free mail addresses never qualify. We email them a code and keep only a coded form (a keyed hash) of the email with their own audit, deleted with that audit. The email address itself is not kept. This work email check is not switched on yet.</p>
         </section>
