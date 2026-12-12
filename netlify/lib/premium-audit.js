@@ -155,11 +155,12 @@ export async function keepAudit(clean, token, deps = {}) {
     const env = deps.env || process.env;
     // Loaded here, not at the top: scripts/build-site.mjs imports this file during the build, without node_modules.
     const store = deps.store || (await import("@netlify/blobs")).getStore(STORE);
-    const emailHash = verifiedHash(env, typeof token === "string" ? token : "", domain);
+    const now = new Date(deps.now ?? Date.now());
+    const emailHash = verifiedHash(env, typeof token === "string" ? token : "", domain, now.getTime());
     let timer;
     const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), 1500); });
     try {
-      return await Promise.race([recordAudit(store, { domain, challenge: clean.gtm_challenge, emailHash }, deps.now), late]);
+      return await Promise.race([recordAudit(store, { domain, challenge: clean.gtm_challenge, emailHash }, now), late]);
     } finally {
       clearTimeout(timer);
     }
