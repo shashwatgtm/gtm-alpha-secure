@@ -29,7 +29,8 @@ after(() => {
 test('listed names, descriptions and complete schemas match the base commit', async () => {
   const {tools} = await rpc('tools/list');
   assert.equal(new Set(tools.map(tool => tool.name)).size, tools.length);
-  assert.deepEqual(contractDigests(tools), snapshot.tools, snapshot.base);
+  assert.equal(snapshot.toolContract, fixture('release-production-tools.json').production_commit);
+  assert.deepEqual(contractDigests(tools), snapshot.tools, snapshot.toolContract);
   assert.deepEqual([...samples.keys()].sort(), tools.map(tool => tool.name).sort());
 });
 
