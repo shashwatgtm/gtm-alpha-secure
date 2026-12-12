@@ -21,6 +21,7 @@
     "netlify/lib/reader-actions.js",
     "netlify/lib/input-evidence.js",
     "netlify/lib/regions.js",
+    "netlify/lib/region-scope.js",
     "netlify/lib/region-reader.js",
     "netlify/lib/region-adapter.js",
     "netlify/lib/text-signals.js",
