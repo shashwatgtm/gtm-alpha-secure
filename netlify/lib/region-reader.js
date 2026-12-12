@@ -1,3 +1,4 @@
+import { COUNTRY_SEEDS, OUT_OF_SCOPE, OUTSIDE, BROAD_MARKETS, OUTSIDE_MARKETS } from './region-scope.js';
 import {REGION_CHOICES,REGION_DATA,REGION_SOURCES,REGION_TAXONOMY,                                                                  } from './regions.js';
 import {explainSector} from './verticals.js';
 
@@ -41,33 +42,6 @@ function fragments(args        )           {
   }
  };visit(args);return out;
 }
-const COUNTRY_SEEDS                             =[
- ['india','IN',['India','Indian market']],
- ['southeast-asia','SG',['Singapore']],['southeast-asia','ID',['Indonesia']],['southeast-asia','MY',['Malaysia']],['southeast-asia','PH',['Philippines']],
- ['middle-east','AE',['United Arab Emirates','UAE']],['middle-east','SA',['Saudi Arabia']],['middle-east','QA',['Qatar']],['middle-east','BH',['Bahrain']],['middle-east','OM',['Oman']],['middle-east','KW',['Kuwait']],
- ['middle-east','EG',['Egypt']],['middle-east','MA',['Morocco']],['middle-east','NG',['Nigeria']],['middle-east','KE',['Kenya']],
- ['uk','GB',['United Kingdom','UK','Britain']],
- ['western-europe','DE',['Germany','German market']],['western-europe','FR',['France']],['western-europe','NL',['Netherlands']],['western-europe','BE',['Belgium']],['western-europe','AT',['Austria']],['western-europe','CH',['Switzerland']],['western-europe','LU',['Luxembourg']],
- ['north-america','US',['United States','USA']]
-];
-// Owner scope 5 Nov 2026 (Canada added 4 Dec 2026): these countries are outside the six regions. They stay recognisable as
-// places so lists, denials and past markets parse as before, but they never select a region or notes.
-const OUT_OF_SCOPE                                      =[
- ['north-america','CA',['Canada'],['Toronto']],
- ['north-america','MX',['Mexico','México'],['Mexico City','Ciudad de México','Monterrey','Guadalajara']],
- ['southeast-asia','TH',['Thailand'],['Bangkok']],['southeast-asia','VN',['Vietnam','Viet Nam'],['Hanoi','Ho Chi Minh City']],
- ['southeast-asia','BN',['Brunei','Brunei Darussalam'],['Bandar Seri Begawan']],['southeast-asia','KH',['Cambodia'],['Phnom Penh']],
- ['southeast-asia','LA',['Laos','Lao PDR'],['Vientiane']],['southeast-asia','MM',['Myanmar'],['Yangon','Naypyidaw']],
- ['southeast-asia','TL',['Timor Leste','Timor-Leste','East Timor'],['Dili']],
- ['western-europe','LI',['Liechtenstein'],['Vaduz']],['western-europe','MC',['Monaco'],[]]
-];
-// Other countries a seller commonly names. Only unambiguous names are listed; they never select a region.
-const OUTSIDE                    =[
- ['JP',['Japan']],['KR',['South Korea']],['AU',['Australia']],['NZ',['New Zealand']],['BR',['Brazil']],['AR',['Argentina']],['CO',['Colombia']],
- ['ZA',['South Africa']],['IL',['Israel']],['IE',['Ireland']],['DK',['Denmark']],['PL',['Poland']],
- ['CZ',['Czechia','Czech Republic']],['HU',['Hungary']],['RO',['Romania']],['IS',['Iceland']],['EE',['Estonia']],['LV',['Latvia']],['LT',['Lithuania']],
- ['PK',['Pakistan']],['BD',['Bangladesh']],['LK',['Sri Lanka']],['NP',['Nepal']],['HK',['Hong Kong']],['TW',['Taiwan']],['UA',['Ukraine']]
-];
 const OUT_OF_SCOPE_CODES=new Set([...OUT_OF_SCOPE.map(x=>x[1]),...OUTSIDE.map(x=>x[0])]);
 const OUTSIDE_NAME=new Map               ([...OUT_OF_SCOPE.map(x=>[x[1],x[2][0]]                   ),...OUTSIDE.map(x=>[x[0],x[1][0]]                   )]);
 // Owner approved wording, 5 Nov 2026, for a named country outside the six regions. General questions only, no country rule.
@@ -86,6 +60,8 @@ const AMBIGUOUS=/\b(?:USD|EUR|euro|euros|dollars?|Paris|Birmingham|Cambridge|Man
 function clues()       {
  const all       =REGION_CHOICES.map(r=>({region:r.id,value:r.name,kind:'region'}));
  for(const [region,value] of [['southeast-asia','South East Asia'],['southeast-asia','South-East Asia'],['middle-east','Middle Eastern market'],['western-europe','Western European market'],['north-america','North American market']]                       )all.push({region,value,kind:'region'});
+ for(const [region,names] of BROAD_MARKETS)for(const value of names)all.push({region,value,kind:'region'});
+ for(const value of OUTSIDE_MARKETS)all.push({region:'outside',value,kind:'region'});
  for(const [region,country,names]of COUNTRY_SEEDS)for(const value of names)all.push({region,country,value,kind:'country'});
  for(const [region,country,value,kind]of EXTRA_SEEDS)all.push({region,country,value,kind});
  for(const [region,country,names,cities]of OUT_OF_SCOPE){for(const value of names)all.push({region,country,value,kind:'country'});for(const value of cities)all.push({region,country,value,kind:'city'});}
@@ -327,9 +303,9 @@ export function readRegionContext(args        )               {
 /** Affirmative selling markets that are outside the six regions, by display name, in order of mention. */
 function outsideMarkets(args        )          {
  const f=fragments(args),all=clues(),chosen=chooseReading(f,all);
- const mentions=chosen.found.filter(m=>m.clue.country&&OUT_OF_SCOPE_CODES.has(m.clue.country));
- const yes=mentions.filter(m=>m.state==='yes'&&!mentions.some(n=>n.clue.country===m.clue.country&&n.state!=='yes'&&!distinctOfferings(m.offeringPrefix,n.offeringPrefix)));
- return[...new Set(yes.map(m=>OUTSIDE_NAME.get(m.clue.country ) ))];
+ const mentions=chosen.found.filter(m=>m.clue.region==='outside'||(m.clue.country&&OUT_OF_SCOPE_CODES.has(m.clue.country)));
+ const yes=mentions.filter(m=>m.state==='yes'&&!mentions.some(n=>(n.clue.country||n.clue.value)===(m.clue.country||m.clue.value)&&n.state!=='yes'&&!distinctOfferings(m.offeringPrefix,n.offeringPrefix)));
+ return[...new Set(yes.map(m=>OUTSIDE_NAME.get(m.clue.country||'')||m.clue.value))];
 }
 const LABELS                            ={decision_approvers:'Who decides and approves',sector_regulator:'Sector rules to check',procurement_payment:'Procurement and payment',data_privacy:'Data and privacy',buyer_language:'Buyer language',proof:'Proof to prepare',objections:'Objections to test',sales_motion:'Sales motion'};
 const EU_COUNTRIES=new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE']);
@@ -355,6 +331,10 @@ export function regionNotes(args        )        {
   const state=match.jurisdictions.find(j=>j.startsWith('US-'));
   const stateName=state?Object.entries(US_STATES).find(([,code])=>'US-'+code===state)?.[0]:undefined;
   out.push('',`### ${choice.name}${countryName&&countryName!==choice.name?' · '+countryName:''}${stateName?' · '+stateName:''}`);
+  if(country&&!data?.reader_hints.countries.some(c=>c.code===country)){
+   out.push('No sourced note is available for this market and industry combination. No other country has been substituted.');
+   continue;
+  }
   if(!country)out.push('Which buyer country applies? Country specific rules are omitted until you name it.');
   if(!data){out.push('Regional industry notes are awaiting source review. Confirm the buyer country and approval requirements before using regional advice.');continue;}
   const vertical=data.verticals.find(x=>x.vertical_id===match.vertical_id),subtype=match.subtype_id?data.subtypes.find(x=>x.subtype_id===match.subtype_id):undefined;

@@ -31,7 +31,9 @@ test("US, United States and North America mean the US only; Canada and Mexico ar
 });
 
 test("Europe means Western Europe; Eastern Europe is outside; the EU is never named as a region", () => {
-  for (const g of ["Europe", "EU", "Western Europe", "Germany", "Ireland", "Nordics"]) assert.equal(readGeo(g), "western_europe", g);
+  for (const g of ["Europe", "EU", "Western Europe", "Germany", "Norway", "Nordics"]) assert.equal(readGeo(g), "western_europe", g);
+  // The current 14 country list excludes Ireland and includes Norway.
+  assert.equal(readGeo("Ireland"), "other");
   assert.equal(readGeo("Eastern Europe"), "other");
   assert.ok(rules(scoreEpic({ business_stage: "Series B", geography: "EU" })).includes("Western Europe"));
   for (const r of Object.values(GEO_RULES)) assert.doesNotMatch(r.rule, /\bEU\b|APAC/, r.rule);
@@ -90,4 +92,80 @@ test("the P cap names healthcare only as a cap: the form no longer offers Health
   assert.doesNotMatch(form, /<option value="Healthcare">/);
   assert.doesNotMatch(form, /value="us_eu"|value="apac"|value="middle_east"/);
   assert.match(form, /value="middle_east_africa"/);
+});
+
+test("the scorer and challenge reader agree on mixed markets and country boundaries", () => {
+  for (const [expected,markets] of [
+    ["india", ["India and Australia", "Canada and India"]],
+    ["other", ["Vietnam", "Thailand", "Ireland", "Denmark", "Iceland", "Central Europe", "Israel", "South Africa"]],
+    ["western_europe", ["Greece", "Finland", "Nordics", "Sweden and Denmark"]],
+    ["middle_east_africa", ["Africa", "North Africa", "Tunisia", "Algeria", "West Africa", "East Africa"]],
+    ["united_states", ["U.S.", "United States"]],
+    ["united_kingdom", ["Northern Ireland", "UK and Ireland"]]
+  ]) {
+    for (const place of markets) {
+      assert.equal(readGeo(place), expected, place);
+      assert.equal(epicInputs({challenge: "We sell in " + place + "."}).args.geography, expected, place);
+    }
+  }
+});
+
+test("the seller does not inherit the buyer's funding stage", () => {
+  for (const challenge of ["We sell to Series B companies.", "Our customers are Series B companies.", "We sell software to Series B companies."]) {
+    assert.equal(epicInputs({challenge}).args.business_stage, undefined, challenge);
+  }
+  assert.equal(epicInputs({challenge:"We are a Series A firm selling to Series B companies."}).args.business_stage, "series a");
+});
+
+test("a dollar sign does not override an explicit currency", () => {
+  for (const currency of ["AUD", "CAD", "SGD", "NZD", "HKD"]) {
+    const r = epicInputs({challenge:"ACV $50,000 " + currency});
+    assert.equal(r.args.acv_usd, undefined);
+    assert.equal(r.issues.length, 1);
+  }
+  assert.equal(epicInputs({challenge:"ACV $50,000 USD."}).args.acv_usd, 50000);
+});
+
+test("market value needs explicit account units", () => {
+  for (const challenge of ["TAM is 500 million", "TAM: 500m", "TAM is 500 million dollars."]) {
+    assert.equal(epicInputs({challenge}).args.tam_accounts, undefined);
+  }
+  assert.equal(epicInputs({challenge:"TAM is 2 million accounts."}).args.tam_accounts, 2000000);
+  assert.equal(epicInputs({challenge:"Account count is 500."}).args.tam_accounts, 500);
+});
+
+test("a distant planned market never becomes an observed market", () => {
+  const future = "We plan to introduce our new software to a completely different set of buyers in India.";
+  assert.equal(epicInputs({challenge:future}).args.geography, undefined);
+  assert.equal(epicInputs({challenge:future+" We sell today in Singapore."}).args.geography, "southeast_asia");
+  assert.equal(epicInputs({challenge:"We serve India and plan to expand in Australia."}).args.geography, "india");
+});
+
+test("the live form and both scoring tools describe the same markets and separate Pre Series A", async () => {
+  const { rpc } = await import("./helpers/field-evals.mjs");
+  const markets = ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"];
+  const form = readFileSync(new URL("../consultation.html", import.meta.url), "utf8");
+  const select = form.match(/<select id="geography"[^>]*>([\s\S]*?)<\/select>/)[1];
+  assert.deepEqual([...select.matchAll(/<option value="([^"]+)"/g)].map(m => m[1]), markets);
+  const { tools } = await rpc("tools/list");
+  for (const name of ["gtm_consultation", "epic_audit"]) {
+    const fields = tools.find(t => t.name === name).inputSchema.properties;
+    assert.deepEqual(fields.geography.enum, markets);
+    assert.match(fields.business_stage.description, /Pre-Series A is its own stage/);
+  }
+});
+
+test("the market choice preserves old codes and refuses partial matches", async () => {
+  const { call } = await import("./helpers/field-evals.mjs");
+  const audit = geography => call("epic_audit", { challenge: "Review current sales.", business_stage: "Pre Series A", geography });
+  for (const [input, market] of [
+    ["us_eu", "united_states"], ["middle_east", "middle_east_africa"], ["apac", "southeast_asia"],
+    ["U.K.", "united_kingdom"], ["Northern Ireland", "united_kingdom"], ["Ireland", "other"],
+    ["Greece", "western_europe"], ["Thailand", "other"], ["Tunisia", "middle_east_africa"]
+  ]) {
+    const result = await audit(input);
+    assert.ok(result.structuredContent, input);
+    assert.deepEqual(result.structuredContent, (await audit(market)).structuredContent, input);
+  }
+  assert.equal((await audit("maybe India next year")).isError, true);
 });
