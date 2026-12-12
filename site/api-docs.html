@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en" class="hx-look">
+<head><meta name="googlebot-news" content="noindex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTM Alpha API and MCP Documentation | Helix GTM Consulting</title>
+    <meta name="description" content="Documentation for the GTM Alpha MCP server and REST API: the three tools, their inputs, EPIC scores from 1 to 10, endpoints, limits, examples and setup.">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="author" content="Shashwat Ghosh, Helix GTM Consulting">
+    <link rel="canonical" href="https://gtmalpha.gtmhelix.com/api-docs">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GTM Alpha">
+    <meta property="og:title" content="GTM Alpha API and MCP Documentation | Helix GTM Consulting">
+    <meta property="og:description" content="Documentation for the GTM Alpha MCP server and REST API: the three tools, their inputs, EPIC scores from 1 to 10, endpoints, limits, examples and setup.">
+    <meta property="og:url" content="https://gtmalpha.gtmhelix.com/api-docs">
+    <meta property="og:image" content="https://gtmalpha.gtmhelix.com/assets/share/api-docs.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="GTM Alpha by Helix GTM Consulting">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="GTM Alpha API and MCP Documentation | Helix GTM Consulting">
+    <meta name="twitter:description" content="Documentation for the GTM Alpha MCP server and REST API: the three tools, their inputs, EPIC scores from 1 to 10, endpoints, limits, examples and setup.">
+    <meta name="twitter:image" content="https://gtmalpha.gtmhelix.com/assets/share/api-docs.jpg">
+    <meta name="twitter:creator" content="@Shashwat_Ghosh">
+    <script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Organization",
+   "@id": "https://gtmhelix.com/#org",
+   "name": "Helix GTM Consulting",
+   "url": "https://gtmhelix.com/",
+   "email": "shashwat@gtmhelix.com",
+   "foundingDate": "2022",
+   "description": "A brand of Shashwat Ghosh, Bengaluru, since 2022.",
+   "foundingLocation": {
+    "@type": "Place",
+    "name": "Bengaluru"
+   },
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Bengaluru"
+   },
+   "areaServed": [
+    {
+     "@type": "Place",
+     "name": "India"
+    },
+    {
+     "@type": "Place",
+     "name": "Middle East and Africa"
+    },
+    {
+     "@type": "Place",
+     "name": "Southeast Asia"
+    },
+    {
+     "@type": "Place",
+     "name": "United Kingdom"
+    },
+    {
+     "@type": "Place",
+     "name": "United States"
+    },
+    {
+     "@type": "Place",
+     "name": "Western Europe"
+    }
+   ],
+   "sameAs": [
+    "https://www.linkedin.com/company/helixgtmconsulting"
+   ],
+   "member": {
+    "@id": "https://gtmhelix.com/about/#shashwat-ghosh"
+   },
+   "alternateName": "Helix GTM",
+   "disambiguatingDescription": "A go to market (GTM) brand for B2B companies, started in Bengaluru in 2022 by Shashwat Ghosh. GTM here means go to market, not Google Tag Manager."
+  },
+  {
+   "@type": "Person",
+   "@id": "https://gtmhelix.com/about/#shashwat-ghosh",
+   "name": "Shashwat Ghosh",
+   "jobTitle": "Co-Founder and Fractional CMO",
+   "description": "Co-Founder and Fractional CMO of Helix GTM Consulting, with 24+ years in B2B and 10+ years of fractional experience. Creator of the EPIC, IMPACT and CRAFT frameworks and the Hub-Spoke Brand Messaging Methodology. Part of 6+ rebrands. Results: VP Marketing, Happay: 161% ARR growth. 2x exit: to CRED ($180M), then MakeMyTrip. VP Global Performance Marketing, Locus: $4.2M pipeline. Acquired by IKEA (Ingka Group) in Oct 2025. Fractional CMO, FieldAssist: 2.25x growth in mid-market and enterprise qualified leads. Advisor, QuantumStreet AI: rebranded a $7Bn AUM AI investment fund, with Digitas and IBM. 4x business growth, Airtel Data Centers and Managed Services. Rs 2.35 Cr TCV in 6 months with ABM at Seclore, and 225+ sales meetings across Seclore's target accounts.",
+   "worksFor": {
+    "@id": "https://gtmhelix.com/#org"
+   },
+   "url": "https://gtmhelix.com/about/",
+   "email": "shashwat@gtmhelix.com",
+   "award": ["LinkedIn Top Product Marketing Voice: #10 India, #52 worldwide (Favikon verified)","Top 15 AI Research and Innovation (India)","Top 30 PLG creators worldwide","Most Admired Marketing Leaders 2025 (CMO Asia)","B2B Marketer of the Year 2020, Fintech (CMO Asia)"],
+   "knowsAbout": ["EPIC","IMPACT","CRAFT","Hub-Spoke Brand Messaging Methodology","Fintech","BFSI","Logistics tech","Cybersecurity","Telecommunications","IT services and ITeS","Retail","Consumer packaged goods","GTM strategy","Product marketing","Enterprise brand building","Demand generation","Account based marketing (ABM)","Product led growth (PLG)","Sales enablement: ROI calculators and battle cards","Ecosystem partnerships with ITeS, BPO, payment gateway and ERP vendors"],
+   "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Bengaluru"
+   },
+   "image": "https://tools.gtmhelix.com/assets/shashwat-ghosh-480.jpg",
+   "sameAs": [
+    "https://www.linkedin.com/in/shashwatghosh-ai-b2b-gtm-fractionalcmo/",
+    "https://github.com/shashwatgtm",
+    "https://www.npmjs.com/org/shashwatgtmalpha",
+    "https://apify.com/shashghosh",
+    "https://x.com/Shashwat_Ghosh",
+    "https://www.skills.sh/shashwatgtm", "https://grokipedia.com/page/Shashwat_Ghosh"
+   ],
+   "hasOccupation": [
+    {
+     "@type": "Occupation",
+     "name": "VP Marketing, Happay: 161% ARR growth. 2x exit: to CRED ($180M), then MakeMyTrip."
+    },
+    {
+     "@type": "Occupation",
+     "name": "VP Global Performance Marketing, Locus: $4.2M pipeline. Acquired by IKEA (Ingka Group) in Oct 2025."
+    },
+    {
+     "@type": "Occupation",
+     "name": "Fractional CMO, FieldAssist: 2.25x growth in mid-market and enterprise qualified leads."
+    },
+    {
+     "@type": "Occupation",
+     "name": "Advisor, QuantumStreet AI: rebranded a $7Bn AUM AI investment fund, with Digitas and IBM."
+    },
+    {
+     "@type": "Occupation",
+     "name": "4x business growth, Airtel Data Centers and Managed Services."
+    },
+    {
+     "@type": "Occupation",
+     "name": "Rs 2.35 Cr TCV in 6 months with ABM at Seclore, and 225+ sales meetings across Seclore's target accounts."
+    }
+   ],
+   "disambiguatingDescription": "AI native fractional CMO and Co-Founder of Helix GTM Consulting in Bengaluru, India, who builds free GTM tools as MCP connectors, Claude plugins and agent skills."
+  },
+  {
+   "@type": "WebSite",
+   "@id": "https://gtmalpha.gtmhelix.com/#site",
+   "url": "https://gtmalpha.gtmhelix.com/",
+   "name": "GTM Alpha",
+   "publisher": {
+    "@id": "https://gtmhelix.com/#org"
+   },
+   "inLanguage": "en"
+  },
+  {
+   "@type": "WebPage",
+   "@id": "https://gtmalpha.gtmhelix.com/api-docs#page",
+   "url": "https://gtmalpha.gtmhelix.com/api-docs",
+   "name": "GTM Alpha API and MCP Documentation | Helix GTM Consulting",
+   "description": "Documentation for the GTM Alpha MCP server and REST API: the three tools, their inputs, EPIC scores from 1 to 10, endpoints, limits, examples and setup.",
+   "isPartOf": {
+    "@id": "https://gtmalpha.gtmhelix.com/#site"
+   },
+   "about": {
+    "@id": "https://gtmalpha.gtmhelix.com/#app"
+   },
+   "dateModified": "2026-11-02",
+   "inLanguage": "en",
+   "primaryImageOfPage": "https://gtmalpha.gtmhelix.com/assets/og.png"
+  },
+  {
+   "@type": "BreadcrumbList",
+   "itemListElement": [
+    {
+     "@type": "ListItem",
+     "position": 1,
+     "name": "Helix GTM Consulting",
+     "item": "https://gtmhelix.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 2,
+     "name": "All tools",
+     "item": "https://tools.gtmhelix.com/tools/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 3,
+     "name": "GTM Alpha",
+     "item": "https://gtmalpha.gtmhelix.com/"
+    },
+    {
+     "@type": "ListItem",
+     "position": 4,
+     "name": "API docs",
+     "item": "https://gtmalpha.gtmhelix.com/api-docs"
+    }
+   ]
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://gtmalpha.gtmhelix.com/#app",
+   "name": "GTM Alpha MCP Server",
+   "description": "MCP server with three read-only tools: EPIC motion scores and first 30 days; EPIC scores, with Ecosystem, Product-Led, Inbound and Outbound, and Community each scored 1 to 10; and GTM Roadmap.",
+   "applicationCategory": "BusinessApplication",
+   "applicationSubCategory": "MCP server (Model Context Protocol connector)",
+   "operatingSystem": "Any (remote MCP server over Streamable HTTP)",
+   "url": "https://gtmalpha.gtmhelix.com/integration",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "isAccessibleForFree": true,
+   "author": {
+    "@id": "https://gtmhelix.com/about/#shashwat-ghosh"
+   },
+   "publisher": {
+    "@id": "https://gtmhelix.com/#org"
+   },
+   "featureList": [
+    "EPIC motion scores and first 30 days",
+    "EPIC scores",
+    "GTM Roadmap"
+   ],
+   "downloadUrl": "https://www.npmjs.com/package/@shashwatgtmalpha/gtm-alpha-mcp-server",
+   "sameAs": [
+    "https://github.com/shashwatgtm/gtm-alpha-secure",
+    "https://www.npmjs.com/package/@shashwatgtmalpha/gtm-alpha-mcp-server"
+   ]
+  }
+ ]
+}
+</script>
+
+    <!-- Longtail Keywords -->
+
+    <!-- Author & Metadata -->
+
+    <!-- Open Graph -->
+
+    <!-- Canonical -->
+
+    <!-- Schema.org -->
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="preload" href="/assets/fonts/fraunces-normal-latin.woff2?v=7234ed860a" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/instrumentsans-normal-latin.woff2?v=2ee17598a9" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/fonts.css?v=a7f7495a4f">
+
+    <style>
+        :root {
+            --primary-navy: var(--ink);
+            --primary-dark: var(--ink);
+            --primary-slate: var(--ink);
+            --accent-coral: var(--signal);
+            --accent-rose: var(--ga-soft);
+            --accent-gold: var(--ox);
+            --accent-green: var(--ox);
+            --text-primary: var(--ink);
+            --text-secondary: var(--muted);
+            --text-light: var(--muted);
+            --bg-primary: var(--paper);
+            --bg-secondary: var(--paper);
+            --bg-accent: var(--paper);
+            --bg-code: var(--ink);
+            --border-light: var(--ga-soft);
+            --gradient-primary: var(--ox);
+            --gradient-accent: var(--ox);
+            --shadow-sm: 0 1px 2px 0 rgba(26, 14, 16, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(26, 14, 16, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(26, 14, 16, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Header */
+
+        /* Hero */
+
+        /* Main Content */
+
+        /* Sidebar */
+
+        .sidebar h3, .sidebar .sidebar-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-light);
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 8px;
+        }
+
+        /* Documentation Content */
+        .docs-content {
+            max-width: 800px;
+        }
+
+        .docs-section {
+            margin-bottom: 60px;
+        }
+
+        /* Run 12 R12-12 d: the hero H1 now sits inside main, so these keep the layout as it was when main held only the docs */
+        .sidebar-nav li > a:only-child { display: flex; }
+        main#main > .container:last-child { margin-bottom: 0; }
+        .docs-content > .docs-section:last-child { margin-bottom: clamp(56px, 7vw, 112px); }
+
+        .hx10-release { width: 100%; border-collapse: collapse; font-size: 15px; margin: 12px 0; }
+        .hx10-release th, .hx10-release td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border-light); }
+
+        .docs-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 30px 0 16px;
+        }
+
+        .docs-section p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            line-height: 1.7;
+        }
+
+        /* Code Blocks */
+
+        .code-lang {
+            font-size: 12px;
+            color: var(--accent-rose);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        /* Endpoint Cards */
+        .endpoint-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .endpoint-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .method-get {
+            background: var(--ox);
+            color: var(--paper);
+        }
+
+        .method-post {
+            background: var(--ox);
+            color: var(--paper);
+        }
+
+        .endpoint-path {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .endpoint-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Tool List */
+        .tool-list {
+            display: grid;
+            gap: 16px;
+            margin: 20px 0;
+        }
+
+        .tool-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tool-name .free-badge {
+            background: var(--accent-green);
+            color: var(--paper);
+            padding: 2px 8px;
+
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .tool-desc {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Alert Boxes */
+
+        .alert-success {
+            background: var(--ga-soft);
+            border: 1px solid var(--ox);
+            color: var(--ox);
+        }
+
+        .alert-info {
+            background: var(--ga-soft);
+            border: 1px solid var(--ox);
+            color: var(--ox);
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        /* Footer */
+
+        /* Responsive */
+
+        /* Brand: Archivo display, IBM Plex Mono eyebrows and footers */
+
+            /* run 9 U3: section H2s on the shared type scale */ 
+    </style>
+    <link rel="stylesheet" href="/assets/helix.css?v=758e46b79b">
+    <link rel="stylesheet" href="/assets/site.css?v=5ea99bcb33">
+<link rel="stylesheet" href="/assets/helix-look.css?v=b481567588">
+<script src="/assets/js/analytics.js?v=2eb2d1413a" data-privacy="/privacy" defer></script>
+
+<script src="/assets/look.js?v=8ddfc15129" defer></script><script src="https://gtmhelix.com/journey/history.js" defer></script>
+<link rel="stylesheet" href="/assets/site-access.css?v=5637967da6">
+</head>
+<body>
+    <a class="hx10-skip" href="#main">Skip to content</a>
+    <header class="hx9-gh"><div class="hx-wrap hx9-row1"><a class="hx9-logo" href="https://gtmhelix.com/" aria-label="Helix GTM Consulting home"><span class="hx9-mark" aria-hidden="true">h</span><span class="hx9-word">Helix GTM</span></a><nav class="hx9-nav" aria-label="Helix GTM Consulting"><a href="https://gtmhelix.com/#start">Start here</a><a href="https://tools.gtmhelix.com/tools/">All tools</a><a href="https://gtmhelix.com/writing/">Writing</a><a href="https://gtmhelix.com/guides/">Guides</a><a href="https://gtmhelix.com/about/">About</a></nav><a class="hx-btn btn-sm hx9-cta" href="https://gtmhelix.com/lets-get-started/">Work with Shashwat</a><details class="hx9-menu"><summary>Menu</summary><nav class="hx9-menu-nav" aria-label="Helix GTM Consulting menu"><div class="hx9-menu-site" role="group" aria-label="This site"><span class="hx9-menu-lbl" aria-hidden="true">On this site</span><a href="/#epic">EPIC framework</a><a href="/integration">Use it in Claude, ChatGPT or Gemini</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></div><a href="https://gtmhelix.com/#start">Start here</a><a href="https://tools.gtmhelix.com/tools/">All tools</a><a href="https://gtmhelix.com/writing/">Writing</a><a href="https://gtmhelix.com/guides/">Guides</a><a href="https://gtmhelix.com/about/">About</a></nav></details></div></header><div class="hx9-row2"><div class="hx-wrap hx9-row2-in"><span class="tag">GTM Alpha</span><nav class="hx9-crumbs" aria-label="Breadcrumb"><a href="https://gtmhelix.com/">Helix GTM Consulting</a><span class="hx9-sep" aria-hidden="true">/</span><a href="https://tools.gtmhelix.com/tools/">All tools</a><span class="hx9-sep" aria-hidden="true">/</span><a href="https://gtmalpha.gtmhelix.com/">GTM Alpha</a><span class="hx9-sep" aria-hidden="true">/</span><span aria-current="page">API docs</span></nav><nav class="hx9-site" aria-label="This site"><a href="/#epic">EPIC framework</a><a href="/integration">Use it in Claude, ChatGPT or Gemini</a><a href="/pricing">Pricing</a><a href="/faq">FAQ</a></nav></div></div>
+
+    <main id="main">
+    <section class="hero hx-hero">
+        <div class="container">
+            <div class="hero-content">
+                <p class="hx-eyebrow">For developers</p>
+                <div class="crop"><span class="cm tl" aria-hidden="true"></span><span class="cm tr" aria-hidden="true"></span><span class="cm bl" aria-hidden="true"></span><span class="cm br" aria-hidden="true"></span><h1>GTM Alpha API and MCP docs</h1></div>
+                <p class="hx-for"><b>For</b> developers, revenue operations teams and GTM leaders. <b>The decision:</b> how to call GTM Alpha from your assistant or your own code.</p>
+                <p class="hx-lead hero-subtitle">Connect the three GTM Alpha tools over MCP, or call the REST API. The tools return EPIC motion scores from 1 to 10 and a GTM roadmap. You need no key, and it is free to use. This page covers their inputs, endpoints, limits, examples and setup.</p>
+            <p class="hx-byline">By <a href="https://gtmhelix.com/about/" rel="author">Shashwat Ghosh</a>, Co-Founder and Fractional CMO, Helix&nbsp;GTM&nbsp;Consulting · Last updated <time datetime="2026-11-02">2 November 2026</time></p>
+                <p class="hx10-history">History: first commit on 13 July 2025, first npm release on 8 September 2025, and listed in the MCP Registry since 11 December 2025.</p>
+            </div>
+        </div>
+    </section>
+<aside class="hx7-strip" aria-label="Built by Shashwat Ghosh"><div class="hx-wrap hx7-strip-row"><picture class="hx7-strip-photo"><source srcset="/assets/shashwat-ghosh-160.webp?v=c5d0d41b0c" type="image/webp"><img src="/assets/shashwat-ghosh-160.jpg?v=b453d25fa4" width="160" height="160" alt="Shashwat Ghosh" decoding="async"></picture><p><b>Built by Shashwat Ghosh</b>, AI native fractional CMO, Co-Founder of Helix GTM Consulting, with 24+ years in B2B and 10+ years of fractional experience.</p><a href="https://gtmhelix.com/about/">About Shashwat</a></div></aside>
+
+    <div class="container">
+        <div class="main-content">
+            <aside class="sidebar">
+                <p class="sidebar-title">Documentation</p>
+                <ul class="sidebar-nav">
+                    <li><a href="#overview" class="active">Overview</a></li>
+                    <li><a href="#mcp-setup">MCP setup</a></li>
+                    <li><a href="#available-tools">Available tools</a></li>
+                    <li><a href="#endpoints">API endpoints</a></li>
+                    <li><a href="#authentication">Authentication</a></li>
+                    <li><a href="#limits">Limits</a></li>
+                    <li><a href="#examples">Examples</a></li>
+                    <li><a href="#release-history">Release history</a></li>
+                </ul>
+            </aside>
+
+            <div class="docs-content">
+                <section id="overview" class="docs-section">
+                    <h2>Overview</h2>
+                    <p>
+                        GTM Alpha offers three go to market analysis tools over the Model Context Protocol (MCP).
+                        They work in Claude, Cursor and other MCP compatible clients.
+                    </p>
+
+                    <div class="alert alert-success">
+                        <div>
+                            <strong>Free to use</strong><br>
+                            All MCP tools and the API are free to use. No payment is required.
+                        </div>
+                    </div>
+
+                    <h3>What you can do</h3>
+                    <ul style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Get a free EPIC audit summary using the EPIC framework</li>
+                        <li>Get EPIC framework scores for a GTM situation</li>
+                        <li>Generate a GTM implementation roadmap</li>
+                    </ul>
+                </section>
+
+                <section id="mcp-setup" class="docs-section">
+                    <h2>MCP setup</h2>
+                    <p>
+                        Add GTM Alpha to your MCP compatible client by setting the server endpoint.
+                    </p>
+
+                    <p>Server URL: <code>https://gtmalpha.gtmhelix.com/mcp</code>. Transport: Streamable HTTP (POST requests, JSON responses). Authentication: none. The older address <code>/mcp-sse</code> answers the same way.</p>
+
+                    <h3>Claude (web, desktop and mobile)</h3>
+                    <p>Open Customize, then Connectors, select + and choose Add custom connector. Enter the server URL above, leave the sign in fields empty, then select Add.</p>
+
+                    <h3>Claude Code</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Shell</span>
+                            <button class="copy-btn">Copy</button>
+                        </div>
+                        <pre><code>claude mcp add --transport http gtm-alpha https://gtmalpha.gtmhelix.com/mcp</code></pre>
+                    </div>
+
+                    <h3>Run locally (npm, stdio)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn">Copy</button>
+                        </div>
+                        <pre><code>{
+  "mcpServers": {
+    "gtm-alpha": {
+      "command": "npx",
+      "args": ["-y", "@shashwatgtmalpha/gtm-alpha-mcp-server"]
+    }
+  }
+}</code></pre>
+                    </div>
+
+                    <h3>Cursor</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn">Copy</button>
+                        </div>
+                        <pre><code>{
+  "mcpServers": {
+    "gtm-alpha": {
+      "url": "https://gtmalpha.gtmhelix.com/mcp"
+    }
+  }
+}</code></pre>
+                    </div>
+
+                    <h3>VS Code</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">JSON</span>
+                            <button class="copy-btn">Copy</button>
+                        </div>
+                        <pre><code>{
+  "servers": {
+    "gtm-alpha": {
+      "type": "http",
+      "url": "https://gtmalpha.gtmhelix.com/mcp"
+    }
+  }
+}</code></pre>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <div>
+                            <strong>Tip:</strong> after you set it up, restart your client to load the GTM Alpha tools.
+                        </div>
+                    </div>
+                </section>
+
+                <section id="available-tools" class="docs-section">
+                    <h2>Available tools</h2>
+                    <p>
+                        GTM Alpha provides the following MCP tools, all free:
+                    </p>
+
+                    <div class="tool-list">
+                        <div class="tool-item">
+                            <div class="tool-name">
+                                EPIC motion scores and first 30 days: gtm_consultation
+                                <span class="free-badge">FREE</span>
+                            </div>
+                            <div class="tool-desc">
+                                Helps you decide which go to market motion to lead with and what to do first. You give your main GTM challenge, plus your stage and industry and the optional ACV, deal cycle, NRR, TAM, self serve, deal source and geography for a full score. You get a score from 1 to 10 for each of the four EPIC motions from the documented rubric, the primary and secondary motion and the first 30 days of steps for the primary motion, with sector notes when your inputs name the sector. Without the optional inputs the result is marked preliminary.
+                                Required input: gtm_challenge. Optional: company_name, business_stage, industry. Optional EPIC inputs: acv_usd, deal_cycle_days, nrr_percent, tam_accounts, self_serve, deal_source, geography, current_channels. Without them the result is marked preliminary. Read only.
+                            </div>
+                        </div>
+
+                        <div class="tool-item">
+                            <div class="tool-name">
+                                EPIC scores: epic_audit
+                                <span class="free-badge">FREE</span>
+                            </div>
+                            <div class="tool-desc">
+                                Helps you decide which go to market motion fits your company. You give your GTM challenge, plus your stage and industry and the optional inputs (ACV, deal cycle, NRR, TAM, self serve, deal source, geography) for a full score. You get EPIC scores from 1 to 10 for Ecosystem and ABM, Product-Led Growth, Inbound and Outbound, and Community-Led, the lead motion, warnings and notes, and the sector's buying committee and usual objections when your inputs name the sector. Without the optional inputs the result is marked preliminary.
+                                Required input: challenge. Optional: industry, business_stage. Optional EPIC inputs: acv_usd, deal_cycle_days, nrr_percent, tam_accounts, self_serve, deal_source, geography, current_channels. Without them the result is marked preliminary. Read only.
+                            </div>
+                        </div>
+
+                        <div class="tool-item">
+                            <div class="tool-name">
+                                GTM Roadmap: generate_roadmap
+                                <span class="free-badge">FREE</span>
+                            </div>
+                            <div class="tool-desc">
+                                Helps you decide what to do in the next 30, 60 or 90 days for one motion. You give the EPIC motion (E Ecosystem and ABM, P Product-Led Growth, I Inbound and Outbound, C Community-Led) and the time frame. You get immediate, short term and medium term steps, without the self serve steps when your business model is not a software subscription. It builds text from your inputs only.
+                                Required input: primary_focus (E, P, I or C). Optional: timeframe (30-day, 60-day or 90-day). Read only.
+                            </div>
+                        </div>
+                    </div>
+                
+<!-- run8-vis:tools-row --><div class="hx9-visrow"><figure class="hx8-vis "><svg viewBox="0 0 360 254" width="360" height="254" role="img" aria-labelledby="v2t v2d" class="hx8-svg"><title id="v2t">EPIC motion scores</title><desc id="v2d">EPIC motion scores: Ecosystem and ABM 10 of 10; Product-Led 4 of 10; Inbound and Outbound 5 of 10; Community 6 of 10. Primary focus: Ecosystem and ABM. Secondary: Community-Led.</desc><text x="0" y="16" class="v-k" text-anchor="start">EPIC motion scores</text><text x="0" y="42" class="v-t" text-anchor="start">Ecosystem and ABM</text><rect x="0" y="50" width="360" height="12" class="v-clay"/><rect x="0" y="50" width="360" height="12" class="v-sig v-grow d0"/><text x="360" y="42" class="v-tm" text-anchor="end">10 of 10</text><text x="0" y="84" class="v-t" text-anchor="start">Product-Led</text><rect x="0" y="92" width="360" height="12" class="v-clay"/><rect x="0" y="92" width="144" height="12" class="v-ink7 v-grow d1"/><text x="360" y="84" class="v-tm" text-anchor="end">4 of 10</text><text x="0" y="126" class="v-t" text-anchor="start">Inbound and Outbound</text><rect x="0" y="134" width="360" height="12" class="v-clay"/><rect x="0" y="134" width="180" height="12" class="v-ink7 v-grow d2"/><text x="360" y="126" class="v-tm" text-anchor="end">5 of 10</text><text x="0" y="168" class="v-t" text-anchor="start">Community</text><rect x="0" y="176" width="360" height="12" class="v-clay"/><rect x="0" y="176" width="216" height="12" class="v-ink7 v-grow d3"/><text x="360" y="168" class="v-tm" text-anchor="end">6 of 10</text><text x="0" y="212" class="v-tb v-oxt v-fade d9" text-anchor="start">Primary focus: Ecosystem and ABM.</text><text x="0" y="230" class="v-tb v-oxt v-fade d9" text-anchor="start">Secondary: Community-Led</text></svg><figcaption>Scores from GTM Alpha&#x27;s answer for the example company: Series B telecom, 150 day sales cycle, $240,000 deals.</figcaption></figure><figure class="hx8-vis "><svg viewBox="0 0 360 348" width="360" height="348" role="img" aria-labelledby="v3t v3d" class="hx8-svg"><title id="v3t">How your EPIC scores were set</title><desc id="v3d">How your EPIC scores were set. Starting points: Ecosystem 7, Product-Led 5, Inbound 6, Community 6. ACV above 50,000 US dollars: Ecosystem plus 2, Product-Led minus 1. Deal cycle above 90 days: Ecosystem plus 2, Inbound minus 1. Final scores: Ecosystem 10, Product-Led 4, Inbound 5, Community 6.</desc><text x="0" y="16" class="v-k" text-anchor="start">How your EPIC scores were set</text><line x1="0" y1="230" x2="360" y2="230" class="v-line"/><rect x="6" y="118" width="35" height="112" class="v-clayd v-grow-y d1"/><rect x="45" y="86" width="16" height="32" class="v-sig v-grow-y d3"/><rect x="45" y="54" width="16" height="32" class="v-sig v-grow-y d4"/><rect x="64" y="70" width="20" height="160" class="v-ox v-grow-y d7"/><text x="45.0" y="248" class="v-tb" text-anchor="middle">E 10</text><rect x="96" y="150" width="35" height="80" class="v-clayd v-grow-y d1"/><rect x="135" y="150" width="16" height="16" class="v-ink7 v-grow-y d3"/><rect x="154" y="166" width="20" height="64" class="v-ox v-grow-y d7"/><text x="135.0" y="248" class="v-tb" text-anchor="middle">P 4</text><rect x="186" y="134" width="35" height="96" class="v-clayd v-grow-y d1"/><rect x="225" y="134" width="16" height="16" class="v-ink7 v-grow-y d4"/><rect x="244" y="150" width="20" height="80" class="v-ox v-grow-y d7"/><text x="225.0" y="248" class="v-tb" text-anchor="middle">I 5</text><rect x="276" y="134" width="35" height="96" class="v-clayd v-grow-y d1"/><rect x="334" y="134" width="20" height="96" class="v-ox v-grow-y d7"/><text x="315.0" y="248" class="v-tb" text-anchor="middle">C 6</text><rect x="0" y="260" width="10" height="10" class="v-clayd"/><text x="16" y="270" class="v-ts" text-anchor="start">Stage starting point</text><rect x="180" y="260" width="10" height="10" class="v-sig"/><text x="196" y="270" class="v-ts" text-anchor="start">Rule adjustment</text><rect x="0" y="280" width="10" height="10" class="v-ox"/><text x="16" y="290" class="v-ts" text-anchor="start">Final score</text><rect x="180" y="280" width="10" height="10" class="v-ink7"/><text x="196" y="290" class="v-ts" text-anchor="start">Rule lowered it</text><text x="0" y="310" class="v-tm" text-anchor="start">ACV above 50,000 US dollars: E +2, P -1</text><text x="0" y="326" class="v-tm" text-anchor="start">Deal cycle above 90 days: E +2, I -1</text></svg><figcaption>The actual steps GTM Alpha showed for the example on this site: a Series B telecom company with a 150 day sales cycle and $240,000 deals.</figcaption></figure><figure class="hx8-vis "><svg viewBox="0 0 360 164" width="360" height="164" role="img" aria-labelledby="v4t v4d" class="hx8-svg"><title id="v4t">Your roadmap in thirds</title><desc id="v4d">Your roadmap in thirds: from Day 1 to Day 30, 60 or 90 through Immediate, Short term, Medium term.</desc><text x="0" y="16" class="v-k" text-anchor="start">Your roadmap in thirds</text><line x1="8" y1="58" x2="352" y2="58" class="v-line v-draw"/><rect x="0" y="50" width="16" height="16" class="v-ox"/><rect x="344" y="50" width="16" height="16" class="v-sig v-fade d9"/><text x="0" y="86" class="v-tm" text-anchor="start">Day 1</text><text x="360" y="86" class="v-tm" text-anchor="end">Day 30, 60 or 90</text><rect x="20" y="100" width="101" height="44" class="v-clay v-slide d1"/><text x="26" y="118" class="v-ts" text-anchor="start">Immediate</text><rect x="127" y="100" width="101" height="44" class="v-clay v-slide d2"/><text x="133" y="118" class="v-ts" text-anchor="start">Short term</text><rect x="233" y="100" width="101" height="44" class="v-clay v-slide d3"/><text x="239" y="118" class="v-ts" text-anchor="start">Medium term</text></svg><figcaption>GTM Alpha splits the 30, 60 or 90 days you choose into three parts.</figcaption></figure></div><!-- /run8-vis:tools-row -->
+</section>
+
+                <section id="endpoints" class="docs-section">
+                    <h2>API endpoints</h2>
+
+                    <div class="endpoint-card">
+                        <div class="endpoint-header">
+                            <span class="method-badge method-post">POST</span>
+                            <span class="endpoint-path">/mcp</span>
+                        </div>
+                        <p class="endpoint-desc">
+                            MCP endpoint (Streamable HTTP, stateless). Send JSON-RPC 2.0 messages with POST; each reply is a single JSON response. Other methods return 405. The older address /mcp-sse answers the same way.
+                        </p>
+                    </div>
+
+                    <div class="endpoint-card">
+                        <div class="endpoint-header">
+                            <span class="method-badge method-post">POST</span>
+                            <span class="endpoint-path">/api/epic-audit</span>
+                        </div>
+                        <p class="endpoint-desc">
+                            REST endpoint for an EPIC maturity audit that returns JSON. It accepts only its documented fields (company, company_id, industry, company_stage, current_gtm, focus_areas, current_metrics), up to 32,000 bytes. The inputs you send are not stored; see the <a href="/privacy">privacy policy</a>.
+                        </p>
+                    </div>
+
+                    <div class="endpoint-card">
+                        <div class="endpoint-header">
+                            <span class="method-badge method-post">POST</span>
+                            <span class="endpoint-path">/api/premium-audit</span>
+                        </div>
+                        <p class="endpoint-desc">
+                            Used by the <a href="/consultation">free EPIC audit form</a>. It takes the form's fields (form encoded or JSON) and returns the report as an HTML page. The report is not stored. When a company website is given, the GTM challenge is kept with the company domain for 90 days (see the <a href="/privacy#audits">privacy policy</a>); the other answers are not stored.
+                        </p>
+                    </div>
+
+                    <p>Rate limits: the <code>/api</code> paths share 30 requests a minute per visitor, and the MCP server allows 300 a minute. If you go over a limit, the server returns 429 (Too Many Requests).</p>
+                </section>
+
+                <section id="authentication" class="docs-section">
+                    <h2>Authentication</h2>
+                    <p>
+                        No authentication is required. All tools are free to use.
+                    </p>
+
+                    <div class="alert alert-success">
+                        <div>
+                            <strong>No API key required</strong><br>
+                            Connect to the MCP endpoint and start using the tools straight away.
+                        </div>
+                    </div>
+                </section>
+
+                <section id="limits" class="docs-section">
+                    <h2>Limits and when not to use GTM Alpha</h2>
+                    <p>All three tools are read only and return analysis as text. Scores run from 1 to 10. Without the optional inputs (contract value, deal cycle, net revenue retention, target accounts, self serve, deal source, region), the result is marked preliminary. The MCP endpoint answers POST requests only, and other methods return 405. GTM Alpha is not the right tool for:</p>
+                    <ul>
+                        <li>Teams that want a strategy written by AI: the EPIC scores follow fixed rules from the documented rubric, and no AI model writes them.</li>
+                        <li>Companies that cannot share basic numbers: if contract value, deal cycle, net revenue retention or target account count is missing, the result is marked preliminary.</li>
+                        <li>Anyone who needs live market data: GTM Alpha does not look anything up and works only from what you enter.</li>
+                        <li>Anyone who needs a tool that writes to a CRM or other systems: all three tools are read only and return analysis only.</li>
+                    </ul>
+                </section>
+
+                <section id="examples" class="docs-section">
+                    <h2>Usage examples</h2>
+
+                    <h3 id="try-these-prompts">Try these prompts</h3>
+                    <ul style="margin-left: 20px; color: var(--text-secondary);">
+                        <li>Use GTM Alpha to run an EPIC audit: telecom (managed SD-WAN and business internet for companies with many branches), Series B, deal cycle 150 days, ACV $240,000, not self serve, most deals come through outbound, selling in India.</li>
+                        <li>Use GTM Alpha to run a free EPIC audit for a spend management software company (every figure here is an example): Series A, ACV $24,000, deal cycle 60 days, 9,000 target accounts, not self serve, mostly inbound, India. We want to win midsize companies that have a finance controller and an ERP.</li>
+                        <li>Use GTM Alpha to build a 60 day GTM roadmap focused on the Ecosystem motion.</li>
+                    </ul>
+
+                    <h3>Using with Claude</h3>
+                    <p>Once it is set up, ask Claude to use the GTM Alpha tools:</p>
+
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">Prompt</span>
+                        </div>
+                        <pre><code>Use the GTM Alpha epic_audit tool to score the GTM situation of
+a B2B SaaS company in the HR tech space selling an AI recruitment
+platform to mid-market companies (100-1000 employees).</code></pre>
+                    </div>
+
+                    <h3>MCP request example (cURL)</h3>
+                    <div class="code-block">
+                        <div class="code-header">
+                            <span class="code-lang">cURL</span>
+                            <button class="copy-btn">Copy</button>
+                        </div>
+                        <pre><code>curl -X POST https://gtmalpha.gtmhelix.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "epic_audit",
+      "arguments": {
+        "challenge": "B2B SaaS in HR tech selling to mid-market companies",
+        "industry": "HR Tech",
+        "business_stage": "series-a",
+        "acv_usd": 24000,
+        "deal_cycle_days": 60,
+        "nrr_percent": 105,
+        "tam_accounts": 8000,
+        "deal_source": "outbound",
+        "geography": "india"
+      }
+    }
+  }'</code></pre>
+                    </div>
+                </section>
+                <section id="release-history" class="docs-section">
+                    <h2>Release history</h2>
+                    <p>History: first commit on 13 July 2025, first npm release on 8 September 2025, and listed in the MCP Registry since 11 December 2025. Versions and dates below come from the git history of this site's code, from npm and from the MCP Registry (checked 27 September 2026). npm has 1.0.0 to 1.0.5 and 1.2.0, its latest version, published 24 September 2026. Versions 1.1.0, 1.3.0, 1.3.1, 1.3.2, 1.3.3, 1.3.4, 1.3.5, 1.3.6, 1.3.7, 1.3.8, 1.3.9, 1.3.12, 1.3.13, 1.3.17, 1.3.21, 1.3.22 and 1.3.23 run on this site only and are not on npm, so the npm package can lag behind this site. The MCP Registry lists 1.0.2 and 1.0.5.</p>
+                    <table class="hx10-release">
+                        <thead><tr><th>Version</th><th>Date</th><th>Where</th><th>What changed</th></tr></thead>
+                        <tbody>
+                            <tr><td>1.0.0</td><td>13 July 2025 (first commit 96e14059); on npm 8 September 2025</td><td>npm</td><td>First version of the GTM Alpha EPIC audit tool</td></tr>
+                            <tr><td>1.0.1 and 1.0.2</td><td>11 December 2025</td><td>npm and the MCP Registry (as io.github.shashwatgtm/gtm-alpha-mcp-server, 1.0.2)</td><td>Listed in the MCP Registry (commit c3929f69)</td></tr>
+                            <tr><td>1.0.3</td><td>12 December 2025</td><td>npm</td><td>Command-line MCP server for local use (commit 8f8dfb96)</td></tr>
+                            <tr><td>1.0.4 and 1.0.5</td><td>19 December 2025; MCP Registry 20 December 2025</td><td>npm and the MCP Registry (as io.github.shashwatgtm/gtm-alpha-consultant, 1.0.5)</td><td>Tool safety annotations and a privacy policy for ChatGPT apps (commits 993debd5, 36e4e41e)</td></tr>
+                            <tr><td>1.1.0</td><td>24 September 2026</td><td>this site only (not on npm)</td><td>Prepared for the Claude connector directory (commit ea2ef939)</td></tr>
+                            <tr><td>1.2.0</td><td>24 September 2026</td><td>this site and npm (published 24 September 2026 from commit ced1812b; npm's latest version)</td><td>Advanced EPIC scoring from the documented rubric (commit 31cd0e5a); the npm package holds only the files the command-line server needs (commit ced1812b)</td></tr>
+                            <tr><td>1.3.0</td><td>26 September 2026</td><td>this site only (not on npm)</td><td>Negative amounts refused, one npm code path (commit 2d4f9cca)</td></tr>
+                            <tr><td>1.3.1</td><td>26 September 2026</td><td>this site only (not on npm)</td><td>Fixes from a code check (commit f58d31d9)</td></tr>
+                            <tr><td>1.3.2</td><td>29 September 2026</td><td>this site only (not on npm)</td><td>The tool output heading and example prompt say Free EPIC audit; the 64 KB request limit counts bytes</td></tr>
+                            <tr><td>1.3.3</td><td>29 September 2026</td><td>this site only (not on npm)</td><td>Input checks: an unknown tool or method name is never echoed back in full, a body over 64 KB is refused before it is read, and a value of the wrong type is refused; the tool output heading prints the company only when one is given</td></tr>
+                            <tr><td>1.3.4</td><td>29 September 2026</td><td>this site only (not on npm)</td><td>The report page prints or saves as PDF with the browser's own print (the html2pdf library is removed, with its Content-Security-Policy exception); the report head and footer carry the Helix report standard (commit 0b0af61e)</td></tr>
+                            <tr><td>1.3.5</td><td>29 September 2026</td><td>this site only (not on npm)</td><td>The reason behind each EPIC score's primary and secondary motion now lists every adjustment after the starting point, raises and cuts alike, in the order applied, and says in plain words when the 1 to 10 scale holds a score at its limit (commit 7f8eb685)</td></tr>
+                            <tr><td>1.3.6</td><td>30 September 2026</td><td>this site only (not on npm)</td><td>The 32 KB request limit of the REST API and of the free audit form now counts bytes, not characters, so text in other scripts cannot carry more than 32,000 bytes; the limit and the messages are unchanged (commit 22d66661). The build now checks that no page allows an inline script except by its sha256 hash (commit ca512d7a; the policy was already so, and there is no visible change). The FAQ list of fonts ends without a full stop (commit 2a028c37)</td></tr>
+                            <tr><td>1.3.7</td><td>30 September 2026</td><td>this site only (not on npm)</td><td>A required text (gtm_challenge, challenge) that is empty or only spaces is refused with the same message as a missing one, and the audit API refuses an empty or blank company the same way</td></tr>
+                            <tr><td>1.3.8</td><td>2 October 2026</td><td>this site only (not on npm)</td><td>The bio line in the sample report's search data now says "Part of 6+ rebrands" and gives the method's full name, Hub-Spoke Brand Messaging Methodology</td></tr>
+                            <tr><td>1.3.9</td><td>2 October 2026</td><td>this site only (not on npm)</td><td>When you say there is no self-serve product, Product-Led Growth no longer wins a tie for the lead (the scores are unchanged). The free EPIC audit in Claude adds the first 30 days of steps for the lead motion and notes for your sector when your inputs name it; EPIC scores adds the same sector notes and repeats the company name given (new optional input company_name). The roadmap leaves out self-serve steps when your business model is not a software subscription (new optional input business_model). The sample report and the form's example used an invented example company (replaced in 1.3.12 by a real company used only as an example), and the sample report's date no longer moves with each build</td></tr>
+                            <tr><td>1.3.12</td><td>11 October 2026</td><td>this site only (not on npm)</td><td>The instruction echo safeguard: text you type that holds markup or an instruction comes back inert (a link loses its query, a tag is shown and not run, instruction-like text is quoted as yours). The MCP address refuses a request not sent as JSON (a Content-Type other than application/json) with HTTP 415, as the other connectors do. The sample report and the form example now use a real company, CloudSEK, with hypothetical figures. The tool list and the answers to JSON requests are otherwise unchanged</td></tr>
+                            <tr><td>1.3.13</td><td>12 October 2026</td><td>this site only (not on npm)</td><td>Safety fix only: the instruction echo safeguard of 1.3.12 now also covers the REST endpoint /api/epic-audit, so markup or an instruction in the company, company_id, industry or stage you send comes back inert (a link loses its query, a tag is shown and not run, instruction-like text is quoted as yours). Answers to ordinary input, the scores and the tool list are unchanged.</td></tr>
+                            <tr><td>1.3.17</td><td>15 October 2026</td><td>this site only (not on npm)</td><td>Security update only: the MCP SDK 1.31.0 (advisory GHSA-6qxp-vccf-f47h); tool list and answers unchanged</td></tr>
+                            <tr><td>1.3.21</td><td>16 October 2026</td><td>this site only (not on npm)</td><td>security update: text you type is shown with a small backslash before characters that could start a link, image, tag or code, so it can never become live markup; tool list unchanged</td></tr>
+                            <tr><td>1.3.22</td><td>17 November 2026</td><td>this site only (not on npm)</td><td>Tool descriptions document inputs, returned sections, missing-input behavior and sibling selection. Parameter descriptions include formats and examples.</td></tr>
+                            <tr><td>1.3.23</td><td>4 December 2026</td><td>this build (current; this site only, not on npm)</td><td>Regions follow the Helix region scope: geography choices are India, Southeast Asia, Middle East and Africa (Gulf states, North Africa, Nigeria, Kenya), United Kingdom, United States (US only), Western Europe, global or another market; "United Kingdom" now gets the UK adjustment; Pre-Series A is scored as its own stage, not as Series A</td></tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </div>
+    </div>
+    <section class="hx-section" aria-labelledby="read-h"><h2 id="read-h">How to read the answer</h2><p class="hx-prose">The two scoring tools return EPIC motion scores from 1 to 10, the primary and secondary motion, the rule adjustments that raised or lowered each score, and any warnings. The roadmap tool returns a 30, 60, or 90 day roadmap split into immediate, short term, and medium term steps. When optional metrics such as contract value or deal cycle are omitted, the response is marked preliminary.</p><h3 id="next-h">What to do next</h3><ul class="hx-prose"><li><strong>Founder:</strong> Add the MCP server URL to your assistant and run an audit with your actual contract value and deal cycle.</li><li><strong>CEO:</strong> Use the scored output and rule breakdown to align your executive team on one primary go to market motion.</li><li><strong>CMO:</strong> Call the audit and roadmap tools in your assistant to turn the lead motion into a 60 or 90 day marketing plan.</li><li><strong>CRO:</strong> Pass your deal cycle, contract value, and net revenue retention into the audit tool to check whether your sales motion fits your economics.</li><li><strong>Demand generation head:</strong> Run the roadmap tool for your primary focus and assign the immediate 30 day actions to your channel owners.</li></ul><h3 id="back-h">Why come back</h3><p class="hx-prose">Come back when you integrate a new client, check field schemas or rate limits, or re-run the tools after your deal metrics change. The tool applies the same fixed rules every time. It does not call an AI model, and this site keeps only the GTM challenge from the audit form, for 90 days.</p></section>
+    <section class="hx-section hx-app-section" aria-labelledby="helix-apps-heading"><h2 id="helix-apps-heading">Choose your app</h2><p>Run the free audit in your browser. Copy its result into ChatGPT, Claude or Gemini when you want help acting on it. The MCP connector works with supported plans in Claude, ChatGPT, Cursor, VS Code and Windsurf. Gemini CLI and Antigravity use the separate Helix GTM Suite skills package.</p><p><a href="/integration">Use it in Claude, ChatGPT or Gemini</a> · <a href="https://github.com/shashwatgtm/helix-gtm-suite">How to install</a></p></section></main>
+
+    <footer class="hx-footer">
+        <div class="hx-wrap">
+            
+            <div class="hx-footer-grid">
+                <div>
+                    <a class="hx-lockup hx-lock2" href="/" aria-label="GTM Alpha, by Helix GTM, home"><span class="hx9-mark" aria-hidden="true">h</span><span class="hx-lock-t"><span class="hx-lock-b">Helix GTM</span><span class="hx-lock-s">GTM Alpha</span></span></a>
+                    <p>Go to market scoring and planning with Shashwat Ghosh&#x27;s EPIC framework. The scores follow documented rules, and no AI model writes them.</p>
+                    <a href="https://www.linkedin.com/in/shashwatghosh-ai-b2b-gtm-fractionalcmo/">LinkedIn</a>
+                    <a href="https://x.com/Shashwat_Ghosh">X (Twitter)</a>
+                </div>
+                <div>
+                    <p class="hx-foot-h">GTM Alpha</p>
+                    <a href="/#epic">EPIC framework</a>
+                    <a href="/integration">Use it in Claude, ChatGPT or Gemini</a>
+                    <a href="/pricing">Pricing</a>
+                    <a href="/api-docs">API Docs</a>
+                    <a href="/faq">FAQ</a>
+                </div>
+                <div>
+                    <p class="hx-foot-h">Other connectors</p>
+                    <a href="https://craft-gtm.gtmhelix.com/">CRAFT GTM</a>
+                    <a href="https://craft-content.gtmhelix.com/">CRAFT Content</a>
+                    <a href="https://impact.gtmhelix.com/">IMPACT</a>
+                    <a href="https://icp-intelligence.gtmhelix.com/">ICP Intelligence</a>
+                    <a href="https://revenue-enablement.gtmhelix.com/">Revenue Enablement</a>
+                    <a href="https://tools.gtmhelix.com/">All tools and plugins</a>
+                </div>
+                <div id="writing">
+                    <p class="hx-foot-h">Writing</p>
+                    <a href="https://gtmexpert.substack.com/">GTM Whisperer newsletter</a>
+                    <a href="https://gtmhelix.com/ai-trendwatch/">Offbeat AI Watch</a>
+                    <a href="https://gtmhelix.com/guides/">Guides</a>
+                </div>
+                <div>
+                    <p class="hx-foot-h">Contact</p>
+                    <a href="/consultation">Free EPIC audit</a>
+                    <a href="https://gtmhelix.com/lets-get-started/">Work with Shashwat</a>
+                    <a href="mailto:shashwat@gtmhelix.com">Email Shashwat</a>
+                </div>
+            </div>
+            <div class="crop ft-crop"><span class="cm tl" aria-hidden="true"></span><span class="cm tr" aria-hidden="true"></span><span class="cm bl" aria-hidden="true"></span><span class="cm br" aria-hidden="true"></span><svg class="giant" viewBox="0 0 1000 150" role="img" aria-label="Helix GTM Consulting"><text x="0" y="128" font-size="170" textLength="1000" lengthAdjust="spacingAndGlyphs">HELIX GTM</text></svg></div>
+            <div class="hx-footer-bottom">
+                <span>&copy; 2026 Helix GTM Consulting.</span>
+                <span><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/assets/js/api-docs.js?v=b5be8dca3c"></script>
+</body>
+</html>

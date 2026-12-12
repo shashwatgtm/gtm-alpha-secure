@@ -1,0 +1,76 @@
+# Security headers for every published page and file (run 5, 25 September 2026), matching the other connectors.
+# The pages load scripts only from this site (assets/js); style-src allows inline styles because the pages use style blocks.
+# The report returned by /api/premium-audit sets its own, stricter policy (netlify/lib/premium-audit.js).
+# Run 10 R10-10: HSTS for a year, set explicitly (no preload, no includeSubDomains).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://analytics.ahrefs.com https://gtmhelix.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.g.doubleclick.net; connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://www.google.com https://*.g.doubleclick.net https://analytics.ahrefs.com; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; frame-src 'self' https://gtmhelix.com
+  X-Content-Type-Options: nosniff
+  Strict-Transport-Security: max-age=31536000
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Run 9 D4: caching. Every /assets/ address in the published pages carries ?v=<content hash> (scripts/build-site.mjs), so
+# assets can be kept for a year; the pages themselves are checked again on every visit. The page rules are listed by path
+# (not /*) so no Cache-Control value is merged with the /assets/* one.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/consultation
+  Cache-Control: public, max-age=0, must-revalidate
+
+/consultation.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/integration
+  Cache-Control: public, max-age=0, must-revalidate
+
+/integration.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pricing
+  Cache-Control: public, max-age=0, must-revalidate
+
+/pricing.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/faq
+  Cache-Control: public, max-age=0, must-revalidate
+
+/faq.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/api-docs
+  Cache-Control: public, max-age=0, must-revalidate
+
+/api-docs.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy
+  Cache-Control: public, max-age=0, must-revalidate
+
+/privacy.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms
+  Cache-Control: public, max-age=0, must-revalidate
+
+/terms.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sample-report/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sample-report/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/.well-known/openai-apps-challenge
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: no-store
