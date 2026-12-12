@@ -1,3 +1,5 @@
+import { marketCode } from "./region-scope.js";
+
 // netlify/lib/epic-advanced.js
 // EPIC motion scoring, advanced version: the documented rubric from the epic-motion-diagnostic skill
 // (Scoring Logic, Signal-based overrides, Tie-Breaking and Score Clustering) and the GTM Alpha system
@@ -242,14 +244,6 @@ const GEO_CODES = { india: "india", southeast_asia: "southeast_asia", middle_eas
   us_eu: "us_uk_western_europe", middle_east: "middle_east_africa", apac: "southeast_asia",
   // Set by the challenge reader when the US, UK and Western Europe are named together (one shared adjustment).
   us_uk_western_europe: "us_uk_western_europe" };
-const OUTSIDE = /south[\s-]?africa|sub[\s-]?saharan|\bghana\b|ethiopia|tanzania|uganda|rwanda|\bcanada\b|\bmexico\b|latin[\s-]?america|\blatam\b|south[\s-]?america|central[\s-]?america|\bamericas\b|brazil|argentina|\bchile\b|colombia|\bperu\b|australia|new[\s-]?zealand|\banz\b|japan|china|korea|taiwan|hong[\s-]?kong|eastern[\s-]?europe|central[\s-]?(?:and[\s-]?)?eastern[\s-]?europe|\bcee\b|russia|ukraine|poland|romania|pakistan|bangladesh|sri[\s-]?lanka|central[\s-]?asia/;
-const MEA = /middle[\s-]?east|\bmena\b|\bmea\b|\bgcc\b|\bgulf\b|\buae\b|emirates|dubai|abu[\s-]?dhabi|saudi|\bksa\b|qatar|bahrain|\boman\b|kuwait|north[\s-]?africa|egypt|morocco|tunisia|algeria|nigeria|kenya|\bafrica\b/;
-const SEA = /south[\s-]?east[\s-]?asia|\bsea\b|asean|singapore|indonesia|malaysia|philippines|vietnam|thailand|\bapac\b|asia[\s-]?pacific|\basia\b/;
-const UK = /\buk\b|\bu\.k\.|united[\s-]?kingdom|great[\s-]?britain|\bbritain\b|\bengland\b|scotland|\bwales\b|northern[\s-]?ireland/;
-const US_OR_EUROPE = /\b(?:us|usa)\b[\s\/&,-]*(?:or|and)?[\s\/&,-]*\b(?:eu|europe)\b/;
-const WE = /western[\s-]?europe|\beurope\b|\beu\b|european[\s-]?union|\beea\b|germany|france|netherlands|holland|belgium|luxembourg|benelux|\bdach\b|austria|switzerland|ireland|spain|portugal|italy|nordics?|sweden|denmark|norway|finland|iceland/;
-const US = /\bus\b|\busa\b|\bu\.s\.|united[\s-]?states|north[\s-]?america|\bamerica\b/;
-
 export function readGeo(v) {
   const raw = String(v == null ? "" : v).trim();
   if (!raw) return null;
@@ -257,17 +251,7 @@ export function readGeo(v) {
   if (Object.prototype.hasOwnProperty.call(GEO_CODES, code)) return GEO_CODES[code];
   const s = raw.toLowerCase().replace(/_+/g, " ");
   if (/global|multi|worldwide|international|several regions/.test(s)) return "global";
-  if (OUTSIDE.test(s)) return "other";
-  if (/\bindia\b|\bbharat\b/.test(s)) return "india";
-  if (MEA.test(s)) return "middle_east_africa";
-  // "South Asia" names India and its neighbours together: not read as Southeast Asia; the caller is asked instead.
-  if (/\bsouth[\s-]?asia\b/.test(s)) return null;
-  if (SEA.test(s)) return "southeast_asia";
-  if (UK.test(s)) return "united_kingdom";
-  if (US_OR_EUROPE.test(s)) return "us_uk_western_europe";
-  if (WE.test(s)) return "western_europe";
-  if (US.test(s)) return "united_states";
-  return null;
+  return marketCode(raw);
 }
 
 const clamp = (n) => Math.max(1, Math.min(10, n));
