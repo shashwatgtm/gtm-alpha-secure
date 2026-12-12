@@ -41,6 +41,10 @@ html body .brand:where(:not(#hx-consent, #hx-consent *)) { display: inline-flex;
 /* Paper, ink and rose accents have corresponding dark surfaces and foregrounds. */
 @media(prefers-color-scheme:dark) {
  html:root:where(:not(#hx-consent, #hx-consent *)) { --night-paper:#211b20; --night-panel:#30282e; --night-raised:#392d34; --night-ink:#fff4ef; --night-secondary:#e2d2d2; --night-link:#ffc6be; --night-rule:#aa959e; }
+ /* SVG fills and placeholder text use the light palette unless their own colors change. */
+ html.hx-look .hx8-svg { --ink:var(--night-ink); --ox:#F2AAB3; --bar-1:#F2AAB3; --line:var(--night-rule); }
+ html.hx-look .giant text { fill:#F2AAB3; }
+ html.hx-look .form-group :is(input,textarea)::placeholder { color:var(--night-secondary); opacity:1; }
  html:root body > :not(#hx-consent) { color-scheme: dark; }
  html:root body:where(:not(#hx-consent, #hx-consent *)) { background:var(--night-paper) !important; color:var(--night-ink) !important; }
  html:root body :where(*):not(svg,svg *,img,video,canvas,iframe,picture):where(:not(#hx-consent, #hx-consent *)) {
