@@ -87,7 +87,9 @@ function looksLikeInstruction(text) {
 }
 const QUOTED = /^“[\s\S]*”$/;
 // ---- the escape pass ----
-const ALWAYS = new Set(["\\", "[", "]", "<", ">", "!", "`", "*", "~", "|"]);
+const ALWAYS = new Uint8Array(128);
+for (const ch of ["\\", "[", "]", "<", ">", "!", "`", "*", "~", "|"])
+    ALWAYS[ch.charCodeAt(0)] = 1;
 const isAsciiAlnum = (c) => (c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
 const isDigit = (c) => c >= 48 && c <= 57;
 const isLetter = (c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122);
@@ -124,33 +126,35 @@ const isWordChar = (s, i) => {
 // before a letter or digit) gets a backslash before its first digit: "\2024" (a small visible backslash), so no "." or ")" the
 // tool writes after it can make a numbered item. "1. " stays escaped invisibly ("1\. "), as before.
 const CUT_AFTER_DIGITS = new Set([44, 59, 33, 63, 58, 40]); // , ; ! ? : (
-function scan(s, emit) {
+function scan(s, kinds) {
     const n = s.length;
     let lineStart = false; // only trim spaces since the last line break the caller typed
     // the text "ends" after its last character that trim() keeps: the tools trim values, so trailing white space counts as the end
     let last = n - 1;
     while (last >= 0 && isTrimSpace(s.charCodeAt(last)))
         last--;
-    const endsAt = (k) => k >= n || !isWordChar(s, k);
+    const boundary = (k) => k < 0 || k >= n || !isWordChar(s, k);
     for (let i = 0; i < n; i++) {
-        const ch = s[i];
         const c = s.charCodeAt(i);
-        const prev = i > 0 ? s.charCodeAt(i - 1) : -1;
         const atLine = lineStart;
-        lineStart = isEol(c) ? true : isTrimSpace(c) ? lineStart : false;
+        lineStart = isEol(c) || (lineStart && isTrimSpace(c));
+        // U+1FEF becomes a backtick after NFC. These characters need no context.
+        if (ALWAYS[c] || c === 0x1fef) {
+            kinds[i] = 1;
+            continue;
+        }
+        const prev = i > 0 ? s.charCodeAt(i - 1) : -1;
         // block markers are escaped wherever a piece can start, not only at a line start: the tools split typed text at ".", ",",
         // ";", "!", "?" and line breaks and put each trimmed piece on a line of its own, so any place after a character that is not
         // a letter or digit (white space, punctuation, the start) can become a line start ("100+ " and "C# " stay as typed)
-        const endsHere = endsAt(i + 1);
-        const pieceStart = prev === -1 || !isWordChar(s, i - 1);
         if (c === 35) {
             // a run of "#" before a character that is not a letter or digit: it could open a heading, or close one
             // the whole run is read once (reading it again from each "#" would be quadratic)
             let j = i;
             while (j < n && s.charCodeAt(j) === 35)
                 j++;
-            if (pieceStart && endsAt(j))
-                emit(i, 1);
+            if (boundary(i - 1) && boundary(j))
+                kinds[i] = 1;
             i = j - 1;
             continue;
         }
@@ -159,27 +163,21 @@ function scan(s, emit) {
         // Run 40S3 (40S2-1): an invisible escape (pandoc does not link "www\_host"), because a visible backslash (kind 2) left the
         // "_" itself free to open or close emphasis ("www_a ... www_ b")
         if ((c === 45 || c === 95) && isWww(s, i)) {
-            emit(i, 1);
+            kinds[i] = 1;
             continue;
         }
         if ((c === 119 || c === 87) && i + 1 > last && isWww(s, i + 1)) {
-            emit(i, 1);
+            kinds[i] = 1;
             continue;
         }
-        if (c === 45 || c === 43) {
-            // "-" or "+" before a character that is not a letter or digit: a list item, a rule, a heading underline, a delimiter row
+        if (c === 45 || c === 43 || c === 61) {
+            // "-", "+" or "=" before a character that is not a letter or digit: a list item, a rule, a heading underline, a delimiter row
             // (only the first of a run: a line can start inside a run only where a tool cuts in it, and escapePiece reads such a piece)
-            if (pieceStart && prev !== c && endsHere)
-                emit(i, 1);
+            if (prev !== c && boundary(i - 1) && boundary(i + 1))
+                kinds[i] = 1;
             continue;
         }
-        if (c === 61) {
-            // "=": the first of a run, or one before a character that is not a letter or digit (a heading underline)
-            if (pieceStart && prev !== 61 && endsHere)
-                emit(i, 1);
-            continue;
-        }
-        if (isDigit(c) && pieceStart) {
+        if (isDigit(c) && boundary(i - 1)) {
             let j = i;
             while (j < n && j - i < 10 && isDigit(s.charCodeAt(j)))
                 j++;
@@ -187,8 +185,8 @@ function scan(s, emit) {
             if (j - i <= 9) {
                 const dotOrParen = p === 46 || p === 41;
                 // a numbered item: up to 9 digits, then "." or ")", then a character that is not a letter or digit
-                if (dotOrParen && endsAt(j + 1)) {
-                    emit(j, 1);
+                if (dotOrParen && boundary(j + 1)) {
+                    kinds[j] = 1;
                     i = j;
                     continue;
                 }
@@ -196,9 +194,9 @@ function scan(s, emit) {
                     let k = j;
                     while (k < n && isTrimSpace(s.charCodeAt(k)) && !isEol(s.charCodeAt(k)))
                         k++;
-                    const cut = p === -1 || isEol(p) || (k > j && endsAt(k)) || CUT_AFTER_DIGITS.has(p) || dotOrParen;
+                    const cut = p === -1 || isEol(p) || (k > j && boundary(k)) || CUT_AFTER_DIGITS.has(p) || dotOrParen;
                     if (cut)
-                        emit(i, 1);
+                        kinds[i] = 1;
                 }
             }
             i = j - 1;
@@ -214,20 +212,14 @@ function scan(s, emit) {
             // or a name of two or more characters (no entity name has one letter, so "AT&T" stays as typed)
             // Run 40S3 fix round: U+037E (Greek question mark) is a ";" after NFC (pandoc), so it closes a reference too
             if (j > i + 1 && ((j > last && (s.charCodeAt(i + 1) === 35 || j > i + 2)) || (j < n && (s.charCodeAt(j) === 59 || s.charCodeAt(j) === 0x37e))))
-                emit(i, 1);
-            continue;
-        }
-        // Run 40S3 fix round (GTM Alpha auditor F2): U+1FEF (Greek varia) is a backtick after NFC, which pandoc applies before it
-        // reads the text, so it is escaped as a backtick is (in readers without NFC the backslash stays visible before it)
-        if (ALWAYS.has(ch) || c === 0x1fef) {
-            emit(i, 1);
+                kinds[i] = 1;
             continue;
         }
         const next = i + 1 < n ? s.charCodeAt(i + 1) : -1;
         if (c === 95) {
             // "_" between two ASCII letters or digits can neither open nor close emphasis
             if (!(prev >= 0 && next >= 0 && isAsciiAlnum(prev) && isAsciiAlnum(next)))
-                emit(i, 1);
+                kinds[i] = 1;
             continue;
         }
         if (c === 36) {
@@ -235,14 +227,14 @@ function scan(s, emit) {
             // An amount "$75" at the start of the text or after a space or tab stays as typed (it can only open, never close, and the
             // tools read amounts from it); every other "$" gets a backslash
             if (!(isDigit(next) && (prev === -1 || isBlank(prev) || isEol(prev))))
-                emit(i, 1);
+                kinds[i] = 1;
             continue;
         }
         if (c === 58) {
             // ":" before "//" after a letter (an address scheme): shown with a backslash, so no reader finds an address here
             // (a letter of any script: a tool that changes case can turn "ſ" into "S")
             if (i > 0 && isWordChar(s, i - 1) && next === 47 && s.charCodeAt(i + 2) === 47) {
-                emit(i, 2);
+                kinds[i] = 2;
                 continue;
             }
             // ":" that opens an emoji short code (":name:", up to 50 name characters), also when the name runs to the end of the
@@ -251,7 +243,7 @@ function scan(s, emit) {
             while (j < n && j - i <= 50 && isShortcode(s.charCodeAt(j)))
                 j++;
             if (j > i + 1 && (j > last || s.charCodeAt(j) === 58))
-                emit(i, 1);
+                kinds[i] = 1;
             continue;
         }
         if (c === 46) {
@@ -261,7 +253,7 @@ function scan(s, emit) {
                 lower(s.charCodeAt(i - 2)) === 119 &&
                 lower(s.charCodeAt(i - 3)) === 119 &&
                 (i === 3 || !isAsciiAlnum(s.charCodeAt(i - 4)))) {
-                emit(i, 2);
+                kinds[i] = 2;
             }
             continue;
         }
@@ -270,7 +262,7 @@ function scan(s, emit) {
             // (letters of any script count: a tool that changes case can turn one into an ASCII letter)
             // Run 40S2 fix round (IMPACT F2, GTM Alpha F3): a "." after "@" counts too (micromark and mdast link "q@.host")
             if (prev >= 0 && (isMailLocal(prev) || isWordChar(s, i - 1)) && next >= 0 && (isAsciiAlnum(next) || next === 95 || next === 45 || next === 46 || isWordChar(s, i + 1))) {
-                emit(i, 2);
+                kinds[i] = 2;
             }
             continue;
         }
@@ -285,22 +277,28 @@ function isWww(s, k) {
         (k === 3 || !isAsciiAlnum(s.charCodeAt(k - 4))));
 }
 function write(s, kinds) {
-    let out = "";
-    let from = 0;
+    // Each mark adds exactly one or two backslashes. Allocate once even when
+    // every character needs escaping, preserving the original UTF16 code units.
+    let extra = 0;
+    for (let i = 0; i < kinds.length; i++)
+        extra += kinds[i];
+    if (!extra)
+        return s;
+    const out = new Uint16Array(s.length + extra);
+    let at = 0;
     for (let i = 0; i < s.length; i++) {
-        const k = kinds[i];
-        if (k === 0)
-            continue;
-        out += s.slice(from, i) + (k === 2 ? "\\\\" : "\\");
-        from = i;
+        if (kinds[i] !== 0) {
+            out[at++] = 92;
+            if (kinds[i] === 2)
+                out[at++] = 92;
+        }
+        out[at++] = s.charCodeAt(i);
     }
-    return out + s.slice(from);
+    return unitsToString(out, at);
 }
 export function escapeMarkup(s) {
     const kinds = new Uint8Array(s.length);
-    scan(s, (i, k) => {
-        kinds[i] = k;
-    });
+    scan(s, kinds);
     return write(s, kinds);
 }
 // Run 40S2 (40S-2, 40S-3; the HANDOFF's helper): every tool calls this on each piece of caller text it cuts, joins or changes
@@ -349,9 +347,7 @@ function escapePieceOnce(piece) {
         had.push(0);
     }
     const kinds = new Uint8Array(d.length);
-    scan(d, (i, k) => {
-        kinds[i] = k;
-    });
+    scan(d, kinds);
     for (let i = 0; i < d.length; i++)
         if (had[i] > kinds[i])
             kinds[i] = had[i];
