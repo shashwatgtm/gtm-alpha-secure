@@ -69,6 +69,7 @@
   "license": "MIT",
   "overrides": {
     "sharp": "^0.35.5",
-    "minimatch": "11.0.12"
+    "minimatch": "11.0.12",
+    "glob": "14.0.9"
   }
 }
