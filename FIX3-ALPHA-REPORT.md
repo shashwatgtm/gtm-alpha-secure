@@ -46,3 +46,5 @@ I checked the expected tool descriptions against the declarations and the 8 mark
 ## Seen, not touched
 
 The 4 existing skips cover tools absent from this package.
+
+The first push reported 19 dependency alerts on master, 18 high and 1 moderate. The notice did not distinguish production from development. I left dependencies unchanged.
