@@ -71,6 +71,9 @@
   "overrides": {
     "sharp": "^0.35.5",
     "minimatch": "11.0.12",
-    "glob": "14.0.9"
+    "glob": "14.0.9",
+    "@netlify/edge-bundler": {
+      "tar": "8.1.7"
+    }
   }
 }
