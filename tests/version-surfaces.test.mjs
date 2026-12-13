@@ -35,10 +35,8 @@ test("every version statement in the repo equals package.json", () => {
     "sample-report GTM Alpha version": one(read("sample-report/index.html"), /Built by the GTM Alpha (\d+\.\d+\.\d+) report code/, "sample report"),
     "api-docs.html row marked current": one(read("api-docs.html"), /<tr><td>(\d+\.\d+\.\d+)<\/td><td>[^<]*<\/td><td>[^<]*\(current[^<]*<\/td>/, "api-docs current row"),
   };
-  // the paragraph above the release table lists the versions that run on this site only: the newest one is the current version
-  const para = one(read("api-docs.html"), /Versions 1\.1\.0, ([^<]*?) run on this site only/, "api-docs release paragraph");
-  const listed = para.match(/\d+\.\d+\.\d+/g);
-  found["api-docs.html release paragraph (newest version listed)"] = listed[listed.length - 1];
+  const history = one(read("api-docs.html"), /<section id="release-history"[^>]*>[\s\S]*?<p>([^<]+)<\/p>/, "release history");
+  found["api-docs.html release paragraph"] = one(history, /The current version is (\d+\.\d+\.\d+)\./, "current version");
   // softwareVersion in any page's JSON-LD, where a page has one
   for (const f of ["index.html", "api-docs.html", "integration.html", "pricing.html", "faq.html", "consultation.html", "sample-report/index.html"]) {
     for (const m of read(f).matchAll(/"softwareVersion":\s*"([^"]+)"/g)) found[f + " softwareVersion"] = m[1];
