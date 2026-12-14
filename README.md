@@ -77,7 +77,7 @@ Use the function declarations in gemini-functions.json:
 
 ## Tools and inputs
 
-Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-server 1.3.23 on 4 December 2026. Query `tools/list` for current descriptions. Tools analyze supplied data and leave business records unchanged. Hosted calls record usage metadata.
+Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-server 1.3.24. Query `tools/list` for current descriptions. Tools analyze supplied data and leave business records unchanged. Hosted calls record usage metadata.
 
 | # | Tool | Title | What it does |
 |---|---|---|---|
