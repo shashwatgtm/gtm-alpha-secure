@@ -42,6 +42,9 @@ const GTM_CONSULTANT = {
   // EPIC scoring: the documented advanced rubric (netlify/lib/epic-advanced.js), 1 to 10 per motion.
   analyzeEPIC(args) {
     var r = scoreEpic(args);
+    if (args.deal_cycle_days > 1095) {
+      r.warnings.push(`A deal cycle of ${args.deal_cycle_days} days is unusual. Please confirm the number of days. The scores used this value as given.`);
+    }
     var out = Object.assign({ scores: r.scores, primaryFocus: r.primary.letter, recommendation: r.primary.motion }, r);
     if (out.preliminary_note === null) delete out.preliminary_note;
     return out;
@@ -340,20 +343,33 @@ function matchChoice(key, list, v) {
   return mapped && list.indexOf(mapped) >= 0 ? mapped : null;
 }
 
+function choiceNote(key, value, choices, mapped) {
+  const supplied = escapeText(typeof value === "string" ? value : JSON.stringify(value));
+  const reading = mapped ? ` We read it as ${mapped}.` : "";
+  return `"${supplied}" is not listed for ${key}.${reading} Please choose ${key} from ${choices.join(", ")}`;
+}
+
 function normalizeToolArgs(tool, args) {
   var props = (tool.inputSchema && tool.inputSchema.properties) || {};
   var required = (tool.inputSchema && tool.inputSchema.required) || [];
+  const scoring = tool.name === "gtm_consultation" || tool.name === "epic_audit";
   var out = Object.assign({}, args), notes = [];
   var leaveOut = function(key, why) { delete out[key]; notes.push(key + " was left out: " + why + "."); };
   Object.keys(props).forEach(function(key) {
     var p = props[key], v = out[key], isRequired = required.indexOf(key) >= 0;
     if (v === undefined || v === null) return;
     if (Array.isArray(p.enum)) {
+      // Keep overlong choices intact for the length check before echoing any value.
+      if (scoring && typeof v === "string" && v.length > MAX_TEXT) return;
       if (typeof v === "string" && p.enum.indexOf(v) >= 0) return;
       if (typeof v === "string" && v.trim() === "") { if (!isRequired) delete out[key]; return; }
       var mapped = typeof v === "string" || typeof v === "number" ? matchChoice(key, p.enum, v) : null;
-      if (mapped) out[key] = mapped;
-      else if (!isRequired && key !== "geography" && key !== "deal_source") leaveOut(key, "the value given is not one of " + p.enum.join(", "));
+      if (mapped) {
+        out[key] = mapped;
+        if (scoring) notes.push(choiceNote(key, v, p.enum, mapped) + ".");
+      } else if (!isRequired && key !== "geography" && key !== "deal_source") {
+        leaveOut(key, scoring ? choiceNote(key, v, p.enum) : "the value given is not one of " + p.enum.join(", "));
+      }
       return;
     }
     if (isRequired) return;
@@ -394,7 +410,7 @@ function belowMinimum(tool, args) {
     var p = props[key], v = args[key];
     if (v === undefined || v === null) return;
     if ((key === "geography" || key === "deal_source") && !p.enum.includes(v)) {
-      problems.push("choose " + key + " from: " + p.enum.join(", "));
+      problems.push(choiceNote(key, v, p.enum));
       return;
     }
     if (Array.isArray(p.enum) && typeof v === "string" && p.enum.indexOf(v) === -1) { problems.push(key + " must be one of: " + p.enum.join(", ")); return; }
@@ -534,7 +550,9 @@ export default async function handler(req, context) {
       }
       var below = belowMinimum(tool, toolArgs);
       if (below.length > 0) {
-        return toolError(id, "Invalid input for " + toolName + ": " + below.join("; ") + ".");
+        // Keep any other choice explanations when one field stops scoring.
+        const notes = toolName !== "generate_roadmap" && inputNotes.length ? " " + inputNotes.join(" ") : "";
+        return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
       var result = handleToolCall(toolName, toolArgs);
