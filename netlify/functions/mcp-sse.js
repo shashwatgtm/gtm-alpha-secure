@@ -237,14 +237,29 @@ function handleToolCall(name, rawArgs) {
 
 var SUPPORTED_PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
+// GA-FIX (24 December 2026): explicit origin allowlist. Only these exact origins (scheme, host and port) are granted
+// browser access; no wildcard, suffix, substring or pattern matching. Any other Origin, the literal "null" and requests
+// without an Origin header (server side MCP clients) get no Access-Control-Allow-Origin. Credentials are never allowed.
+var ALLOWED_ORIGINS = ["https://gtmalpha.gtmhelix.com", "https://gtmhelix.com"];
+
 var CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type, Accept, Mcp-Protocol-Version",
   "Access-Control-Allow-Methods": "POST, OPTIONS"
 };
 
+function corsHeadersFor(req) {
+  var headers = Object.assign({}, CORS_HEADERS, { "Vary": "Origin" });
+  var raw = req && req.headers ? req.headers.get("origin") : null;
+  var origin = typeof raw === "string" ? raw.trim() : "";
+  if (origin && ALLOWED_ORIGINS.indexOf(origin) >= 0) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
+
 function reply(status, body, extraHeaders) {
   // Answers are never cached, as on the other connectors.
-  var headers = Object.assign({ "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Strict-Transport-Security": "max-age=31536000" }, CORS_HEADERS, extraHeaders || {});
+  var headers = Object.assign({ "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Strict-Transport-Security": "max-age=31536000" }, extraHeaders || {});
   // Run 40S2 (40S-5): every JSON body goes through jsonInert, refusals included, so an escape stays an escape in the raw body
   return new Response(body === null ? null : jsonInert(JSON.stringify(body)), { status: status, headers: headers });
 }
@@ -439,9 +454,20 @@ function isJsonContentType(header) {
   return essence === "application/json" && (cut < 0 || header.slice(cut).indexOf(",") === -1);
 }
 
+// GA-FIX: every response from this function (204, 200, 202, 4xx and 5xx) gets its CORS headers from corsHeadersFor(req),
+// set here in one place, so no path falls back to a fixed header set.
 export default async function handler(req, context) {
+  var response = await handleRequest(req, context);
+  var cors = corsHeadersFor(req);
+  response.headers.delete("Access-Control-Allow-Origin");
+  response.headers.delete("Access-Control-Allow-Credentials");
+  Object.keys(cors).forEach(function (name) { response.headers.set(name, cors[name]); });
+  return response;
+}
+
+async function handleRequest(req, context) {
   if (req.method === "OPTIONS") {
-    return new Response(null, { status: 204, headers: CORS_HEADERS });
+    return new Response(null, { status: 204 });
   }
 
   if (req.method !== "POST") {
@@ -484,7 +510,7 @@ export default async function handler(req, context) {
 
   // Notifications (no id) need no reply body.
   if (id === undefined) {
-    return new Response(null, { status: 202, headers: CORS_HEADERS });
+    return new Response(null, { status: 202 });
   }
 
   try {
