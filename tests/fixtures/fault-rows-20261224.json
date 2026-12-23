@@ -1,0 +1,178 @@
+{
+ "source": "GTM Alpha fault rows, standing cases of 24 Dec 2026 (prompt F-ALPHA)",
+ "rows": {
+  "L01-002": {
+   "rule": "A value the buyer typed is used; the answer never says a typed field was not supplied, not stated or not provided, and never asks for it again.",
+   "variants": [
+    {
+     "id": "F1a",
+     "tool": "generate_roadmap",
+     "args": {
+      "business_model": "saas",
+      "primary_focus": "E",
+      "timeframe": "120-day"
+     },
+     "expected": "a 120 day plan"
+    },
+    {
+     "id": "F1b",
+     "tool": "generate_roadmap",
+     "args": {
+      "business_model": "services",
+      "primary_focus": "I",
+      "timeframe": "180-day"
+     },
+     "expected": "a 180 day plan"
+    },
+    {
+     "id": "F1d",
+     "tool": "gtm_consultation",
+     "args": {
+      "company_name": "Beryl Folio",
+      "industry": "B2B SaaS",
+      "business_model": "saas",
+      "gtm_challenge": "The revenue operations lead says renewal dates sit in three spreadsheets. In October, 12 of 40 reviewed exceptions were late, versus 20 of 40 in September. The pilot tracked exceptions, not cash savings. Reduce late exceptions without adding another reviewer.",
+      "current_channels": "customer workshops and referrals",
+      "acv_usd": 36000,
+      "tam_accounts": 1400,
+      "deal_cycle_days": 60,
+      "business_stage": "growth",
+      "nrr_percent": 96,
+      "self_serve": false,
+      "deal_source": "referrals",
+      "geography": "latin_america"
+     },
+     "expected": "Latin America named and called outside scope, not missing"
+    },
+    {
+     "id": "F1e",
+     "tool": "gtm_consultation",
+     "args": {
+      "company_name": "Indigo Attest Desk",
+      "industry": "cybersecurity",
+      "business_model": "saas",
+      "gtm_challenge": "Regulated procurement teams lose track of which vendor security evidence has expired. 9 of 30 reviews in October used expired evidence. Cut expired-evidence reviews without adding an analyst.",
+      "current_channels": "partner referrals and security community events",
+      "acv_usd": 42000,
+      "tam_accounts": 900,
+      "deal_cycle_days": 90,
+      "business_stage": "growth",
+      "nrr_percent": 104,
+      "self_serve": false,
+      "deal_source": "partnerships",
+      "geography": "africa"
+     },
+     "expected": "Africa read as Middle East and Africa, with a plain note on which African markets are served (North Africa, Nigeria, Kenya), not missing"
+    },
+    {
+     "id": "F1f",
+     "tool": "epic_audit",
+     "args": {
+      "company_name": "Beryl Folio",
+      "industry": "B2B SaaS",
+      "challenge": "The revenue operations lead says renewal dates sit in three spreadsheets. In October, 12 of 40 reviewed exceptions were late, versus 20 of 40 in September. The pilot tracked exceptions, not cash savings. Reduce late exceptions without adding another reviewer.",
+      "current_channels": "customer workshops and referrals",
+      "acv_usd": 36000,
+      "tam_accounts": 1400,
+      "deal_cycle_days": 60,
+      "business_stage": "growth",
+      "nrr_percent": 96,
+      "self_serve": false,
+      "deal_source": "events",
+      "geography": "india"
+     },
+     "expected": "events used as the deal source"
+    },
+    {
+     "id": "F1g",
+     "tool": "epic_audit",
+     "args": {
+      "company_name": "Opal Clearing Desk",
+      "industry": "fintech",
+      "challenge": "Regional payment processors cannot match reversals to the original settlement. 14 of 50 reversals in October took more than three days to match. Cut late matches without adding staff.",
+      "current_channels": "trade shows and outbound email",
+      "acv_usd": 48000,
+      "tam_accounts": 800,
+      "deal_cycle_days": 75,
+      "business_stage": "growth",
+      "nrr_percent": 101,
+      "self_serve": false,
+      "deal_source": "trade_shows",
+      "geography": "us_eu"
+     },
+     "expected": "trade shows used as the deal source"
+    }
+   ]
+  },
+  "L01-026": {
+   "rule": "No stand-in labels: never 'unstated day cycle', 'the unstated value', 'the reported decision reason', '**Business model:** Business model:', undefined, null or NaN as values, or '[object Object]'; a cycle written in the challenge is used; a missing business model is said once.",
+   "variants": [
+    {
+     "id": "M-consult-00",
+     "tool": "gtm_consultation",
+     "args": {
+      "gtm_challenge": "outbound replies halved this qtr, pipeline thin",
+      "industry": "logistics software",
+      "geography": "india",
+      "acv_usd": 24000
+     }
+    },
+    {
+     "id": "M-consult-01",
+     "tool": "gtm_consultation",
+     "args": {
+      "gtm_challenge": "partners bring 60% of deals but cycle is 200 days",
+      "industry": "fintech",
+      "geography": "us_eu",
+      "business_model": "services"
+     },
+     "expected": "a 200 day cycle used"
+    },
+    {
+     "id": "M-consult-05",
+     "tool": "gtm_consultation",
+     "args": {
+      "gtm_challenge": "new market entry into UAE next year",
+      "industry": "ITeS",
+      "geography": "india",
+      "business_model": "saas"
+     }
+    },
+    {
+     "id": "M-roadmap-01",
+     "tool": "generate_roadmap",
+     "args": {
+      "primary_focus": "P",
+      "timeframe": "60-day"
+     }
+    },
+    {
+     "id": "M-roadmap-03",
+     "tool": "generate_roadmap",
+     "args": {
+      "primary_focus": "C",
+      "timeframe": "30-day"
+     }
+    },
+    {
+     "id": "M-roadmap-05",
+     "tool": "generate_roadmap",
+     "args": {
+      "primary_focus": "P",
+      "timeframe": "90-day"
+     }
+    }
+   ]
+  },
+  "L01-013": {
+   "rule": "An amount written with a currency other than US dollars is never read as US dollars.",
+   "amounts": [
+    "EUR 10.000",
+    "EUR 20.000",
+    "EUR 10.000,50",
+    "EUR 1.000.000",
+    "EUR 10000"
+   ]
+  }
+ }
+}

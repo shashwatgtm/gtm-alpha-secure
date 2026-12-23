@@ -26,6 +26,18 @@ function currentMarket(text) {
   return marketCode(values.join('; ')) ?? undefined;
 }
 
+// Fault row L01-026 (24 Dec 2026): a deal cycle written in the challenge ("sales cycle is 90 days", "120 day deal cycle",
+// or a bare "cycle is 200 days") is read in days. A bare "cycle" needs "is", "of", ":" or "=" before the number, so words
+// such as "development cycles" are never read. A planned or past cycle ("we hope the cycle is 30 days") is not read.
+export function cycleFromText(value) {
+  const text = String(value || '');
+  const cycle=text.match(/\b(?:sales|deal)\s+cycle\s*(?:is|of|:|=)?\s*(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?)\b/i)
+    || text.match(/\b(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?)\s+(?:sales|deal)\s+cycle\b/i)
+    || text.match(/\bcycles?\s*(?:is|are|of|:|=)\s*(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?)\b/i);
+  if(!cycle || speculative.test(clauseBefore(text,cycle.index)))return undefined;
+  return Number(cycle[1])*(/^week/i.test(cycle[2])?7:/^month/i.test(cycle[2])?30:1);
+}
+
 // Fill absent structured inputs only from explicit, observed challenge facts.
 export function epicInputs(input) {
   const out = {...input}, text = String(input.challenge || ''), inferred = {}, issues = [];
@@ -45,8 +57,7 @@ export function epicInputs(input) {
     if (![prefix,suffix].some(code=>code && foreignCurrency.has(code.toUpperCase()))) put('acv_usd',number(acv[1]));
   }
   if(empty('acv_usd') && /\b(?:acv|deal size|contract value)\b/i.test(text))issues.push('Supply ACV in USD to apply the USD deal-size thresholds; no exchange rate is assumed.');
-  const cycle=text.match(/\b(?:sales|deal)\s+cycle\s*(?:is|of|:|=)?\s*(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?)\b/i) || text.match(/\b(\d+(?:\.\d+)?)\s*[- ]?\s*(days?|weeks?|months?)\s+(?:sales|deal)\s+cycle\b/i);
-  if(cycle && observed(cycle))put('deal_cycle_days',Number(cycle[1])*(/^week/i.test(cycle[2])?7:/^month/i.test(cycle[2])?30:1));
+  put('deal_cycle_days',cycleFromText(text));
   // A bare TAM can be revenue. Only count explicit account units.
   const accounts=text.match(/\b(\d[\d,]*(?:\.\d+)?\s*(?:million|thousand|[km])?)\s+(?:addressable|potential|target|total)\s+(?:accounts?|companies)\b/i)
     || text.match(/\b(?:account count|addressable accounts)\s*(?:is|of|:|=)?\s*(\d[\d,]*(?:\.\d+)?\s*(?:million|thousand|[km])?)\b/i)

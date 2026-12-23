@@ -1,13 +1,13 @@
 import { readLimitedText } from "../lib/read-limited-text.js";
-import { epicInputs, hasEpicContext } from '../lib/epic-inputs.js';
+import { epicInputs, hasEpicContext, cycleFromText } from '../lib/epic-inputs.js';
 import { missingEvidence, copyEvidenceReview } from '../lib/input-evidence.js';
 import { readableAlpha, serviceRoadmap } from '../lib/alpha-reader.js';
-import { regionNotes } from '../lib/region-reader.js';
+import { regionNotes, NO_REGION_SUFFIX } from '../lib/region-reader.js';
 import { regionalInputs, ROADMAP_REGION_LIMIT } from '../lib/region-adapter.js';
 import { readingGuide } from '../lib/reader-actions.js';
 import { softwareAdvice } from '../lib/software-policy.js';
 import { marketChoice } from "../lib/region-scope.js";
-import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
+import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS, SERVED_REGIONS } from "../lib/epic-advanced.js";
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
@@ -50,7 +50,8 @@ const GTM_CONSULTANT = {
     return out;
   },
 
-  generateConsultation(args) {
+  generateConsultation(args, read) {
+    read = read || {};
     // Run 12 R12-20: the heading is "GTM Alpha Free EPIC audit"; "Company: <name>" follows only when a company name is given
     // (older clients may send client_name, shown as "Name: <name>" when no company name is given). Never an invented name.
     var clean = function(v) { return typeof v === "string" ? v.trim() : ""; };
@@ -61,6 +62,7 @@ const GTM_CONSULTANT = {
       industry: args.industry || ""
     });
     var analysis = this.analyzeEPIC(input);
+    if (read.cycleFromChallenge !== undefined) analysis.notes.push("Deal cycle of " + read.cycleFromChallenge + " days read from your challenge text and used in the scores.");
     var lines = ["GTM Alpha Free EPIC audit"].concat(company ? ["Company: " + escapePiece(company)] : person ? ["Name: " + escapePiece(person)] : []).concat([
       "Challenge: " + (args.gtm_challenge ? String(args.gtm_challenge) : "not supplied"),
       "",
@@ -124,7 +126,7 @@ const GTM_CONSULTANT = {
         medium_term: steps.first_quarter.slice()
       },
       business_model: model ? MODEL_NAME[model] : "Business model: not stated. Tell us how you charge and the plan will adjust.",
-      note: dropped ? dropped + " step" + (dropped === 1 ? "" : "s") + " that need a product people can try on their own (a trial, self-service sign-up or in-app prompts) were left out, because the business model is " + (model ? MODEL_NAME[model] : "not stated") + "." : undefined
+      note: dropped ? dropped + " step" + (dropped === 1 ? "" : "s") + " that need a product people can try on their own (a trial, self-service sign-up or in-app prompts) were left out" + (model ? ", because the business model is " + MODEL_NAME[model] : " until you say how you charge") + "." : undefined
     };
   }
 };
@@ -196,7 +198,8 @@ var TOOLS = [
   }
 ];
 
-function handleToolCall(name, rawArgs) {
+function handleToolCall(name, rawArgs, read) {
+  read = read || {};
   // Run 20 round 1d (D086): the one place where a tools/call reaches a tool. Every text the caller sent is made inert once, here
   // (run 40S, D6, safe by design: escaped once, netlify/lib/escape-inputs.js; an instruction-like text is quoted as the caller's
   // own), so no tool can repeat live markup. The words stay. The checks before this call (required, length, type, minimum) ran
@@ -213,7 +216,7 @@ function handleToolCall(name, rawArgs) {
   }
   var args = escapeDeep(rawArgs);
   if (name === "gtm_consultation") {
-    return GTM_CONSULTANT.generateConsultation(args);
+    return GTM_CONSULTANT.generateConsultation(args, read);
   } else if (name === "epic_audit") {
     // Run 19 (D80, problem 8): the scores are unchanged; the company name given is echoed and, when the inputs name a
     // sector clearly, its buying committee and usual objections follow the scores (nothing is invented about the company).
@@ -321,6 +324,28 @@ var INPUT_SYNONYMS = {
     "90": "90-day", "90_day": "90-day", "90_days": "90-day", "90d": "90-day", "3_months": "90-day", three_months: "90-day", quarter: "90-day"
   }
 };
+
+// Fault row L01-002: a typed geography is never asked for again. Returns the region line that replaces the
+// "Which region applies" question, or "" when no geography was typed.
+var REGION_NAMES = { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States", western_europe: "Western Europe", global: "Several regions" };
+function typedMarketName(typed) {
+  var words = String(typed).normalize("NFKC").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!words || words.length > 60 || choiceKey(words) === "other") return "";
+  return escapeText(words.replace(/\b\p{Ll}/gu, function(c) { return c.toUpperCase(); }));
+}
+function africaOnly(typed) {
+  return /africa/i.test(typed) && !/middle|east|gulf|mea\b/i.test(typed);
+}
+function geographyLine(typed, choice) {
+  if (typeof typed !== "string" || !typed.trim() || !choice) return "";
+  if (choice === "other") {
+    var name = typedMarketName(typed);
+    return "\n\nRegion context: " + (name || "The market you chose") + " is outside the regions Helix serves (" + SERVED_REGIONS + "). It is not treated as missing: the scores use no geography adjustment and the advice is general, not country specific.";
+  }
+  var line = "\n\nRegion context: " + (REGION_NAMES[choice] || choice) + ", from your geography input.";
+  if (choice === "middle_east_africa" && africaOnly(typed)) line += " Africa is read as Middle East and Africa. In Africa, Helix serves North Africa, Nigeria and Kenya; for other African markets the advice is general, not country specific.";
+  return line + " No buyer country is named, so country specific checks are left out.";
+}
 
 function choiceKey(v) {
   return String(v).normalize("NFKC").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "");
@@ -539,6 +564,7 @@ export default async function handler(req, context) {
         if (horizons.length) toolArgs.timeframe = horizons[0];
       }
       var inputNotes = [];
+      var typedGeography = toolArgs.geography;
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;
       var missing = missingRequired(tool, toolArgs);
       if (missing.length > 0) {
@@ -555,12 +581,20 @@ export default async function handler(req, context) {
         return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
-      var result = handleToolCall(toolName, toolArgs);
+      var read = {};
+      // Fault row L01-026: a deal cycle written in the challenge is used when deal_cycle_days is not given.
+      if (toolName === "gtm_consultation" && toolArgs.deal_cycle_days == null) {
+        read.cycleFromChallenge = cycleFromText(toolArgs.gtm_challenge);
+        if (read.cycleFromChallenge !== undefined) toolArgs.deal_cycle_days = read.cycleFromChallenge;
+      }
+      var result = handleToolCall(toolName, toolArgs, read);
+      var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
+      if (regionText === NO_REGION_SUFFIX) regionText = geographyLine(typedGeography, toolArgs.geography) || regionText;
       return reply(200, {
         jsonrpc: "2.0",
         id: id,
         result: {
-          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + (softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}))) + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
+          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + regionText + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
           ...(typeof result === 'object' && result !== null ? { structuredContent: result } : {})
         }
       });
