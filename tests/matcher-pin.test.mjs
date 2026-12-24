@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {checkMatcherPin} from '../scripts/matcher-pin.mjs';
+const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
+const lock=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+const pin=pkg.overrides.minimatch;
+const fakeLock=entries=>({packages:{'':{name:'x'},...entries}});
+test('matcher pin passes on the real package.json and package-lock.json',()=>{const m=checkMatcherPin(pkg,lock);assert.ok(m.length>0);for(const x of m)assert.equal(x.version,pin);});
+test('matcher pin fails when a nested copy is 11.0.1',()=>{assert.throws(()=>checkMatcherPin({overrides:{minimatch:'11.0.12'}},fakeLock({'node_modules/minimatch':{version:'11.0.12'},'node_modules/glob/node_modules/minimatch':{version:'11.0.1'}})),/glob\/node_modules\/minimatch/);});
+test('matcher pin fails when the override and the lock disagree',()=>{assert.throws(()=>checkMatcherPin({overrides:{minimatch:'11.0.12'}},fakeLock({'node_modules/minimatch':{version:'11.0.1'}})),/node_modules\/minimatch/);assert.throws(()=>checkMatcherPin({overrides:{}},lock),/overrides\.minimatch/);assert.throws(()=>checkMatcherPin({},lock),/overrides\.minimatch/);});
+test('matcher pin fails with no locked minimatch entry',()=>{assert.throws(()=>checkMatcherPin({overrides:{minimatch:'11.0.12'}},fakeLock({'node_modules/glob':{version:'14.0.9'}})),/must be present/);});
+test('matcher pin fails when only nested copies exist',()=>{assert.throws(()=>checkMatcherPin({overrides:{minimatch:'11.0.12'}},fakeLock({'node_modules/glob/node_modules/minimatch':{version:'11.0.12'}})),/root/);});
+test('verify-small-build holds no hard coded minimatch version',()=>{const s=fs.readFileSync('scripts/verify-small-build.mjs','utf8');assert.doesNotMatch(s,/['"`]\d+\.\d+\.\d+['"`]/);assert.doesNotMatch(s,/minimatch/);assert.match(s,/checkMatcherPin/);assert.match(s,/matcher_versions:matchers/);});

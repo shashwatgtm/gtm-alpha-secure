@@ -5,15 +5,13 @@ import {execFileSync} from 'node:child_process';
 import {existsSync,mkdirSync,readdirSync,readFileSync,statSync,writeFileSync} from 'node:fs';
 import {join,relative} from 'node:path';
 import {zipFunctions} from '@netlify/zip-it-and-ship-it';
+import {checkMatcherPin} from './matcher-pin.mjs';
 
 const root=process.cwd(),out=join(root,'.lane-b-build');
 mkdirSync(out,{recursive:true});
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const walk=p=>readdirSync(p,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(join(p,e.name)):[join(p,e.name)]);
-const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
-const matchers=Object.entries(lock.packages).filter(([p])=>/(?:^|\/)node_modules\/minimatch$/.test(p)).map(([path,p])=>({path,version:p.version,dev:p.dev===true}));
-assert.ok(matchers.length>0,'locked matcher must be present');
-for(const m of matchers)assert.equal(m.version,'11.0.1',m.path);
+const matchers=checkMatcherPin(JSON.parse(readFileSync('package.json','utf8')),JSON.parse(readFileSync('package-lock.json','utf8')));
 
 const build=()=>execFileSync(process.execPath,['scripts/build-site.mjs'],{cwd:root,encoding:'utf8',env:{...process.env,COMMIT_REF:process.env.GITHUB_SHA||process.env.COMMIT_REF||''}});
 const snapshot=()=>Object.fromEntries(walk('site').map(p=>[relative('site',p),hash(readFileSync(p))]).filter(([p])=>p!=='version.json').sort(([a],[b])=>a.localeCompare(b)));
