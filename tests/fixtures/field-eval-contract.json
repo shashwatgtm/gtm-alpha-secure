@@ -2,8 +2,8 @@
   "base": "08a7fae1619ef338f036ccde85e9560a3da2f440",
   "toolContract": "a817a0fe3575a6847f169f6304bfdc57e4d1d459",
   "tools": {
-    "gtm_consultation": "70e323a503dc4e568802a81e1f12ee8bc36b3d2b8867247f713ae1a9136f00c6",
-    "epic_audit": "e9fd8b62685fbaaf892e1732588437fed14969118ccba22c1fd5113ed217eb2d",
+    "gtm_consultation": "dbbe5a23c93d7203ea51b093f6c7b0bd264393a05ed4e9aa6fd16e3c10295b85",
+    "epic_audit": "d73ec3302367f7b371533954f0d4625be8d2e11f7d0d6e2a56c37216ab5fb438",
     "generate_roadmap": "14d969321e38d06de6834ea852de5f6da8ec1af5519c01afd1dac2aa1a203e1a"
   }
 }

@@ -18,7 +18,7 @@
             },
             "business_stage": {
               "type": "string",
-              "description": "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"."
+              "description": "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"."
             },
             "industry": {
               "type": "string",
@@ -122,7 +122,7 @@
             },
             "business_stage": {
               "type": "string",
-              "description": "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"."
+              "description": "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"."
             },
             "acv_usd": {
               "type": "number",

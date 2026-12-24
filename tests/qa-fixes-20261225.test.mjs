@@ -64,3 +64,18 @@ test('QA17 "United States" reads as a plain note; an alias keeps the full note w
     assert.match(alias, /"us_eu" is not listed for geography\. We read it as united_states\. Please choose geography from/, tool);
   }
 });
+
+// QA23: one stage list in both schemas and in the refusal, and every listed word is read by stageRow.
+import {stageRow} from '../netlify/lib/epic-advanced.js';
+test('QA23 the schema and the refusal give the same stage list, and each word in it is read', async () => {
+  const r = await handler(new Request('https://example.invalid/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/list'})}));
+  const {tools} = (await r.json()).result;
+  const descs = tools.filter(t => t.inputSchema.properties.business_stage).map(t => t.inputSchema.properties.business_stage.description);
+  assert.equal(descs.length, 2);
+  assert.equal(descs[0], descs[1]);
+  const [, list, reading] = descs[0].match(/^Stage: ([^(]+) \((.+)\)\. Format is text\./);
+  const {text} = await call('epic_audit', {challenge: 'help us grow'});
+  assert.ok(text.includes('one of ' + list + ' (' + reading + ').'), text);
+  assert.doesNotMatch(text, /Series A to D\+/);
+  for (const word of [...list.split(', '), 'growth', 'series-d', 'series-e', 'scale', 'public', 'MVP', 'pre-launch']) assert.ok(stageRow(word), word);
+});

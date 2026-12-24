@@ -135,6 +135,12 @@ const GTM_CONSULTANT = {
   }
 };
 
+// QA23 (25 Dec 2026): one stage list for the schema and the refusal, with the other words stageRow already reads. The two
+// business_stage descriptions in TOOLS repeat these words literally (tests/tool-titles.test.mjs reads TOOLS as a literal);
+// tests/qa-fixes-20261225.test.mjs checks that they match.
+var STAGE_LIST = "pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped";
+var STAGE_READING = "growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A";
+
 var TOOLS = [
   {
     name: "gtm_consultation",
@@ -145,7 +151,7 @@ var TOOLS = [
       properties: {
         company_name: { type: "string", description: "Company name. Format is text. For example, \"invoice review service\"." },
         gtm_challenge: { type: "string", description: "Your GTM challenge. Format is text. For example, \"invoice exceptions delay close\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
@@ -171,7 +177,7 @@ var TOOLS = [
         challenge: { type: "string", description: "Describe your GTM situation. Format is text. For example, \"invoice exceptions delay month-end close\"." },
         company_name: { type: "string", description: "Optional. Your company or product name, repeated in the answer. Format is text. For example, \"invoice review service\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
         nrr_percent: { type: "number", description: "Optional. Net revenue retention in percent (for example 108). Format is a JSON number." },
@@ -214,7 +220,7 @@ function handleToolCall(name, rawArgs) {
   let interpretation;
   if (name === "epic_audit") {
     interpretation = epicInputs(rawArgs);
-    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage (pre-seed, seed, Pre-Series A, Series A to D+, growth, public or bootstrapped). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
+    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage, one of ' + STAGE_LIST + ' (' + STAGE_READING + '). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
     rawArgs = interpretation.args;
   }
   var args = escapeDeep(rawArgs);
