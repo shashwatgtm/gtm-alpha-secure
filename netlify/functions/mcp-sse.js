@@ -14,7 +14,17 @@ import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib
 import { profileFor, sellerBilling } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
-import { peerNrrLine, loadPeerRows, currentPeerRows, PEER_MODEL_UNCLEAR } from "../lib/peer-nrr.js";
+// Release recheck M1 (fail closed): netlify/lib/peer-nrr.js is loaded with a guarded dynamic import, not a static one,
+// because the npm package (package.json files) does not ship it and a static import stopped bin/cli.js from starting.
+// When the module cannot be loaded, epic_audit prints no peer line and no unclear note; every other output is unchanged.
+// The hosted bundle includes the module, so there the peer line and the note behave as before.
+let peerModule = null;   // null until tried, false when it cannot be loaded, else the module
+async function loadPeerModule() {
+  if (peerModule === null) {
+    try { peerModule = await import("../lib/peer-nrr.js"); } catch { peerModule = false; }
+  }
+  return peerModule;
+}
 
 // Run 19 (D80, problems 3, 4 and 8): the plan steps that only fit a product people can try on their own (a software
 // subscription or hardware plus software). For any other business model they are left out and the answer says so.
@@ -243,8 +253,9 @@ function handleToolCall(name, rawArgs, modelSent) {
     // peer rows are loaded, the line is replaced by the plain note PEER_MODEL_UNCLEAR.
     var billing = rawArgs.business_model !== undefined ? null : modelSent ? { model: null, how: "unknown" }
       : sellerBilling(rawArgs.challenge, rawArgs.current_channels, rawArgs.company_name);
-    var peer = billing ? (billing.model ? peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true })
-      : billing.how === "unclear" && currentPeerRows().length ? PEER_MODEL_UNCLEAR : null) : peerNrrLine(rawArgs);
+    var pm = peerModule || null;
+    var peer = !pm ? null : billing ? (billing.model ? pm.peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true })
+      : billing.how === "unclear" && pm.currentPeerRows().length ? pm.PEER_MODEL_UNCLEAR : null) : pm.peerNrrLine(rawArgs);
     if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
     if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
@@ -641,7 +652,7 @@ async function handleRequest(req, context) {
         return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
-      if (toolName === "epic_audit") await loadPeerRows();
+      if (toolName === "epic_audit") { const pm = await loadPeerModule(); if (pm) await pm.loadPeerRows(); }
       var result = handleToolCall(toolName, toolArgs, modelSent);
       var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
       if (regionText === NO_REGION_SUFFIX) regionText = chosenRegionLine(toolArgs.geography) || regionText;
