@@ -337,7 +337,9 @@ export function scoreEpic(input) {
   else skipped.push("geography");
 
   if (P_CAP_INDUSTRY.test(String(inp.industry || "")) && sc.P > 4) {
-    record({ rule: "Industry cap: P capped at 4 (" + inp.industry + "; self-serve is structurally unlikely)", change: { P: 4 - sc.P } });
+    // QA20 (25 Dec 2026): the cap is named as the rubric's rule. It never tells a user who has a self serve tier that self serve
+    // is unlikely. The cap itself and the scores are unchanged.
+    record({ rule: "Industry cap: the rubric caps P at 4 for " + inp.industry + (selfServe === true ? ", even with a self serve tier" : ", where self serve buying is uncommon"), change: { P: 4 - sc.P } });
     sc.P = 4;
   }
 

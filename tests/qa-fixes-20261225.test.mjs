@@ -205,3 +205,14 @@ test('QA19 the hiring sentence appears only when the challenge mentions hiring o
     assert.match((await call('gtm_consultation', {gtm_challenge: c, ...FULL})).text, hire, c);
   }
 });
+
+// QA20: the industry cap never contradicts a self serve tier the user named.
+test('QA20 the industry cap names the rubric rule and keeps the same score', () => {
+  const yes = scoreEpic({business_stage: 'Series A', industry: 'logistics tech', self_serve: true, acv_usd: 3000});
+  const cap = yes.adjustments_applied.find(a => a.rule.startsWith('Industry cap:'));
+  assert.equal(cap.rule, 'Industry cap: the rubric caps P at 4 for logistics tech, even with a self serve tier');
+  assert.equal(yes.scores.P, 4);
+  assert.doesNotMatch(JSON.stringify(yes), /structurally unlikely/);
+  const no = scoreEpic({business_stage: 'Series A', industry: 'manufacturing', acv_usd: 3000});
+  assert.ok(no.adjustments_applied.some(a => a.rule === 'Industry cap: the rubric caps P at 4 for manufacturing, where self serve buying is uncommon'));
+});
