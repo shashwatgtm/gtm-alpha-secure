@@ -498,3 +498,18 @@ test("seller words: the seller's own charging words before a buyer marker still 
     assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
   }
 });
+
+// Review V2 m2 (25 Dec): business_model also counts as business context in the completeness check (hasEpicContext), as at
+// 494ed051. The behaviour is kept and the description says so instead of claiming the scores never change.
+test("m2: the business_model description is honest about the completeness check, and the behaviour is kept", async () => {
+  const r = await handler(new Request("https://example.com/mcp", { method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) }));
+  const field = (await r.json()).result.tools.find(t => t.name === "epic_audit").inputSchema.properties.business_model;
+  assert.doesNotMatch(field.description, /scores do not change|only/);
+  assert.match(field.description, /It picks the peer net revenue retention line\. It also counts as business context in the input completeness check/);
+  const short = await callWith([], { challenge: "Help us grow" });
+  const withModel = await callWith([], { challenge: "Help us grow", business_model: "saas" });
+  assert.equal(typeof short.structuredContent === "object" && short.structuredContent && "scores" in short.structuredContent, false);
+  assert.ok(withModel.structuredContent && withModel.structuredContent.scores);
+});

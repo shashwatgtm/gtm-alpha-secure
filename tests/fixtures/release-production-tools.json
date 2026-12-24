@@ -188,7 +188,7 @@
                 "hardware_software",
                 "investment"
               ],
-              "description": "Optional. How you charge: saas is a software subscription, services is work paid by the hour, ticket, FTE or project, connectivity is per site or link, transactions is a fee per transaction, marketplace is a commission or take rate, hardware_software is devices sold with software, investment is fees on assets managed. Read from how your other inputs say you charge when left out. Used for the peer net revenue retention line only; the scores do not change. Format is text using one of the listed labels. For example, \"saas\"."
+              "description": "Optional. How you charge: saas is a software subscription, services is work paid by the hour, ticket, FTE or project, connectivity is per site or link, transactions is a fee per transaction, marketplace is a commission or take rate, hardware_software is devices sold with software, investment is fees on assets managed. Read from how your other inputs say you charge when left out. It picks the peer net revenue retention line. It also counts as business context in the input completeness check, so sending it can let a short request get full scores instead of a request for the business stage. Format is text using one of the listed labels. For example, \"saas\"."
             }
           },
           "required": [
@@ -255,5 +255,5 @@
       }
     ]
   },
-  "description_update": "1.3.23 retains the reviewed input formats and usage notices. It separates Pre Series A and lists the eight market options on the live form. QA23 (25 Dec 2026, needs owner review): one stage list in the schema and the refusal. QA3 (25 Dec 2026, owner decision, needs owner review): the geography schema names the United States and Canada region. primary_focus aliases (25 Dec 2026, needs owner review): the accepted aliases are listed in the schema and any other value is refused."
+  "description_update": "1.3.23 retains the reviewed input formats and usage notices. It separates Pre Series A and lists the eight market options on the live form. QA23 (25 Dec 2026, needs owner review): one stage list in the schema and the refusal. QA3 (25 Dec 2026, owner decision, needs owner review): the geography schema names the United States and Canada region. primary_focus aliases (25 Dec 2026, needs owner review): the accepted aliases are listed in the schema and any other value is refused. P3 business_model (25 Dec 2026, needs owner review): epic_audit declares business_model; its description says it picks the peer net revenue retention line and also counts as business context in the completeness check."
 }
