@@ -38,8 +38,10 @@ export const COUNTRY_SEEDS                                 = [
   ["middle-east","DZ",["Algeria"]],
 ];
 
-// Owner scope 5 Nov 2026 (Canada added 4 Dec 2026): these countries are outside the six regions. They stay recognisable as
-// places so lists, denials and past markets parse as before, but they never select a region or notes.
+// Owner scope 5 Nov 2026: these countries are outside the six regions. They stay recognisable as places so lists, denials
+// and past markets parse as before, but they never select a region or notes. Canada (QA3, owner decision of 25 Dec 2026) is
+// listed here only so the notes reader gives it no United States note; for scores and choices it is read as the United States
+// and Canada region (see COVERED_WITHOUT_NOTES below).
 export const OUT_OF_SCOPE                                      =[
  ['north-america','CA',['Canada'],['Toronto']],
  ['north-america','MX',['Mexico','México'],['Mexico City','Ciudad de México','Monterrey','Guadalajara']],
@@ -84,6 +86,10 @@ for (const [region, values] of BROAD_MARKETS) add(codes[region], values);
 for (const [, , values, cities] of OUT_OF_SCOPE) add('other', [...values, ...cities]);
 for (const [, values] of OUTSIDE) add('other', values);
 add('other', [...OUTSIDE_MARKETS, 'Korea']);
+// QA3 (25 Dec 2026): the owner's buyer regions list "United States and Canada". Canada is read as that one region for scores
+// and choices. It has no sourced country notes yet, and a United States note is never presented as a Canadian one.
+export const COVERED_WITHOUT_NOTES           = ['CA'];
+add('united_states', ['Canada', 'Toronto']);
 // Legacy score aliases are broader than the named countries eligible for notes.
 add('western_europe', ['Europe', 'European Union', 'EU', 'EEA']);
 add('southeast_asia', ['Asia', 'Asia Pacific', 'APAC', 'SEA']);

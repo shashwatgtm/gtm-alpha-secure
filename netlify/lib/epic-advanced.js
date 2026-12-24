@@ -223,20 +223,21 @@ function readSource(v) {
 
 // Owner decision 2a (4 Dec 2026), the single region scope for every Helix tool:
 // - Africa means North Africa, Nigeria and Kenya only, read with the Middle East as one region (Middle East and Africa);
-// - "US", "United States" and "North America" mean the United States only (not Canada or Mexico);
+// - "US", "United States" and "North America" mean the United States and Canada region (QA3, owner decision of 25 Dec 2026:
+//   the owner's buyer regions list "United States and Canada"). Canada has no sourced country notes; Mexico is outside;
 // - "UK" and "United Kingdom" are the same region;
 // - Europe means Western Europe only, never the EU as a whole;
 // - Southeast Asia is the Asia region (an "APAC" or "Asia" answer is read as Southeast Asia).
 // A named place outside these regions gets no geography adjustment and a note, never another region's adjustment.
-export const SERVED_REGIONS = "India, Southeast Asia, Middle East and Africa (North Africa, Nigeria, Kenya), United Kingdom, United States and Western Europe";
+export const SERVED_REGIONS = "India, Southeast Asia, Middle East and Africa (North Africa, Nigeria, Kenya), United Kingdom, United States and Canada, and Western Europe";
 export const GEO_RULES = {
   india: { rule: "India B2B", change: { E: 1, C: 1 } },
   middle_east_africa: { rule: "Middle East and Africa (Gulf states, North Africa, Nigeria, Kenya)", change: { E: 2 } },
   southeast_asia: { rule: "Southeast Asia", change: { E: 1 } },
   united_kingdom: { rule: "United Kingdom", change: { I: 1 } },
-  united_states: { rule: "United States", change: { I: 1 } },
+  united_states: { rule: "United States and Canada", change: { I: 1 } },
   western_europe: { rule: "Western Europe", change: { I: 1 } },
-  us_uk_western_europe: { rule: "United States, United Kingdom or Western Europe", change: { I: 1 } }
+  us_uk_western_europe: { rule: "United States and Canada, United Kingdom or Western Europe", change: { I: 1 } }
 };
 const GEO_CODES = { india: "india", southeast_asia: "southeast_asia", middle_east_africa: "middle_east_africa", united_kingdom: "united_kingdom",
   united_states: "united_states", western_europe: "western_europe", global: "global", other: "other",

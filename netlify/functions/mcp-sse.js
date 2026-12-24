@@ -159,7 +159,7 @@ var TOOLS = [
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (the United States and Canada region; North America and Canada are read as this region; its country notes are US only), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
         current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." },
         business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Read from your other inputs when left out. Format is text using one of the listed labels. For example, \"saas\"." }
       },
@@ -184,7 +184,7 @@ var TOOLS = [
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (the United States and Canada region; North America and Canada are read as this region; its country notes are US only), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
         current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." }
       },
       required: ["challenge"]
@@ -372,14 +372,14 @@ function matchChoice(key, list, v) {
 
 function choiceNote(key, value, choices, mapped) {
   const supplied = escapeText(typeof value === "string" ? value : JSON.stringify(value));
-  const reading = mapped ? ` We read it as ${mapped}.` : "";
+  const reading = mapped ? ` We read it as ${mapped}${key === "geography" && mapped === "united_states" ? " (United States and Canada)" : ""}.` : "";
   return `"${supplied}" is not listed for ${key}.${reading} Please choose ${key} from ${choices.join(", ")}`;
 }
 
 // QA17 (25 Dec 2026): a value that is only a different case or spacing of a listed choice ("United States", "India", "SaaS")
 // is read without a warning: the note says only how it was read. Aliases and place names keep the full note with the choices.
 var CHOICE_NAMES = {
-  geography: { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States", western_europe: "Western Europe", global: "Global (several regions)", other: "Other (outside the served regions)" },
+  geography: { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States and Canada", western_europe: "Western Europe", global: "Global (several regions)", other: "Other (outside the served regions)" },
   business_model: { saas: "software subscription", services: "services", connectivity: "connectivity", transactions: "per transaction", marketplace: "marketplace", hardware_software: "hardware plus software", investment: "investment management" }
 };
 function readAsNote(key, mapped) {

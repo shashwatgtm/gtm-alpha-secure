@@ -61,7 +61,7 @@ test('QA17 "United States" reads as a plain note; an alias keeps the full note w
     assert.match(text, /Geography read as United States/, tool);
     assert.doesNotMatch(text, /"United States" is not listed/, tool);
     const alias = (await call(tool, {[key]: 'pipeline is thin', business_stage: 'series-a', geography: 'us_eu'})).text;
-    assert.match(alias, /"us_eu" is not listed for geography\. We read it as united_states\. Please choose geography from/, tool);
+    assert.match(alias, /"us_eu" is not listed for geography\. We read it as united_states \(United States and Canada\)\. Please choose geography from/, tool);
   }
 });
 
@@ -86,4 +86,39 @@ test('QA24 gtm_consultation leaves the scoring detail out of the readable answer
   assert.doesNotMatch(text, /## Epic detail/);
   assert.equal(text.match(/\*\*Ecosystem led growth:\*\*|\*\*Ecosystem and ABM:\*\*/g)?.length ?? 0, 1);
   assert.ok(result.structuredContent.epic_detail.adjustments_applied.length > 1);
+});
+
+// QA3 (owner decision, 25 Dec 2026): Canada is read as the one region "United States and Canada"; a US note is marked US only
+// and is never presented as a Canadian rule.
+import {readGeo, scoreEpic, SERVED_REGIONS} from '../netlify/lib/epic-advanced.js';
+import {regionNotes, US_ONLY_LINE} from '../netlify/lib/region-reader.js';
+test('QA3 Canada scores as the United States and Canada region, with the same adjustment as the United States', () => {
+  for (const g of ['Canada', 'canada', 'Toronto', 'United States', 'North America', 'united_states']) assert.equal(readGeo(g), 'united_states', g);
+  const ca = scoreEpic({business_stage: 'Series A', geography: 'Canada'}), us = scoreEpic({business_stage: 'Series A', geography: 'United States'});
+  assert.deepEqual(ca.scores, us.scores);
+  assert.deepEqual(ca.scores, {E: 5, P: 5, I: 7, C: 4});
+  assert.ok(ca.adjustments_applied.some(a => a.rule === 'United States and Canada'));
+  assert.doesNotMatch(ca.notes.join(' '), /outside the regions/);
+  assert.match(SERVED_REGIONS, /United States and Canada/);
+  assert.equal(readGeo('Mexico'), 'other');
+});
+test('QA3 the schema names the region "United States and Canada" and says its country notes are US only', async () => {
+  const r = await handler(new Request('https://example.invalid/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/list'})}));
+  for (const t of (await r.json()).result.tools.filter(t => t.inputSchema.properties.geography)) {
+    const d = t.inputSchema.properties.geography.description;
+    assert.match(d, /united_states \(the United States and Canada region; North America and Canada are read as this region; its country notes are US only\)/, t.name);
+    assert.doesNotMatch(d, /US only; North America is read as the US/, t.name);
+  }
+});
+test('QA3 the answer names Canada inside the region, gives it no US rule, and marks US notes US only', async () => {
+  const {text} = await call('epic_audit', {challenge: 'We sell payroll software in Canada and the United States.', business_stage: 'series-a', industry: 'saas', geography: 'Canada'});
+  assert.match(text, /Canada is in the United States and Canada region\. Helix has no sourced Canada notes yet/);
+  assert.doesNotMatch(text, /Canada is outside the regions/);
+  assert.ok(text.includes('### United States\n' + US_ONLY_LINE), 'US notes are marked US only');
+  const canada = text.slice(text.indexOf('### Canada'));
+  assert.doesNotMatch(canada.slice(0, canada.indexOf('Next action')), /FTC|United States:|state law|federal/i, 'no US rule under Canada');
+  assert.match(text, /We read it as united_states \(United States and Canada\)/);
+  const only = regionNotes({challenge: 'We sell payroll software in Canada.'});
+  assert.match(only, /### Canada\nCanada is in the United States and Canada region/);
+  assert.doesNotMatch(only, /### United States|FTC/);
 });
