@@ -164,3 +164,12 @@ test('QA14 an empty warnings, notes or skipped list prints no heading', async ()
   assert.doesNotMatch(text, /## (Warnings|Skipped adjustments|Limits and assumptions)\n\n\s*\n/);
   assert.doesNotMatch(text, /## (Warnings|Skipped adjustments)\b/);
 });
+
+// QA15: one name per motion in an answer.
+test('QA15 the score labels use the motion names of the tools', async () => {
+  for (const [tool, key] of [['gtm_consultation', 'gtm_challenge'], ['epic_audit', 'challenge']]) {
+    const {text} = await call(tool, {[key]: 'We sell billing software to retailers.', ...FULL});
+    assert.doesNotMatch(text, /Ecosystem led growth|Product led growth|Community led growth|Inbound and outbound:/, tool);
+    for (const name of Object.values(MOTION_NAMES)) assert.ok(text.includes('**' + name + ':** '), tool + ' ' + name);
+  }
+});

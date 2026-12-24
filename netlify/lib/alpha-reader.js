@@ -1,5 +1,7 @@
+import { MOTIONS } from './epic-advanced.js';
+// QA15 (25 Dec 2026): the score labels use the motion names of the tools and the listing (MOTIONS), one name per motion.
 const labels = {
-  E: 'Ecosystem led growth', P: 'Product led growth', I: 'Inbound and outbound', C: 'Community led growth',
+  E: MOTIONS.E, P: MOTIONS.P, I: MOTIONS.I, C: MOTIONS.C,
   epic_scores: 'EPIC rubric scores', consultation_output: 'Consultation', primaryFocus: 'First motion to test',
   primary_focus: 'First motion to test', sector_notes: 'Sector hypotheses to check', who_decides: 'Buying roles to confirm',
   what_it_measures: 'Possible measures', usual_objections: 'Questions to validate', proof_that_lands: 'Evidence to collect',
