@@ -194,3 +194,14 @@ test('QA18 with a geography given, the answer names it and never asks which regi
   const none = (await call('gtm_consultation', {gtm_challenge: 'help us choose a motion', business_stage: 'seed'})).text;
   assert.match(none, /Which region applies/);
 });
+
+// QA19: the hiring sentence only when the challenge is about hiring or sales capacity.
+test('QA19 the hiring sentence appears only when the challenge mentions hiring or sales capacity', async () => {
+  const hire = /does not establish that hiring another sales team will pay back/;
+  for (const c of ['Organic traffic dropped after AI search answers started.', 'Our IT services pipeline is thin in the Gulf.']) {
+    assert.doesNotMatch((await call('gtm_consultation', {gtm_challenge: c, ...FULL})).text, hire, c);
+  }
+  for (const c of ['Should we hire two more SDRs?', 'Our sales team cannot keep up with demos.', 'Choose an acquisition test before hiring.']) {
+    assert.match((await call('gtm_consultation', {gtm_challenge: c, ...FULL})).text, hire, c);
+  }
+});
