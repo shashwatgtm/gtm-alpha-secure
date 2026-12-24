@@ -1,5 +1,7 @@
+import { MOTIONS } from './epic-advanced.js';
+// QA15 (25 Dec 2026): the score labels use the motion names of the tools and the listing (MOTIONS), one name per motion.
 const labels = {
-  E: 'Ecosystem led growth', P: 'Product led growth', I: 'Inbound and outbound', C: 'Community led growth',
+  E: MOTIONS.E, P: MOTIONS.P, I: MOTIONS.I, C: MOTIONS.C,
   epic_scores: 'EPIC rubric scores', consultation_output: 'Consultation', primaryFocus: 'First motion to test',
   primary_focus: 'First motion to test', sector_notes: 'Sector hypotheses to check', who_decides: 'Buying roles to confirm',
   what_it_measures: 'Possible measures', usual_objections: 'Questions to validate', proof_that_lands: 'Evidence to collect',
@@ -45,11 +47,13 @@ export function alphaReading(name, args, result = "") {
   const focus = result.match(/\*\*Suggested motion:\*\* ([^\n]+)/)?.[1] || result.match(/\*\*First motion to test:\*\* ([^\n]+)/)?.[1] || "the leading motion";
   if (name === "gtm_consultation") {
     const challenge = short(args.gtm_challenge, "");
+    // QA19 (25 Dec 2026): the hiring sentence only when the challenge is about hiring or sales capacity.
+    const hiring = /\b(?:hir(?:e|es|ed|ing)|headcount|recruit\w*|sales\s+(?:team|capacity|reps?|people|staff)|SDRs?|BDRs?|AEs?|account\s+executives?)\b/i.test(String(args.gtm_challenge || ""));
     const figures = [acv && `your ACV of USD ${acv}`, days && `your deal cycle of ${days} days`].filter(Boolean);
     const comparison = figures.length
       ? `compare ${figures.join(" and ")}`
       : "once you have your ACV and deal cycle, compare them";
-    return `\n\n## Reading the answer\n\nFor ${company}, the rubric supports a first test of ${focus}. It does not establish that hiring another sales team will pay back. Acquisition cost, buyer acceptance and delivery capacity need direct evidence. The conclusion needs review if a comparable buyer cannot complete the proposed first step, delivery misses acceptance, or measured acquisition and delivery costs exceed the agreed budget.\n\n## Decisions by role\n\nProposed owners. Confirm the named person before acting.\n\nFounder: ask a buyer to test the assumption behind ${challenge ? `"${challenge}"` : "your growth plan"} before endorsing ${focus}; record the buyer observation that would reverse the choice.\n\nCEO: have finance and the delivery lead cost a small ${focus} test for ${company} before adding staff; agree a spending limit and stop if accepted work cannot cover acquisition and delivery cost.\n\nCMO: ${channels ? `separate the channel description "${channels}" from measured results` : "list the channels you use"}. Check the source, period and buyer response before judging each channel.\n\nCRO: ${comparison} with figures from closed and lost deals before expanding ${focus}. Record differences in scope and timing.\n\nDemand generation head: choose a small, dated account sample from ${accountPool}. Record reach, qualified conversations and acquisition effort before widening ${focus}.\n`;
+    return `\n\n## Reading the answer\n\nFor ${company}, the rubric supports a first test of ${focus}.${hiring ? " It does not establish that hiring another sales team will pay back." : ""} Acquisition cost, buyer acceptance and delivery capacity need direct evidence. The conclusion needs review if a comparable buyer cannot complete the proposed first step, delivery misses acceptance, or measured acquisition and delivery costs exceed the agreed budget.\n\n## Decisions by role\n\nProposed owners. Confirm the named person before acting.\n\nFounder: ask a buyer to test the assumption behind ${challenge ? `"${challenge}"` : "your growth plan"} before endorsing ${focus}; record the buyer observation that would reverse the choice.\n\nCEO: have finance and the delivery lead cost a small ${focus} test for ${company} before adding staff; agree a spending limit and stop if accepted work cannot cover acquisition and delivery cost.\n\nCMO: ${channels ? `separate the channel description "${channels}" from measured results` : "list the channels you use"}. Check the source, period and buyer response before judging each channel.\n\nCRO: ${comparison} with figures from closed and lost deals before expanding ${focus}. Record differences in scope and timing.\n\nDemand generation head: choose a small, dated account sample from ${accountPool}. Record reach, qualified conversations and acquisition effort before widening ${focus}.\n`;
   }
   if (name === 'epic_audit') {
     const source = short(args.deal_source, "");
@@ -72,10 +76,13 @@ export function readableAlpha(value, depth=2) {
   if (Array.isArray(value)) return value.map(item=>readableAlpha(item,depth)).join('\n\n');
   return Object.entries(value).map(([key,item])=>{
     if(item===null||item===undefined)return '';
+    // QA14 (25 Dec 2026): an empty list (no warnings, no skipped adjustments) prints no heading.
+    if(Array.isArray(item)&&item.length===0)return '';
     // The missing model prompt already includes its label.
     if (key === "business_model" && typeof item === "string" && item.startsWith("Business model:")) return item;
-    // The consultation summary prints these warnings next to the scores.
-    if (key === "epic_detail" && item.warnings?.length) item = { ...item, warnings: undefined };
+    // QA24 (25 Dec 2026): the consultation summary already prints the scores, warnings and notes, so the full scoring detail
+    // stays in structuredContent only and is not printed a third time in the readable answer.
+    if (key === "epic_detail" && depth === 2) return '';
     if(typeof item!=='object'){const shown=key==='rule'?String(item).replace(/\b(logistics_tech|vertical_saas|ai_native|cybersecurity|ites|saas)\b/g, x=>({logistics_tech:'logistics technology',vertical_saas:'vertical SaaS',ai_native:'AI native',cybersecurity:'cybersecurity',ites:'IT services',saas:'SaaS'}[x])):String(item);return `**${label(key)}:** ${shown}`;}
     return `${'#'.repeat(Math.min(depth,5))} ${label(key)}\n\n${readableAlpha(item,depth+1)}`;
   }).filter(Boolean).join('\n\n');

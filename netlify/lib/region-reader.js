@@ -1,8 +1,8 @@
-import { COUNTRY_SEEDS, OUT_OF_SCOPE, OUTSIDE, BROAD_MARKETS, OUTSIDE_MARKETS } from './region-scope.js';
+import { COUNTRY_SEEDS, OUT_OF_SCOPE, OUTSIDE, BROAD_MARKETS, OUTSIDE_MARKETS, COVERED_WITHOUT_NOTES } from './region-scope.js';
 import {REGION_CHOICES,REGION_DATA,REGION_SOURCES,REGION_TAXONOMY,                                                                  } from './regions.js';
 import {explainSector} from './verticals.js';
 
-export const NO_REGION_SUFFIX='\n\nRegion context: Which region applies: India, Southeast Asia, Middle East and Africa, UK, Western Europe or the United States? Add it to your description and rerun.';
+export const NO_REGION_SUFFIX='\n\nRegion context: Which region applies: India, Southeast Asia, Middle East and Africa, UK, Western Europe or the United States and Canada? Add it to your description and rerun.';
                                                                                                                                                             
                                                                                 
                                                                                                                                                           
@@ -44,6 +44,9 @@ function fragments(args        )           {
 }
 const OUT_OF_SCOPE_CODES=new Set([...OUT_OF_SCOPE.map(x=>x[1]),...OUTSIDE.map(x=>x[0])]);
 const OUTSIDE_NAME=new Map               ([...OUT_OF_SCOPE.map(x=>[x[1],x[2][0]]                   ),...OUTSIDE.map(x=>[x[0],x[1][0]]                   )]);
+// QA3: Canada is in the United States and Canada region but has no sourced notes; it is named as such, never as outside.
+const COVERED_NAMES=new Set        (COVERED_WITHOUT_NOTES.map(code=>OUTSIDE_NAME.get(code)||code));
+export const US_ONLY_LINE='US only: the notes in this section are United States rules and guidance. They are not Canadian rules.';
 // Owner approved wording, 5 Nov 2026, for a named country outside the six regions. General questions only, no country rule.
 const GENERAL_ADVICE=['Who decides and approves:','Which country, legal entity and activity are in scope, and who approves the budget, risk and the purchase?','','Sector rules to check:','Which sector regulator, licence or registration applies to the buyer and to this activity in that country?','','Data and privacy:','Which data protection law and regulator apply to this buyer, and where will its data be processed and stored?','','Procurement and payment:','What procurement route, invoice currency, acceptance terms and payment schedule has this buyer confirmed?','','Proof to prepare:','What sample workflow and acceptance evidence will the buyer approve?'];
 // Seeds make the named region reader usable before sourced data lands. They are only geography,
@@ -321,7 +324,7 @@ function renderNote(n           ,countries         )        {
 }
 export function regionNotes(args        )        {
  printedSources=new Set        ();printedTexts=new Set        ();
- const reading=readRegionContext(args),outside=outsideMarkets(args);if(!reading.regions.length&&!outside.length)return namesAPlace(args)?'':NO_REGION_SUFFIX;
+ const reading=readRegionContext(args);let outside=outsideMarkets(args);if(!reading.regions.length&&!outside.length)return namesAPlace(args)?'':NO_REGION_SUFFIX;
  const out=['','','## Region and industry context','','Draft for owner review. These checks use the market context in your description. They do not change the scores or market arithmetic above.'];
  for(const match of reading.regions){
   const choice=REGION_CHOICES.find(x=>x.id===match.region_id) ;
@@ -331,6 +334,7 @@ export function regionNotes(args        )        {
   const state=match.jurisdictions.find(j=>j.startsWith('US-'));
   const stateName=state?Object.entries(US_STATES).find(([,code])=>'US-'+code===state)?.[0]:undefined;
   out.push('',`### ${choice.name}${countryName&&countryName!==choice.name?' · '+countryName:''}${stateName?' · '+stateName:''}`);
+  if(match.region_id==='north-america')out.push(US_ONLY_LINE);
   if(country&&!data?.reader_hints.countries.some(c=>c.code===country)){
    out.push('No sourced note is available for this market and industry combination. No other country has been substituted.');
    continue;
@@ -351,7 +355,9 @@ export function regionNotes(args        )        {
   const pending=[...(vertical?.pending_topics||[]),...(subtype?.pending_topics||[])];
   if(pending.length)out.push('This regional data file still has source gaps. Confirm the country and activity specific evidence before using it. No conclusion is drawn on unverified topics.');
  }
- outside.forEach((name,i)=>{if(i===0)out.push('',`### ${name}`,`${name} is outside the regions we cover today; the advice below is general, not country specific.`,'',...GENERAL_ADVICE);else out.push('',`### ${name}`,`${name} is outside the regions we cover today; the general advice given above applies here too, and it is not country specific.`);});
+ const covered=outside.filter(name=>COVERED_NAMES.has(name));outside=outside.filter(name=>!COVERED_NAMES.has(name));
+ covered.forEach(name=>out.push('',`### ${name}`,`${name} is in the United States and Canada region. Helix has no sourced ${name} notes yet, so no country specific rule is given for it, and no United States note applies to ${name}.`,'',...GENERAL_ADVICE));
+ outside.forEach((name,i)=>{if(i===0&&!covered.length)out.push('',`### ${name}`,`${name} is outside the regions we cover today; the advice below is general, not country specific.`,'',...GENERAL_ADVICE);else out.push('',`### ${name}`,`${name} is outside the regions we cover today; the general advice given above applies here too, and it is not country specific.`);});
  out.push('', 'Next action for each named market: The account owner confirms the buyer country and contracting entity. Procurement confirms the order and payment steps. The relevant risk or privacy reviewer records the applicable rules and missing proof. Revisit this when the market, entity or data flow changes.');
  return out.join('\n');
 }

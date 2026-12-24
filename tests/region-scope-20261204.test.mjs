@@ -19,9 +19,11 @@ test("UK and United Kingdom are one region and both get the UK adjustment", () =
   }
 });
 
-test("US, United States and North America mean the US only; Canada and Mexico are outside the served regions", () => {
-  for (const g of ["US", "USA", "United States", "North America", "united_states"]) assert.equal(readGeo(g), "united_states", g);
-  for (const g of ["Canada", "Mexico", "Latin America", "Brazil"]) {
+// QA3 (owner decision of 25 Dec 2026): Canada joins the United States in one region, "United States and Canada". Before
+// that decision this test listed Canada with Mexico as outside; Mexico, Latin America and Brazil are still outside.
+test("US, United States, North America and Canada are the United States and Canada region; Mexico is outside the served regions", () => {
+  for (const g of ["US", "USA", "United States", "North America", "united_states", "Canada"]) assert.equal(readGeo(g), "united_states", g);
+  for (const g of ["Mexico", "Latin America", "Brazil"]) {
     assert.equal(readGeo(g), "other", g);
     const r = scoreEpic({ business_stage: "Series A", geography: g });
     assert.deepEqual(r.scores, { E: 5, P: 5, I: 6, C: 4 }, g);
@@ -96,7 +98,9 @@ test("the P cap names healthcare only as a cap: the form no longer offers Health
 
 test("the scorer and challenge reader agree on mixed markets and country boundaries", () => {
   for (const [expected,markets] of [
-    ["india", ["India and Australia", "Canada and India"]],
+    ["india", ["India and Australia"]],
+    // QA3: Canada is now a served region, so Canada and India are two served regions (global), as India and Southeast Asia are.
+    ["global", ["Canada and India"]],
     ["other", ["Vietnam", "Thailand", "Ireland", "Denmark", "Iceland", "Central Europe", "Israel", "South Africa"]],
     ["western_europe", ["Greece", "Finland", "Nordics", "Sweden and Denmark"]],
     ["middle_east_africa", ["Africa", "North Africa", "Tunisia", "Algeria", "West Africa", "East Africa"]],

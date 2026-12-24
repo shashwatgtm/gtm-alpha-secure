@@ -1,4 +1,5 @@
-export const ROADMAP_REGION_LIMIT='\n\nRegion coverage: generate_roadmap has only reviewed enum inputs and cannot carry a seller offering and selling country. Country advice is unavailable on this path. Use epic_audit or gtm_consultation with a genuine selling context for country checks. Keep geography out of roadmap enum values.';
+// QA16 (25 Dec 2026): plain words for the reader, not developer wording.
+export const ROADMAP_REGION_LIMIT='\n\nRegion notes: this roadmap does not use your country. For country checks, run the EPIC scores (epic_audit or gtm_consultation) with your selling countries.';
 /** Internal aliases for existing reviewed tool fields. No MCP inputs are added. */
 export function regionalInputs(args         , industryRole                     = 'seller')                          {
   if (!args || typeof args !== 'object' || Array.isArray(args)) return {};
