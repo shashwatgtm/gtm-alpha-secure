@@ -53,3 +53,14 @@ test('QA4 the buying roles line names the company or "this purchase", never the 
     assert.match(named, /approves network monitoring service\./, tool);
   }
 });
+
+// QA17: a value that only differs in case or spacing from a listed choice reads without a warning.
+test('QA17 "United States" reads as a plain note; an alias keeps the full note with the choices', async () => {
+  for (const [tool, key] of [['gtm_consultation', 'gtm_challenge'], ['epic_audit', 'challenge']]) {
+    const {text} = await call(tool, {[key]: 'pipeline is thin', business_stage: 'series-a', geography: 'United States'});
+    assert.match(text, /Geography read as United States/, tool);
+    assert.doesNotMatch(text, /"United States" is not listed/, tool);
+    const alias = (await call(tool, {[key]: 'pipeline is thin', business_stage: 'series-a', geography: 'us_eu'})).text;
+    assert.match(alias, /"us_eu" is not listed for geography\. We read it as united_states\. Please choose geography from/, tool);
+  }
+});

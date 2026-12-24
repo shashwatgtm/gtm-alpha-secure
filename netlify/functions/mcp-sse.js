@@ -370,6 +370,17 @@ function choiceNote(key, value, choices, mapped) {
   return `"${supplied}" is not listed for ${key}.${reading} Please choose ${key} from ${choices.join(", ")}`;
 }
 
+// QA17 (25 Dec 2026): a value that is only a different case or spacing of a listed choice ("United States", "India", "SaaS")
+// is read without a warning: the note says only how it was read. Aliases and place names keep the full note with the choices.
+var CHOICE_NAMES = {
+  geography: { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States", western_europe: "Western Europe", global: "Global (several regions)", other: "Other (outside the served regions)" },
+  business_model: { saas: "software subscription", services: "services", connectivity: "connectivity", transactions: "per transaction", marketplace: "marketplace", hardware_software: "hardware plus software", investment: "investment management" }
+};
+function readAsNote(key, mapped) {
+  var name = (CHOICE_NAMES[key] && CHOICE_NAMES[key][mapped]) || String(mapped).replace(/_/g, " ");
+  return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ") + " read as " + name + ".";
+}
+
 function normalizeToolArgs(tool, args) {
   var props = (tool.inputSchema && tool.inputSchema.properties) || {};
   var required = (tool.inputSchema && tool.inputSchema.required) || [];
@@ -387,7 +398,7 @@ function normalizeToolArgs(tool, args) {
       var mapped = typeof v === "string" || typeof v === "number" ? matchChoice(key, p.enum, v) : null;
       if (mapped) {
         out[key] = mapped;
-        if (scoring) notes.push(choiceNote(key, v, p.enum, mapped) + ".");
+        if (scoring) notes.push(choiceKey(v) === choiceKey(mapped) ? readAsNote(key, mapped) : choiceNote(key, v, p.enum, mapped) + ".");
       } else if (!isRequired && key !== "geography" && key !== "deal_source") {
         leaveOut(key, scoring ? choiceNote(key, v, p.enum) : "the value given is not one of " + p.enum.join(", "));
       }
