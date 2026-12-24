@@ -74,8 +74,9 @@ export function readableAlpha(value, depth=2) {
     if(item===null||item===undefined)return '';
     // The missing model prompt already includes its label.
     if (key === "business_model" && typeof item === "string" && item.startsWith("Business model:")) return item;
-    // The consultation summary prints these warnings next to the scores.
-    if (key === "epic_detail" && item.warnings?.length) item = { ...item, warnings: undefined };
+    // QA24 (25 Dec 2026): the consultation summary already prints the scores, warnings and notes, so the full scoring detail
+    // stays in structuredContent only and is not printed a third time in the readable answer.
+    if (key === "epic_detail" && depth === 2) return '';
     if(typeof item!=='object'){const shown=key==='rule'?String(item).replace(/\b(logistics_tech|vertical_saas|ai_native|cybersecurity|ites|saas)\b/g, x=>({logistics_tech:'logistics technology',vertical_saas:'vertical SaaS',ai_native:'AI native',cybersecurity:'cybersecurity',ites:'IT services',saas:'SaaS'}[x])):String(item);return `**${label(key)}:** ${shown}`;}
     return `${'#'.repeat(Math.min(depth,5))} ${label(key)}\n\n${readableAlpha(item,depth+1)}`;
   }).filter(Boolean).join('\n\n');

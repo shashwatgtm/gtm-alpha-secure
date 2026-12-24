@@ -79,3 +79,11 @@ test('QA23 the schema and the refusal give the same stage list, and each word in
   assert.doesNotMatch(text, /Series A to D\+/);
   for (const word of [...list.split(', '), 'growth', 'series-d', 'series-e', 'scale', 'public', 'MVP', 'pre-launch']) assert.ok(stageRow(word), word);
 });
+
+// QA24: gtm_consultation prints the scores in the consultation and the rubric section only; the full detail stays structured.
+test('QA24 gtm_consultation leaves the scoring detail out of the readable answer and keeps it in structuredContent', async () => {
+  const {result, text} = await call('gtm_consultation', {gtm_challenge: 'pipeline is thin', business_stage: 'series-a', industry: 'saas', acv_usd: 30000, deal_cycle_days: 60, nrr_percent: 105, tam_accounts: 3000, self_serve: false, deal_source: 'outbound', geography: 'india'});
+  assert.doesNotMatch(text, /## Epic detail/);
+  assert.equal(text.match(/\*\*Ecosystem led growth:\*\*|\*\*Ecosystem and ABM:\*\*/g)?.length ?? 0, 1);
+  assert.ok(result.structuredContent.epic_detail.adjustments_applied.length > 1);
+});
