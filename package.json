@@ -25,7 +25,8 @@
     "netlify/lib/region-reader.js",
     "netlify/lib/region-adapter.js",
     "netlify/lib/text-signals.js",
-    "netlify/lib/legacy-sector-notes.js"
+    "netlify/lib/legacy-sector-notes.js",
+    "netlify/lib/peer-nrr.js"
   ],
   "type": "module",
   "bin": {
@@ -38,7 +39,9 @@
     "deploy": "netlify deploy --prod",
     "test": "node --test tests/*.test.mjs",
     "build:regions": "node scripts/build-regions.mjs",
-    "build": "node scripts/build-site.mjs"
+    "build": "node scripts/build-site.mjs",
+    "build:peer-nrr": "node scripts/build-peer-nrr.mjs",
+    "check:peer-nrr-private": "node scripts/check-peer-nrr-private.mjs"
   },
   "repository": {
     "type": "git",

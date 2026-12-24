@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { buildSampleReport } from "./build-sample-report.mjs";
 import { directive, hashOf, inlineHandlers, inlineScripts, siteCsp } from "./csp-hashes.mjs";
+import { buildPeerRows } from "./build-peer-nrr.mjs";
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, "site");
@@ -23,6 +24,14 @@ const DIRS = ["assets", "assistant"];
 
 // Run 10 R10-A1-5 c: rebuild the sample report from the report code first, so the published sample always matches the
 // published code (scripts/build-sample-report.mjs; the same answers as "Fill in an example").
+// Plan item P3: the peer net revenue retention rows for epic_audit, from the private Helix data package named by
+// HELIX_DATA_PACKAGE, go to netlify/lib/generated/ (git ignored, never copied into site/). Without the package, or with a
+// different sha256, no rows are written and the build goes on.
+{
+  const peer = buildPeerRows();
+  console.log(peer.rows.length ? `build-site: ${peer.rows.length} peer net revenue retention rows generated` : `build-site: no peer net revenue retention rows (${peer.reason})`);
+}
+
 await buildSampleReport();
 console.log("build-site: sample-report/index.html rebuilt from the report code");
 

@@ -27,3 +27,9 @@ site/
 
 # Never publish or commit MCP Registry tokens or environment files (run 6)
 .mcpregistry_*
+
+# Plan item P3: rows generated from the private Helix data package (scripts/build-peer-nrr.mjs). Never commit them,
+# and never commit the package itself.
+netlify/lib/generated/
+helix-data-v1.json
+helix-data-v1.json.sha256

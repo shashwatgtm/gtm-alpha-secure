@@ -14,6 +14,7 @@ import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib
 import { profileFor } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
+import { peerNrrLine, loadPeerRows } from "../lib/peer-nrr.js";
 
 // Run 19 (D80, problems 3, 4 and 8): the plan steps that only fit a product people can try on their own (a software
 // subscription or hardware plus software). For any other business model they are left out and the answer says so.
@@ -218,6 +219,10 @@ function handleToolCall(name, rawArgs) {
     // Run 19 (D80, problem 8): the scores are unchanged; the company name given is echoed and, when the inputs name a
     // sector clearly, its buying committee and usual objections follow the scores (nothing is invented about the company).
     var audit = GTM_CONSULTANT.analyzeEPIC(Object.assign({}, args, { gtm_challenge: args.challenge || "" }));
+    // Plan item P3: one sourced peer net revenue retention line right after the scores, only when exactly one published
+    // range matches the input (netlify/lib/peer-nrr.js states the rule). The scores and every other field are unchanged.
+    var peer = peerNrrLine(rawArgs);
+    if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
     if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
     var named = typeof args.company_name === "string" ? args.company_name.trim() : "";
@@ -581,6 +586,7 @@ async function handleRequest(req, context) {
         return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
+      if (toolName === "epic_audit") await loadPeerRows();
       var result = handleToolCall(toolName, toolArgs);
       return reply(200, {
         jsonrpc: "2.0",
