@@ -4,8 +4,9 @@
 //
 // Matching rule (fail closed). With rows R and the epic_audit input:
 //   1. model  = input.business_model, only when it is exactly one of the listed business model labels. When the caller
-//      did not send business_model, epic_audit passes the model read by detectBilling from how the seller says it
-//      charges (never the sector's usual model) and asks for the line to say the model was read.
+//      did not send business_model, epic_audit passes the model read by sellerBilling (verticals.js) only from a seller
+//      led charging statement (never the sector's usual model, never the buyer's words) and asks for the line to say the
+//      model was read. When no single model is read and rows are loaded, PEER_MODEL_UNCLEAR is shown instead.
 //   2. sector = input.industry written as a key (lower case, every run of other characters becomes "_", no "_" at either
 //      end), for example "Vertical SaaS" gives "vertical_saas". No synonym, guess or sector inference is used.
 //   3. Candidates are the rows with model in row.models and sector in row.markets.
@@ -63,6 +64,10 @@ export function matchPeerRow(input, rows) {
   }
   return hits.length === 1 ? hits[0] : null;
 }
+
+// Shown in place of the line when epic_audit got no business_model, peer rows are loaded and the seller's own charging
+// words give no clear model or more than one (review m1, fail closed).
+export const PEER_MODEL_UNCLEAR = "peer range not shown: business model unclear";
 
 // Returns the line text, or null when no single row matches.
 // With { read: true } the line ends by saying the business model was read from the inputs.

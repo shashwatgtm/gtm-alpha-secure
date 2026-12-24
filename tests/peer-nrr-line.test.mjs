@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import handler from "../netlify/functions/mcp-sse.js";
 import { buildPeerRows, selectRows, PACKAGE_SHA256 } from "../scripts/build-peer-nrr.mjs";
-import { matchPeerRow, peerNrrLine, sectorKey, setPeerRowsForTest } from "../netlify/lib/peer-nrr.js";
+import { matchPeerRow, peerNrrLine, sectorKey, setPeerRowsForTest, PEER_MODEL_UNCLEAR } from "../netlify/lib/peer-nrr.js";
+import { sellerBilling } from "../netlify/lib/verticals.js";
 import { fixture } from "./helpers/field-evals.mjs";
 
 const SYNTHETIC = new URL("./fixtures/peer-nrr-synthetic-package.json", import.meta.url);
@@ -163,7 +164,11 @@ for (const [name, args] of inputs) for (const [vname, input] of variants(args)) 
     const without = await callWith([], input);
     const withRows = await callWith(synRows, input);
     assert.ok(!without.isError);
-    const expected = peerNrrLine(input, synRows);
+    // Without business_model the model comes from the seller's own charging words (review m1): a clear one prints the
+    // line marked as read, anything else prints the plain note in its place.
+    const read = input.business_model === undefined ? sellerBilling(input.challenge, input.current_channels, input.company_name) : null;
+    const expected = !read ? peerNrrLine(input, synRows)
+      : read.model ? peerNrrLine({ ...input, business_model: read.model }, synRows, { read: true }) : PEER_MODEL_UNCLEAR;
     const a = without.content[0].text, b = withRows.content[0].text;
     assert.ok(!a.includes(LABEL));
     if (typeof without.structuredContent !== "object") {
@@ -173,7 +178,7 @@ for (const [name, args] of inputs) for (const [vname, input] of variants(args)) 
       return;
     }
     if (expected === null) { assert.equal(b, a); assert.deepEqual(withRows, without); return; }
-    printed += 1;
+    if (expected !== PEER_MODEL_UNCLEAR) printed += 1;
     const inserted = "\n\n" + LABEL + expected;
     assert.equal(b.split(LABEL).length, 2, "exactly one line");
     assert.equal(b.replace(inserted, ""), a, "text minus the line is byte identical");
@@ -195,6 +200,11 @@ test("byte equality: the stored regions baseline answer is unchanged with synthe
   const c = baseline.cases.find(x => x.tool === "epic_audit");
   const result = await callWith(synRows, c.args);
   const { NO_REGION_SUFFIX } = await import("../netlify/lib/region-reader.js");
+  // The case sends no business_model and states no seller charging verb, so the plain note stands in the line's place
+  // (review m1); without it the answer is the stored one.
+  assert.equal(result.structuredContent[KEY], PEER_MODEL_UNCLEAR);
+  delete result.structuredContent[KEY];
+  result.content[0].text = result.content[0].text.replace("\n\n" + LABEL + PEER_MODEL_UNCLEAR, "");
   const text = result.content[0].text;
   assert.ok(text.endsWith(NO_REGION_SUFFIX));
   result.content[0].text = text.slice(0, -NO_REGION_SUFFIX.length);
@@ -222,10 +232,20 @@ test("the generated module path is ignored by git", () => {
 });
 
 // W2 follow up (25 Dec): epic_audit declares business_model, and when it is left out the model is read only from how the
-// seller says it charges (detectBilling), never from the sector's usual model. A read model is marked in the line.
+// seller says it charges (sellerBilling: a seller led sentence with a charging verb), never from the sector's usual model. A read model is marked in the line.
 const READ_MARK = " Business model read from your inputs.";
 const SECTOR_SAAS = { industry: "vertical SaaS", business_stage: "series-a" };
 const lineOf = (r) => r.structuredContent && typeof r.structuredContent === "object" ? r.structuredContent[KEY] ?? null : null;
+// The answer with rows equals the answer without rows plus the note, in the line's place and nowhere else.
+function assertNoteOnly(withRows, without) {
+  assert.equal(withRows.content[0].text.split(LABEL).length, 2, "exactly one note");
+  assert.equal(withRows.content[0].text.replace("\n\n" + LABEL + PEER_MODEL_UNCLEAR, ""), without.content[0].text);
+  const s = structuredClone(withRows.structuredContent);
+  assert.equal(Object.keys(s)[Object.keys(s).indexOf("scores") + 1], KEY);
+  delete s[KEY];
+  assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
+  assert.ok(!(KEY in without.structuredContent));
+}
 
 test("schema: tools/list declares epic_audit business_model as an optional choice of the business model labels", async () => {
   const { BUSINESS_MODELS } = await import("../netlify/lib/legacy-sector-notes.js");
@@ -258,7 +278,7 @@ test("given: business_model sent and matching prints the line unchanged, with no
 test("read: business_model missing with a clear charging statement in challenge prints the line marked as read", async () => {
   for (const [challenge, model, extra] of [
     ["We charge a monthly subscription per seat for workflow software used by clinics", "saas", SECTOR_SAAS],
-    ["Merchants pay transaction fees on every payment we process", "transactions", { industry: "fintech", business_stage: "series-a" }],
+    ["We charge transaction fees on every payment we process", "transactions", { industry: "fintech", business_stage: "series-a" }],
   ]) {
     const r = await callWith(synRows, { challenge, ...extra });
     const plain = peerNrrLine({ business_model: model, industry: extra.industry }, synRows);
@@ -273,9 +293,12 @@ test("read: business_model missing with a clear charging statement in challenge 
     assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
     assert.equal(r.content[0].text.replace("\n\n" + LABEL + plain + READ_MARK, ""), without.content[0].text);
   }
-  // current_channels is the seller's own words too.
-  const c = await callWith(synRows, { challenge: "Clinics churn after the first year", current_channels: "outbound, priced per seat", ...SECTOR_SAAS });
+  // current_channels is read with the same rule: a seller led charging sentence there prints the line.
+  const c = await callWith(synRows, { challenge: "Clinics churn after the first year", current_channels: "outbound. We bill per seat", ...SECTOR_SAAS });
   assert.equal(lineOf(c), peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows) + READ_MARK);
+  // Without a subject ("priced per seat") the seller is not named, so no model is read and the note is shown (review m1).
+  const bare = await callWith(synRows, { challenge: "Clinics churn after the first year", current_channels: "outbound, priced per seat", ...SECTOR_SAAS });
+  assert.equal(lineOf(bare), PEER_MODEL_UNCLEAR);
 });
 
 test("unset: no charging statement prints no line, even when the sector's usual model would match", async () => {
@@ -294,9 +317,10 @@ test("unset: no charging statement prints no line, even when the sector's usual 
   ]) {
     const r = await callWith(synRows, args);
     assert.ok(!r.isError, JSON.stringify(args));
-    assert.equal(lineOf(r), null, JSON.stringify(args));
-    assert.ok(!r.content[0].text.includes(LABEL), JSON.stringify(args));
-    assert.deepEqual(r, await callWith([], args));
+    // No peer range: with rows loaded the plain note stands in its place (review m1); without rows nothing is added.
+    assert.equal(lineOf(r), PEER_MODEL_UNCLEAR, JSON.stringify(args));
+    assert.ok(!r.content[0].text.includes(LABEL + "low "), JSON.stringify(args));
+    assertNoteOnly(r, await callWith([], args));
   }
 });
 
@@ -335,7 +359,8 @@ test("evidence: a placeholder business_model is treated as a listed choice, as f
 let printedRead = 0;
 for (const [name, args] of inputs) {
   const { business_model, ...rest } = args;
-  const input = { ...rest, industry: "vertical SaaS", challenge: String(args.challenge ?? "") + " We charge a monthly subscription per seat." };
+  // The charging sentence comes first: a sentence after a buyer marker is never read (review m1).
+  const input = { ...rest, industry: "vertical SaaS", challenge: "We charge a monthly subscription per seat. " + String(args.challenge ?? "") };
   test(`byte equality (read): ${name}`, async () => {
     const without = await callWith([], input);
     const withRows = await callWith(synRows, input);
@@ -357,38 +382,105 @@ test("byte equality (read) covered printed lines", () => {
   assert.ok(printedRead >= 10, "expected read lines for many fixture inputs, got " + printedRead);
 });
 
-// Opus review M1 (25 Dec): when business_model is left out, only the seller's own words are read. Each text is cut at its
-// first buyer marker with the same cut detectModel uses, so how the seller's buyers charge their own customers is not read.
-test("seller words: a challenge whose only charging words belong to the buyer prints no line", async () => {
-  const { detectBilling, sellerWords, detectModel } = await import("../netlify/lib/verticals.js");
+// Opus review M1 (25 Dec) and review V2 m1 (fail closed): when business_model is left out, the model is read only from a
+// sentence whose subject is the seller with a charging verb (sellerBilling). The buyer's charging words are never read.
+test("seller words: a challenge whose only charging words belong to the buyer prints the note, never a line", async () => {
+  const { detectBilling } = await import("../netlify/lib/verticals.js");
   for (const [args, model] of [
     [{ challenge: "We build reconciliation software for payment firms that charge transaction fees on every payment", industry: "fintech", business_stage: "series-a" }, "transactions"],
     [{ challenge: "We build workflow software for clinics that charge patients a monthly subscription per seat", ...SECTOR_SAAS }, "saas"],
     [{ challenge: "Clinics churn after the first year", current_channels: "outbound, sold to clinics that bill patients per seat", ...SECTOR_SAAS }, "saas"],
   ]) {
     const raw = [args.challenge, args.current_channels];
-    // Read whole, the buyer's words would name a model with a matching synthetic range; read as the seller's words, they name none.
+    // Read whole, the buyer's words would name a model with a matching synthetic range; the seller rule reads none.
     assert.equal(detectBilling(undefined, { seller: raw }).model, model, args.challenge);
     assert.ok(peerNrrLine({ business_model: model, industry: args.industry }, synRows), args.challenge);
-    assert.deepEqual(detectBilling(undefined, { seller: sellerWords(...raw) }), { model: null, how: "unknown" }, args.challenge);
+    assert.deepEqual(sellerBilling(...raw), { model: null, how: "unclear" }, args.challenge);
     const r = await callWith(synRows, args);
     assert.ok(!r.isError, args.challenge);
-    assert.equal(lineOf(r), null, args.challenge);
-    assert.ok(!r.content[0].text.includes(LABEL), args.challenge);
-    assert.deepEqual(r, await callWith([], args));
+    assert.equal(lineOf(r), PEER_MODEL_UNCLEAR, args.challenge);
+    assertNoteOnly(r, await callWith([], args));
   }
-  // The cut is the one detectModel uses: what detectModel returns is unchanged.
-  assert.deepEqual(sellerWords("We build reconciliation software for payment firms that charge transaction fees", "", null, 7),
-    ["We build reconciliation software "]);
-  assert.deepEqual(sellerWords("Merchants pay transaction fees on every payment we process"), ["Merchants pay transaction fees on every payment we process"]);
-  // A buyer part ends at the end of its sentence or where the seller speaks again: the seller's own later words are kept.
-  assert.deepEqual(sellerWords("Validate demand for dispatch planning software. We charge a monthly subscription per seat."),
-    ["Validate demand . We charge a monthly subscription per seat."]);
-  assert.deepEqual(sellerWords("Validate demand for dispatch planning software before adding a sales team We charge per seat"),
-    ["Validate demand  We charge per seat"]);
-  // detectModel is not changed by this helper: its results are those of the commit before it.
-  assert.deepEqual(detectModel(undefined, "vertical SaaS", "We sell workflow software to clinics"), { model: "saas", how: "read" });
-  assert.deepEqual(detectModel(undefined, "fintech", "We build reconciliation software for payment firms that charge transaction fees on every payment"), { model: "transactions", how: "read" });
+});
+
+test("m1: a buyer named first gives no model and prints the note", async () => {
+  for (const challenge of [
+    "Payment firms that charge transaction fees buy our software",
+    "We help merchants that charge per transaction",
+    "Our software helps payment companies who charge transaction fees",
+    "Merchants pay transaction fees on every payment we process",
+    "Our buyers already pay per seat for three other tools",
+  ]) {
+    assert.deepEqual(sellerBilling(challenge), { model: null, how: "unclear" }, challenge);
+    const args = { challenge, industry: "fintech", business_stage: "series-a" };
+    const r = await callWith(synRows, args);
+    assert.equal(lineOf(r), PEER_MODEL_UNCLEAR, challenge);
+    assertNoteOnly(r, await callWith([], args));
+  }
+});
+
+test("m1: a buyer sentence after the seller's sentence is not read", async () => {
+  for (const challenge of [
+    "We build software for payment firms; they charge transaction fees",
+    "We build software for payment firms. Their customers pay transaction fees",
+    "We build software for banks. Banks charge a monthly subscription per seat",
+    "We sell to payment firms that charge our merchants transaction fees",
+    "We build software for banks. We charge per seat",
+  ]) {
+    assert.deepEqual(sellerBilling(challenge), { model: null, how: "unclear" }, challenge);
+    const r = await callWith(synRows, { challenge, industry: "fintech", business_stage: "series-a" });
+    assert.equal(lineOf(r), PEER_MODEL_UNCLEAR, challenge);
+  }
+});
+
+test("m1: a product noun alone gives no model", async () => {
+  for (const challenge of ["We build SaaS for clinics", "We help clients cut their SaaS subscription costs", "We sell a subscription box", "SaaS for clinics, per seat"]) {
+    assert.deepEqual(sellerBilling(challenge), { model: null, how: "unclear" }, challenge);
+    const args = { challenge, ...SECTOR_SAAS };
+    const r = await callWith(synRows, args);
+    assert.equal(lineOf(r), PEER_MODEL_UNCLEAR, challenge);
+    assert.ok(!r.content[0].text.includes(READ_MARK), challenge);
+    assertNoteOnly(r, await callWith([], args));
+  }
+});
+
+test("m1: a true seller charging statement prints the line marked as read", async () => {
+  for (const [args, model] of [
+    [{ challenge: "We charge clinics a monthly subscription per seat", ...SECTOR_SAAS }, "saas"],
+    [{ challenge: "Our company bills each clinic per seat", ...SECTOR_SAAS }, "saas"],
+    [{ challenge: "Clinic growth is slow. Northwind Labs charges per seat", company_name: "Northwind Labs", ...SECTOR_SAAS }, "saas"],
+    [{ challenge: "We charge transaction fees on every payment we process", industry: "fintech", business_stage: "series-a" }, "transactions"],
+  ]) {
+    assert.deepEqual(sellerBilling(args.challenge, args.current_channels, args.company_name), { model, how: "read" }, args.challenge);
+    const r = await callWith(synRows, args);
+    const plain = peerNrrLine({ business_model: model, industry: args.industry }, synRows);
+    assert.ok(plain, args.challenge);
+    assert.equal(lineOf(r), plain + READ_MARK, args.challenge);
+    assert.ok(r.content[0].text.includes(LABEL + plain + READ_MARK + "\n"), args.challenge);
+    const without = await callWith([], args);
+    const s = structuredClone(r.structuredContent); delete s[KEY];
+    assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
+  }
+  // The company name counts as the seller only when it was given.
+  assert.deepEqual(sellerBilling("Northwind Labs charges per seat"), { model: null, how: "unclear" });
+});
+
+test("m1: the note is plain, shown only with rows loaded, and also for more than one model", async () => {
+  assert.equal(PEER_MODEL_UNCLEAR, "peer range not shown: business model unclear");
+  assert.doesNotMatch(PEER_MODEL_UNCLEAR, /[!\u2013\u2014]| - /u);
+  const two = { challenge: "We charge per seat. We also charge transaction fees on each payment", industry: "fintech", business_stage: "series-a" };
+  assert.deepEqual(sellerBilling(two.challenge), { model: null, how: "unclear" });
+  const r = await callWith(synRows, two);
+  assert.equal(lineOf(r), PEER_MODEL_UNCLEAR);
+  assert.ok(r.content[0].text.includes("\n\n" + LABEL + PEER_MODEL_UNCLEAR + "\n"));
+  const none = await callWith([], two);
+  assert.ok(!none.content[0].text.includes(LABEL));
+  assertNoteOnly(r, none);
+  // A business_model that was sent but is not listed is left out with its input note; no note or line is added.
+  const bad = await callWith(synRows, { ...two, business_model: "freemium" });
+  assert.equal(lineOf(bad), null);
+  // The scores never move.
+  assert.deepEqual(r.structuredContent.scores, none.structuredContent.scores);
 });
 
 test("seller words: the seller's own charging words before a buyer marker still print the line marked as read", async () => {

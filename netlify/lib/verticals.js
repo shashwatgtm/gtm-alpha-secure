@@ -1800,25 +1800,15 @@ function isReaderInput(x         )                   {
 function texts(list                       )           {
   return (Array.isArray(list) ? list : []).filter((x)              => typeof x === 'string' && x.trim().length > 0);
 }
-/** Cuts one seller text at its first buyer marker: [the seller's part, the buyer's part or null when nothing is cut]. */
-function splitSeller(t        )                          {
-  const m = buyerMark(t);
-  return m && /[a-z]{2}/i.test(t.slice(0, m.index)) ? [t.slice(0, m.index), t.slice(m.index)] : [t, null];
-}
-/** The seller's own words in each text (empty and non string texts are dropped), for reading how the seller charges.
- *  Each sentence is cut at its first buyer marker with the cut sides() uses for detectModel, so "We build software for payment
- *  firms that charge transaction fees" keeps only "We build software ": the buyer's charging words are not the seller's model.
- *  A buyer part ends at the end of its sentence or where the text speaks again as the seller ("we", "our"), so the seller's own
- *  later words ("... before adding a sales team We charge per seat") are kept. A text with no marker is returned unchanged, byte for byte. */
-export function sellerWords(...list           )           {
-  return texts(list).map((t) => t.split(/([.!?;]+\s+|\s+(?=(?:we|our)\b))/i).map((piece, i) => i % 2 ? piece : splitSeller(piece)[0]).join(''));
-}
 /** Splits what was given into the seller's words, the buyer's words and the context. Each seller text is cut at its first buyer marker. */
 function sides(args           )                                                                   {
   const input              = args.length === 1 && isReaderInput(args[0]) ? (args[0]               ) : { seller: args };
   const seller           = [];
   const buyer           = texts(input.buyer);
-  for (const t of texts(input.seller)) { const [own, theirs] = splitSeller(t); seller.push(own); if (theirs !== null) buyer.push(theirs); }
+  for (const t of texts(input.seller)) {
+    const m = buyerMark(t);
+    if (m && /[a-z]{2}/i.test(t.slice(0, m.index))) { seller.push(t.slice(0, m.index)); buyer.push(t.slice(m.index)); } else seller.push(t);
+  }
   // A job title ends where the company or industry of the person begins ("Head of Testing at a bank", "IT infrastructure heads at banks, retail chains"): the industry is the buyer's, not a clue to what the seller sells.
   const role           = [];
   for (const t of texts(input.role)) { const m = /\s+(?:at|in|from|across)\s+(?!charge\b)/i.exec(t); if (m && /[a-z]{2}/i.test(t.slice(0, m.index))) { role.push(t.slice(0, m.index)); buyer.push(t.slice(m.index)); } else role.push(t); }
@@ -2516,6 +2506,46 @@ export function billingLine(explicit         , input             , line        )
   const known = selected || (!nonRecurringBilling(seller) && BUSINESS_MODELS.some(m => statedBilling(seller, m)));
   if (known) return line;
   return line.replace(/Business model: [^\n]*?\.\*/, 'Business model: not stated. Tell us how you charge and the plan will adjust.*');
+}
+
+// Review m1 for plan item P3 (fail closed). When epic_audit gets no business_model, the model for the peer line is read only
+// from a sentence whose subject is the seller ("we", "our company" or the company name given) followed by a charging verb
+// ("we charge", "we bill", "we are priced", "Acme takes a commission"). A buyer led sentence, any sentence after a buyer
+// marker in the same text, a relative clause about someone else and a product noun alone ("We build SaaS for retailers") give
+// no model. No model, a non recurring statement or more than one model gives { model: null, how: 'unclear' }.
+const SELLER_LEAD = /^(?:(?:and|so|but|also|today|currently|now|instead)\s*,?\s+)*/i;
+const CHARGE_VERB = /^\s+(?:(?:also|only|usually|currently|now|already|typically|mainly|mostly|simply|just)\s+)*(?:charges?|bills?|invoices?|prices?|licen[cs]es?|takes?|collects?|earns?|(?:is|are)\s+(?:priced|billed|paid|licen[cs]ed)|gets?\s+paid)\b/i;
+const OTHER_PARTY = /\b(?:that|who|whom|which|whose|they|their|them)\b/i;
+function sellerSubjectLength(sentence        , company        )         {
+  const names = ['we', 'our company', ...(company ? [company] : [])];
+  for (const name of names) {
+    if (sentence.slice(0, name.length).toLowerCase() === name.toLowerCase() && !/[\p{L}\p{N}]/u.test(sentence.charAt(name.length))) return name.length;
+  }
+  return -1;
+}
+export function sellerBilling(challenge         , channels          , companyName          )                                                           {
+  const company = typeof companyName === 'string' ? companyName.normalize('NFKC').trim() : '';
+  const found = new Set               ();
+  let doubtful = false;
+  for (const text of texts([challenge, channels])) {
+    let buyerSeen = false;
+    for (const raw of text.normalize('NFKC').split(/(?<=[.!?;])\s+|\n+/)) {
+      if (buyerSeen) break;
+      const sentence = raw.trim().replace(SELLER_LEAD, '');
+      const subject = sellerSubjectLength(sentence, company);
+      const verb = subject >= 0 ? CHARGE_VERB.exec(sentence.slice(subject)) : null;
+      if (verb) {
+        let clause = sentence;
+        const cut = [buyerMark(clause.slice(subject + verb[0].length)), OTHER_PARTY.exec(clause.slice(subject + verb[0].length))]
+          .filter((m)                       => !!m).map(m => m.index + subject + verb[0].length);
+        if (cut.length) clause = clause.slice(0, Math.min(...cut));
+        if (nonRecurringBilling(clause)) doubtful = true;
+        for (const m of BUSINESS_MODELS) if (statedBilling(clause, m)) found.add(m);
+      }
+      if (buyerMark(raw)) buyerSeen = true;
+    }
+  }
+  return !doubtful && found.size === 1 ? { model: [...found][0], how: 'read' } : { model: null, how: 'unclear' };
 }
 
 /** Charging evidence only; product category and buyer nouns are insufficient. */

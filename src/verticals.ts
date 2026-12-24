@@ -2508,6 +2508,46 @@ export function billingLine(explicit: unknown, input: ReaderInput, line: string)
   return line.replace(/Business model: [^\n]*?\.\*/, 'Business model: not stated. Tell us how you charge and the plan will adjust.*');
 }
 
+// Review m1 for plan item P3 (fail closed). When epic_audit gets no business_model, the model for the peer line is read only
+// from a sentence whose subject is the seller ("we", "our company" or the company name given) followed by a charging verb
+// ("we charge", "we bill", "we are priced", "Acme takes a commission"). A buyer led sentence, any sentence after a buyer
+// marker in the same text, a relative clause about someone else and a product noun alone ("We build SaaS for retailers") give
+// no model. No model, a non recurring statement or more than one model gives { model: null, how: 'unclear' }.
+const SELLER_LEAD = /^(?:(?:and|so|but|also|today|currently|now|instead)\s*,?\s+)*/i;
+const CHARGE_VERB = /^\s+(?:(?:also|only|usually|currently|now|already|typically|mainly|mostly|simply|just)\s+)*(?:charges?|bills?|invoices?|prices?|licen[cs]es?|takes?|collects?|earns?|(?:is|are)\s+(?:priced|billed|paid|licen[cs]ed)|gets?\s+paid)\b/i;
+const OTHER_PARTY = /\b(?:that|who|whom|which|whose|they|their|them)\b/i;
+function sellerSubjectLength(sentence: string, company: string): number {
+  const names = ['we', 'our company', ...(company ? [company] : [])];
+  for (const name of names) {
+    if (sentence.slice(0, name.length).toLowerCase() === name.toLowerCase() && !/[\p{L}\p{N}]/u.test(sentence.charAt(name.length))) return name.length;
+  }
+  return -1;
+}
+export function sellerBilling(challenge: unknown, channels?: unknown, companyName?: unknown): { model: BusinessModel | null; how: 'read' | 'unclear' } {
+  const company = typeof companyName === 'string' ? companyName.normalize('NFKC').trim() : '';
+  const found = new Set<BusinessModel>();
+  let doubtful = false;
+  for (const text of texts([challenge, channels])) {
+    let buyerSeen = false;
+    for (const raw of text.normalize('NFKC').split(/(?<=[.!?;])\s+|\n+/)) {
+      if (buyerSeen) break;
+      const sentence = raw.trim().replace(SELLER_LEAD, '');
+      const subject = sellerSubjectLength(sentence, company);
+      const verb = subject >= 0 ? CHARGE_VERB.exec(sentence.slice(subject)) : null;
+      if (verb) {
+        let clause = sentence;
+        const cut = [buyerMark(clause.slice(subject + verb[0].length)), OTHER_PARTY.exec(clause.slice(subject + verb[0].length))]
+          .filter((m): m is RegExpExecArray => !!m).map(m => m.index + subject + verb[0].length);
+        if (cut.length) clause = clause.slice(0, Math.min(...cut));
+        if (nonRecurringBilling(clause)) doubtful = true;
+        for (const m of BUSINESS_MODELS) if (statedBilling(clause, m)) found.add(m);
+      }
+      if (buyerMark(raw)) buyerSeen = true;
+    }
+  }
+  return !doubtful && found.size === 1 ? { model: [...found][0], how: 'read' } : { model: null, how: 'unclear' };
+}
+
 /** Charging evidence only; product category and buyer nouns are insufficient. */
 export function detectBilling(explicit: unknown, input: ReaderInput): { model: BusinessModel | null; how: 'input' | 'read' | 'unknown' } {
   if (typeof explicit === 'string' && (BUSINESS_MODELS as string[]).includes(explicit)) return {model: explicit as BusinessModel, how:'input'};

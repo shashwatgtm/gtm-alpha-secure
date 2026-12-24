@@ -11,10 +11,10 @@ import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS, SERVED_REGIONS } from "../
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
-import { profileFor, detectBilling, sellerWords } from "../lib/verticals.js";
+import { profileFor, sellerBilling } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
-import { peerNrrLine, loadPeerRows } from "../lib/peer-nrr.js";
+import { peerNrrLine, loadPeerRows, currentPeerRows, PEER_MODEL_UNCLEAR } from "../lib/peer-nrr.js";
 
 // Run 19 (D80, problems 3, 4 and 8): the plan steps that only fit a product people can try on their own (a software
 // subscription or hardware plus software). For any other business model they are left out and the answer says so.
@@ -235,13 +235,16 @@ function handleToolCall(name, rawArgs, modelSent) {
     // Plan item P3: one sourced peer net revenue retention line right after the scores, only when exactly one published
     // range matches the input (netlify/lib/peer-nrr.js states the rule). The scores and every other field are unchanged.
     // When business_model is not supplied, the model is read only from how the seller says it charges (challenge and
-    // current channels, with detectBilling: charging evidence only, never the sector's usual model) and the line says so.
+    // current channels, with sellerBilling: charging evidence only, never the sector's usual model) and the line says so.
     // A label that was sent but is not on the list was left out with an input note; no model is read for it.
-    // Only the seller's own words are read: each text is cut at its first buyer marker (sellerWords, the same cut detectModel
-    // uses), so how the seller's buyers charge their own customers never sets the seller's model.
+    // Review m1 (fail closed): the model is read only from a sentence whose subject is the seller ("we", "our company" or
+    // the company name given) with a charging verb, never from a buyer led sentence, a sentence after a buyer marker or a
+    // product noun alone (sellerBilling in netlify/lib/verticals.js). When that finds no clear model or more than one and
+    // peer rows are loaded, the line is replaced by the plain note PEER_MODEL_UNCLEAR.
     var billing = rawArgs.business_model !== undefined ? null : modelSent ? { model: null, how: "unknown" }
-      : detectBilling(undefined, { seller: sellerWords(rawArgs.challenge, rawArgs.current_channels) });
-    var peer = billing ? (billing.model ? peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true }) : null) : peerNrrLine(rawArgs);
+      : sellerBilling(rawArgs.challenge, rawArgs.current_channels, rawArgs.company_name);
+    var peer = billing ? (billing.model ? peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true })
+      : billing.how === "unclear" && currentPeerRows().length ? PEER_MODEL_UNCLEAR : null) : peerNrrLine(rawArgs);
     if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
     if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
