@@ -15,7 +15,7 @@ Evidence (QA1, plugin QA of 24 Dec 2026): the review cases are named "Establish 
 | Review case name | Convert roadmap | Community-Led roadmap |
 | Default prompt 3 | Prepare a 30 day roadmap for establishing market traction. | Prepare a 30 day roadmap for the Ecosystem and ABM motion. |
 
-Each renamed case keeps its current tool call. Ecosystem and ABM sends primary_focus "E", Product-Led Growth sends "P" and Community-Led sends "C". From branch claude/gtm-alpha-qa-fixes-20261225, the tool refuses any primary_focus outside E, P, I, C and the listed aliases. A word such as "Establish", "Position" or "Convert" is refused with the allowed values named, so the old case names can no longer be read as a motion by accident.
+Each renamed case keeps its current tool call. Ecosystem and ABM sends primary_focus "E", Product-Led Growth sends "P" and Community-Led sends "C". 494ed051 already refused "Establish", "Position" and "Convert" as primary_focus ("primary_focus must be one of: E, P, I, C"). From branch claude/gtm-alpha-qa-fixes-20261225 the tool also reads the listed aliases and names them and the four motions in the refusal. The risk QA1 found is different: a model reading the old case names can choose E for "establishing". Only the renames above fix that.
 
 ## QA25, checked with QA1
 

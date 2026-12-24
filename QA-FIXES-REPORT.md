@@ -7,7 +7,7 @@ DONE, on branches only. Nothing was merged, deployed, tagged or submitted. Every
 | shashwatgtm/gtm-alpha-secure | master 494ed051 | claude/gtm-alpha-qa-fixes-20261225 |
 | shashwatgtm/gtm-claude-skills | main a4624e95 | claude/gtm-motion-picker-qa-fixes-20261225 |
 
-Source of findings: branch claude/plugin-qa-20261224, qa/plugin-qa-20261224/REPORT.md and findings.json (QA1 to QA25). That review was run on master 91122930. The four commits from 91122930 to 494ed051 change only the origin allowlist, the matcher pin, the overrides and the lock file, so every finding still applied.
+Source of findings: branch claude/plugin-qa-20261224, qa/plugin-qa-20261224/REPORT.md and findings.json (QA1 to QA25). That review was run on master 91122930. The four commits from 91122930 to 494ed051 change the origin allowlist (mcp-sse.js), the matcher pin, the overrides and the lock file, and also add AUDIT-FIX-20261224.md, two test files (tests/matcher-pin.test.mjs and tests/security-origin-allowlist.test.mjs) and a change to scripts/verify-small-build.mjs. None of them changes answer code, so every finding still applied.
 
 ## Fault rows branch check (done before fixing)
 
@@ -30,7 +30,7 @@ Proof for every server fix: node --test tests/qa-fixes-20261225.test.mjs (35 nam
 | Id | Status | Commit | Proof and result |
 | --- | --- | --- | --- |
 | QA1 | prepared, needs owner yes to submit | 93c16024 | No listing or submission file is in either repo (the 1.4.1 package is held by the owner). The renames and the new default prompt are written in qa/qa-fixes-20261225/LISTING-QA1-PROPOSED.md. Not submitted. |
-| QA2 | fixed | ffcdf708 | QA2 tests: 30 days uses only the first month steps, 60 days the first two months, 90 days all three; no phase is empty for any business model. 3 pass. All 8 pinned 90 day hashes unchanged. |
+| QA2 | fixed | ffcdf708 | QA2 tests: 30 days uses only the first month steps, 60 days the first two months, 90 days all three; no phase is empty for any business model. When a business model leaves fewer than three steps in the window, a step from the next month is pulled in to fill a phase (for example the 30 day P plan for connectivity includes "Launch optimized onboarding flow with progressive disclosure"), and the answer does not say so. 3 pass. All 8 pinned 90 day hashes unchanged. |
 | QA3 | fixed (owner decision) | 88a9c446 | QA3 tests: Canada and Toronto score as the United States and Canada region (same I +1 as the US; Mexico stays outside); the schema names the region and says its country notes are US only; US notes sections start "US only: ..."; the Canada section says no United States note applies to Canada. 3 pass. |
 | QA4 | fixed | ffb504db | QA4 test: with no company name the line says "this purchase", never the challenge. 1 pass. |
 | QA5 | fixed (skill) | 6c64340 | A search of gtm-motion-picker/SKILL.md for em dashes, en dashes and spaced hyphens finds none. |
