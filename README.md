@@ -121,6 +121,7 @@ Tool names and input formats were checked against `tools/list` of gtm-alpha-mcp-
 | `deal_source` | No | one of: `referrals`, `outbound`, `partnerships`, `inbound`, `mixed` | Optional. Where the majority of deals come from |
 | `geography` | No | one of: `india`, `southeast_asia`, `middle_east_africa`, `united_kingdom`, `united_states`, `western_europe`, `global`, `other` | Optional. Primary market (Middle East and Africa covers the Gulf states, North Africa, Nigeria and Kenya; United States and Canada is one region, and its country notes are US only; Europe is read as Western Europe; `other` gets no region adjustment) |
 | `current_channels` | No | string | Optional. What you do today (content, outbound, events, partnerships, PLG, community) |
+| `business_model` | No | one of: `saas`, `services`, `connectivity`, `transactions`, `marketplace`, `hardware_software`, `investment` | Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Read from how your other inputs say you charge when left out. Used for the peer net revenue retention line only; the scores do not change |
 
 #### 3. GTM Roadmap (`generate_roadmap`)
 

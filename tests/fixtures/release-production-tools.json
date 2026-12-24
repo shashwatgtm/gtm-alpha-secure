@@ -176,6 +176,19 @@
             "current_channels": {
               "type": "string",
               "description": "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"."
+            },
+            "business_model": {
+              "type": "string",
+              "enum": [
+                "saas",
+                "services",
+                "connectivity",
+                "transactions",
+                "marketplace",
+                "hardware_software",
+                "investment"
+              ],
+              "description": "Optional. How you charge: saas is a software subscription, services is work paid by the hour, ticket, FTE or project, connectivity is per site or link, transactions is a fee per transaction, marketplace is a commission or take rate, hardware_software is devices sold with software, investment is fees on assets managed. Read from how your other inputs say you charge when left out. Used for the peer net revenue retention line only; the scores do not change. Format is text using one of the listed labels. For example, \"saas\"."
             }
           },
           "required": [

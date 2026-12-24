@@ -11,9 +11,10 @@ import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS, SERVED_REGIONS } from "../
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
-import { profileFor } from "../lib/verticals.js";
+import { profileFor, detectBilling, sellerWords } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
+import { peerNrrLine, loadPeerRows } from "../lib/peer-nrr.js";
 
 // Run 19 (D80, problems 3, 4 and 8): the plan steps that only fit a product people can try on their own (a software
 // subscription or hardware plus software). For any other business model they are left out and the answer says so.
@@ -185,7 +186,8 @@ var TOOLS = [
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
         geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (the United States and Canada region; North America and Canada are read as this region; its country notes are US only), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
-        current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." }
+        current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." },
+        business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: saas is a software subscription, services is work paid by the hour, ticket, FTE or project, connectivity is per site or link, transactions is a fee per transaction, marketplace is a commission or take rate, hardware_software is devices sold with software, investment is fees on assets managed. Read from how your other inputs say you charge when left out. Used for the peer net revenue retention line only; the scores do not change. Format is text using one of the listed labels. For example, \"saas\"." }
       },
       required: ["challenge"]
     },
@@ -208,7 +210,7 @@ var TOOLS = [
   }
 ];
 
-function handleToolCall(name, rawArgs) {
+function handleToolCall(name, rawArgs, modelSent) {
   // Run 20 round 1d (D086): the one place where a tools/call reaches a tool. Every text the caller sent is made inert once, here
   // (run 40S, D6, safe by design: escaped once, netlify/lib/escape-inputs.js; an instruction-like text is quoted as the caller's
   // own), so no tool can repeat live markup. The words stay. The checks before this call (required, length, type, minimum) ran
@@ -230,6 +232,17 @@ function handleToolCall(name, rawArgs) {
     // Run 19 (D80, problem 8): the scores are unchanged; the company name given is echoed and, when the inputs name a
     // sector clearly, its buying committee and usual objections follow the scores (nothing is invented about the company).
     var audit = GTM_CONSULTANT.analyzeEPIC(Object.assign({}, args, { gtm_challenge: args.challenge || "" }));
+    // Plan item P3: one sourced peer net revenue retention line right after the scores, only when exactly one published
+    // range matches the input (netlify/lib/peer-nrr.js states the rule). The scores and every other field are unchanged.
+    // When business_model is not supplied, the model is read only from how the seller says it charges (challenge and
+    // current channels, with detectBilling: charging evidence only, never the sector's usual model) and the line says so.
+    // A label that was sent but is not on the list was left out with an input note; no model is read for it.
+    // Only the seller's own words are read: each text is cut at its first buyer marker (sellerWords, the same cut detectModel
+    // uses), so how the seller's buyers charge their own customers never sets the seller's model.
+    var billing = rawArgs.business_model !== undefined ? null : modelSent ? { model: null, how: "unknown" }
+      : detectBilling(undefined, { seller: sellerWords(rawArgs.challenge, rawArgs.current_channels) });
+    var peer = billing ? (billing.model ? peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true }) : null) : peerNrrLine(rawArgs);
+    if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
     if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
     var named = typeof args.company_name === "string" ? args.company_name.trim() : "";
@@ -608,6 +621,7 @@ async function handleRequest(req, context) {
       }
       var inputNotes = [];
       var typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
+      var modelSent = toolArgs.business_model !== undefined && toolArgs.business_model !== null && !(typeof toolArgs.business_model === "string" && toolArgs.business_model.trim() === "");
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;
       var missing = missingRequired(tool, toolArgs);
       if (missing.length > 0) {
@@ -624,7 +638,8 @@ async function handleRequest(req, context) {
         return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
-      var result = handleToolCall(toolName, toolArgs);
+      if (toolName === "epic_audit") await loadPeerRows();
+      var result = handleToolCall(toolName, toolArgs, modelSent);
       var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
       if (regionText === NO_REGION_SUFFIX) regionText = chosenRegionLine(toolArgs.geography) || regionText;
       return reply(200, {
