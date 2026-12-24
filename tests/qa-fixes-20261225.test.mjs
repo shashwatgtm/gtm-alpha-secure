@@ -122,3 +122,35 @@ test('QA3 the answer names Canada inside the region, gives it no US rule, and ma
   assert.match(only, /### Canada\nCanada is in the United States and Canada region/);
   assert.doesNotMatch(only, /### United States|FTC/);
 });
+
+// generate_roadmap primary_focus aliases (25 Dec 2026): listed in the schema, stated in the answer, anything else refused.
+const FOCUS_ALIASES = {
+  E: ['ecosystem', 'Ecosystem and ABM', 'ecosystem led', 'Ecosystem Led Growth', 'ABM', 'partner led'],
+  P: ['product led', 'Product-Led Growth', 'PLG'],
+  I: ['Inbound and Outbound', 'inbound outbound', 'inbound', 'outbound'],
+  C: ['community', 'Community-Led', 'community led growth']
+};
+const MOTION_NAMES = {E: 'Ecosystem and ABM', P: 'Product-Led Growth', I: 'Inbound and Outbound', C: 'Community-Led'};
+for (const [letter, aliases] of Object.entries(FOCUS_ALIASES)) for (const alias of aliases) {
+  test(`primary_focus alias "${alias}" is read as ${letter} and the answer says so`, async () => {
+    const a = await call('generate_roadmap', {primary_focus: alias, timeframe: '30-day', business_model: 'saas'});
+    const b = await call('generate_roadmap', {primary_focus: letter, timeframe: '30-day', business_model: 'saas'});
+    assert.ok(!a.result.isError, a.text);
+    assert.deepEqual(a.result.structuredContent, b.result.structuredContent);
+    assert.ok(a.text.startsWith(`Read ${alias} as ${letter}, ${MOTION_NAMES[letter]}.\n\n`), a.text.slice(0, 120));
+    assert.doesNotMatch(b.text, /^Read /);
+  });
+}
+test('primary_focus: every alias the server reads is listed in the field description', async () => {
+  const r = await handler(new Request('https://example.invalid/mcp', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: 'tools/list'})}));
+  const d = (await r.json()).result.tools.find(t => t.name === 'generate_roadmap').inputSchema.properties.primary_focus.description;
+  for (const alias of Object.values(FOCUS_ALIASES).flat()) assert.ok(d.toLowerCase().includes(alias.toLowerCase().replace(/-/g, ' ')), alias);
+  assert.match(d, /Any other value is refused/);
+});
+test('primary_focus: a value outside E, P, I, C and the aliases is refused, naming the allowed values', async () => {
+  for (const bad of ['Establish', 'Position', 'Convert', 'Z', 'sales led']) {
+    const {result, text} = await call('generate_roadmap', {primary_focus: bad, timeframe: '30-day'});
+    assert.equal(result.isError, true, bad);
+    assert.match(text, /primary_focus must be E \(Ecosystem and ABM\), P \(Product-Led Growth\), I \(Inbound and Outbound\) or C \(Community-Led\), or one of these aliases: ecosystem, .*plg.*community led growth/, bad);
+  }
+});

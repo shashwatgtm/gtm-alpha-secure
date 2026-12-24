@@ -203,7 +203,7 @@
                 "I",
                 "C"
               ],
-              "description": "EPIC motion to plan for: E, P, I or C. Format is text using one of the listed labels. For example, \"E\"."
+              "description": "EPIC motion to plan for: E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led). Accepted aliases, read without regard to case, spaces or hyphens, and named in the answer: for E, ecosystem, ecosystem and abm, ecosystem led, ecosystem led growth, abm, partner led; for P, product led, product led growth, plg; for I, inbound and outbound, inbound outbound, inbound, outbound; for C, community, community led, community led growth. Any other value is refused. Format is text using one of the listed labels. For example, \"E\"."
             },
             "timeframe": {
               "type": "string",

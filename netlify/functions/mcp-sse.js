@@ -198,7 +198,7 @@ var TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        primary_focus: { type: "string", enum: ["E", "P", "I", "C"], description: "EPIC motion to plan for: E, P, I or C. Format is text using one of the listed labels. For example, \"E\"." },
+        primary_focus: { type: "string", enum: ["E", "P", "I", "C"], description: "EPIC motion to plan for: E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led). Accepted aliases, read without regard to case, spaces or hyphens, and named in the answer: for E, ecosystem, ecosystem and abm, ecosystem led, ecosystem led growth, abm, partner led; for P, product led, product led growth, plg; for I, inbound and outbound, inbound outbound, inbound, outbound; for C, community, community led, community led growth. Any other value is refused. Format is text using one of the listed labels. For example, \"E\"." },
         timeframe: { type: "string", enum: ["30-day", "60-day", "90-day"], description: "30-day, 60-day or 90-day (default 90-day). Format is text using one of the listed labels. For example, \"30-day\"." },
         business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Steps that need a product people can try on their own are left out for a business that is not a software subscription. Format is text using one of the listed labels. For example, \"saas\"." }
       },
@@ -349,6 +349,16 @@ var INPUT_SYNONYMS = {
   }
 };
 
+// generate_roadmap primary_focus (25 Dec 2026): the aliases above stay, but they are explicit. The field description lists
+// them, the answer states how an alias was read ("Read PLG as P, Product-Led Growth."), and any other value is refused with
+// the allowed values named. Exact E, P, I and C answer as before.
+var FOCUS_ALIASES = Object.keys(INPUT_SYNONYMS.primary_focus).map(function(k) { return k.replace(/_/g, " "); });
+var FOCUS_REFUSAL = "primary_focus must be E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led), or one of these aliases: " + FOCUS_ALIASES.join(", ");
+function focusReading(typed, letter) {
+  if (typeof typed !== "string" || typed === letter || !MOTIONS[letter]) return "";
+  return "Read " + escapeText(typed.trim()) + " as " + letter + ", " + MOTIONS[letter] + ".\n\n";
+}
+
 function choiceKey(v) {
   return String(v).normalize("NFKC").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "");
 }
@@ -451,6 +461,7 @@ function belowMinimum(tool, args) {
       problems.push(choiceNote(key, v, p.enum));
       return;
     }
+    if (key === "primary_focus" && p.enum.indexOf(v) === -1) { problems.push(FOCUS_REFUSAL); return; }
     if (Array.isArray(p.enum) && typeof v === "string" && p.enum.indexOf(v) === -1) { problems.push(key + " must be one of: " + p.enum.join(", ")); return; }
     // Run 12 R12-12 a (A5-4 d): a value of the wrong type is refused with the type it must be, as on the connectors.
     if (p.type === "string" && typeof v !== "string") { problems.push(key + " must be text"); return; }
@@ -588,6 +599,7 @@ async function handleRequest(req, context) {
         if (horizons.length) toolArgs.timeframe = horizons[0];
       }
       var inputNotes = [];
+      var typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;
       var missing = missingRequired(tool, toolArgs);
       if (missing.length > 0) {
@@ -609,7 +621,7 @@ async function handleRequest(req, context) {
         jsonrpc: "2.0",
         id: id,
         result: {
-          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + (softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}))) + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
+          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : (toolName === "generate_roadmap" ? focusReading(typedFocus, toolArgs.primary_focus) : "") + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + (softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}))) + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
           ...(typeof result === 'object' && result !== null ? { structuredContent: result } : {})
         }
       });
