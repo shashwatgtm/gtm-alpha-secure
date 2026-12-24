@@ -216,3 +216,13 @@ test('QA20 the industry cap names the rubric rule and keeps the same score', () 
   const no = scoreEpic({business_stage: 'Series A', industry: 'manufacturing', acv_usd: 3000});
   assert.ok(no.adjustments_applied.some(a => a.rule === 'Industry cap: the rubric caps P at 4 for manufacturing, where self serve buying is uncommon'));
 });
+
+// QA21: PRIVACY.md says what the code keeps (the day only), as the live privacy page does.
+import {readFileSync} from 'node:fs';
+test('QA21 PRIVACY.md describes a usage record as day only, matching privacy.html and usage-count.js', () => {
+  const md = readFileSync(new URL('../PRIVACY.md', import.meta.url), 'utf8');
+  assert.match(md, /Each record holds only the day of the call \(records made before 13 November 2026 also hold the time\)/);
+  assert.doesNotMatch(md, /Each record holds only the date and time/);
+  assert.match(readFileSync(new URL('../privacy.html', import.meta.url), 'utf8'), /The day of the call \(records made before 13 November 2026 also hold the time\)/);
+  assert.match(readFileSync(new URL('../netlify/lib/usage-count.js', import.meta.url), 'utf8'), /const day = new Date\(\)\.toISOString\(\)\.slice\(0, 10\);/);
+});
