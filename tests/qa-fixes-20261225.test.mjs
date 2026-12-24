@@ -40,3 +40,16 @@ test('QA2 no phase is empty when a business model removes self serve steps', asy
     for (const phase of ['immediate', 'short_term', 'medium_term']) assert.ok(plan[phase].length >= 1, model + ' ' + tf + ' ' + phase);
   }
 });
+
+// QA4: with no company name the buying roles line never pastes the challenge.
+test('QA4 the buying roles line names the company or "this purchase", never the challenge', async () => {
+  const challenge = 'We are a Sao Paulo telecom software company selling network monitoring to mobile operators in Brazil and Argentina. Which motion should lead?';
+  for (const [tool, key] of [['gtm_consultation', 'gtm_challenge'], ['epic_audit', 'challenge']]) {
+    const {result, text} = await call(tool, {[key]: challenge, business_stage: 'series-a', industry: 'telecom'});
+    const who = result.structuredContent.sector_notes.who_decides;
+    assert.match(who, /ask the buyer who approves this purchase\./, tool);
+    assert.doesNotMatch(text, /approves We are a|\?\./, tool);
+    const named = (await call(tool, {[key]: challenge, business_stage: 'series-a', industry: 'telecom', company_name: 'network monitoring service'})).result.structuredContent.sector_notes.who_decides;
+    assert.match(named, /approves network monitoring service\./, tool);
+  }
+});
