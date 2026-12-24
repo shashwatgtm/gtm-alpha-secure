@@ -356,3 +356,53 @@ for (const [name, args] of inputs) {
 test("byte equality (read) covered printed lines", () => {
   assert.ok(printedRead >= 10, "expected read lines for many fixture inputs, got " + printedRead);
 });
+
+// Opus review M1 (25 Dec): when business_model is left out, only the seller's own words are read. Each text is cut at its
+// first buyer marker with the same cut detectModel uses, so how the seller's buyers charge their own customers is not read.
+test("seller words: a challenge whose only charging words belong to the buyer prints no line", async () => {
+  const { detectBilling, sellerWords, detectModel } = await import("../netlify/lib/verticals.js");
+  for (const [args, model] of [
+    [{ challenge: "We build reconciliation software for payment firms that charge transaction fees on every payment", industry: "fintech", business_stage: "series-a" }, "transactions"],
+    [{ challenge: "We build workflow software for clinics that charge patients a monthly subscription per seat", ...SECTOR_SAAS }, "saas"],
+    [{ challenge: "Clinics churn after the first year", current_channels: "outbound, sold to clinics that bill patients per seat", ...SECTOR_SAAS }, "saas"],
+  ]) {
+    const raw = [args.challenge, args.current_channels];
+    // Read whole, the buyer's words would name a model with a matching synthetic range; read as the seller's words, they name none.
+    assert.equal(detectBilling(undefined, { seller: raw }).model, model, args.challenge);
+    assert.ok(peerNrrLine({ business_model: model, industry: args.industry }, synRows), args.challenge);
+    assert.deepEqual(detectBilling(undefined, { seller: sellerWords(...raw) }), { model: null, how: "unknown" }, args.challenge);
+    const r = await callWith(synRows, args);
+    assert.ok(!r.isError, args.challenge);
+    assert.equal(lineOf(r), null, args.challenge);
+    assert.ok(!r.content[0].text.includes(LABEL), args.challenge);
+    assert.deepEqual(r, await callWith([], args));
+  }
+  // The cut is the one detectModel uses: what detectModel returns is unchanged.
+  assert.deepEqual(sellerWords("We build reconciliation software for payment firms that charge transaction fees", "", null, 7),
+    ["We build reconciliation software "]);
+  assert.deepEqual(sellerWords("Merchants pay transaction fees on every payment we process"), ["Merchants pay transaction fees on every payment we process"]);
+  // A buyer part ends at the end of its sentence or where the seller speaks again: the seller's own later words are kept.
+  assert.deepEqual(sellerWords("Validate demand for dispatch planning software. We charge a monthly subscription per seat."),
+    ["Validate demand . We charge a monthly subscription per seat."]);
+  assert.deepEqual(sellerWords("Validate demand for dispatch planning software before adding a sales team We charge per seat"),
+    ["Validate demand  We charge per seat"]);
+  // detectModel is not changed by this helper: its results are those of the commit before it.
+  assert.deepEqual(detectModel(undefined, "vertical SaaS", "We sell workflow software to clinics"), { model: "saas", how: "read" });
+  assert.deepEqual(detectModel(undefined, "fintech", "We build reconciliation software for payment firms that charge transaction fees on every payment"), { model: "transactions", how: "read" });
+});
+
+test("seller words: the seller's own charging words before a buyer marker still print the line marked as read", async () => {
+  for (const [challenge, model, extra] of [
+    ["We charge a monthly subscription per seat for workflow software used by clinics", "saas", SECTOR_SAAS],
+    ["We charge transaction fees on every payment for merchants that sell online", "transactions", { industry: "fintech", business_stage: "series-a" }],
+  ]) {
+    const r = await callWith(synRows, { challenge, ...extra });
+    const plain = peerNrrLine({ business_model: model, industry: extra.industry }, synRows);
+    assert.ok(plain, model);
+    assert.equal(lineOf(r), plain + READ_MARK);
+    assert.ok(r.content[0].text.includes(LABEL + plain + READ_MARK + "\n"));
+    const without = await callWith([], { challenge, ...extra });
+    const s = structuredClone(r.structuredContent); delete s[KEY];
+    assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
+  }
+});

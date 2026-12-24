@@ -11,7 +11,7 @@ import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advance
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
-import { profileFor, detectBilling } from "../lib/verticals.js";
+import { profileFor, detectBilling, sellerWords } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
 import { peerNrrLine, loadPeerRows } from "../lib/peer-nrr.js";
@@ -225,8 +225,10 @@ function handleToolCall(name, rawArgs, modelSent) {
     // When business_model is not supplied, the model is read only from how the seller says it charges (challenge and
     // current channels, with detectBilling: charging evidence only, never the sector's usual model) and the line says so.
     // A label that was sent but is not on the list was left out with an input note; no model is read for it.
+    // Only the seller's own words are read: each text is cut at its first buyer marker (sellerWords, the same cut detectModel
+    // uses), so how the seller's buyers charge their own customers never sets the seller's model.
     var billing = rawArgs.business_model !== undefined ? null : modelSent ? { model: null, how: "unknown" }
-      : detectBilling(undefined, { seller: [rawArgs.challenge, rawArgs.current_channels] });
+      : detectBilling(undefined, { seller: sellerWords(rawArgs.challenge, rawArgs.current_channels) });
     var peer = billing ? (billing.model ? peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true }) : null) : peerNrrLine(rawArgs);
     if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);

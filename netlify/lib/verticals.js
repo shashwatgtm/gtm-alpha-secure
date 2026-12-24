@@ -1800,15 +1800,25 @@ function isReaderInput(x         )                   {
 function texts(list                       )           {
   return (Array.isArray(list) ? list : []).filter((x)              => typeof x === 'string' && x.trim().length > 0);
 }
+/** Cuts one seller text at its first buyer marker: [the seller's part, the buyer's part or null when nothing is cut]. */
+function splitSeller(t        )                          {
+  const m = buyerMark(t);
+  return m && /[a-z]{2}/i.test(t.slice(0, m.index)) ? [t.slice(0, m.index), t.slice(m.index)] : [t, null];
+}
+/** The seller's own words in each text (empty and non string texts are dropped), for reading how the seller charges.
+ *  Each sentence is cut at its first buyer marker with the cut sides() uses for detectModel, so "We build software for payment
+ *  firms that charge transaction fees" keeps only "We build software ": the buyer's charging words are not the seller's model.
+ *  A buyer part ends at the end of its sentence or where the text speaks again as the seller ("we", "our"), so the seller's own
+ *  later words ("... before adding a sales team We charge per seat") are kept. A text with no marker is returned unchanged, byte for byte. */
+export function sellerWords(...list           )           {
+  return texts(list).map((t) => t.split(/([.!?;]+\s+|\s+(?=(?:we|our)\b))/i).map((piece, i) => i % 2 ? piece : splitSeller(piece)[0]).join(''));
+}
 /** Splits what was given into the seller's words, the buyer's words and the context. Each seller text is cut at its first buyer marker. */
 function sides(args           )                                                                   {
   const input              = args.length === 1 && isReaderInput(args[0]) ? (args[0]               ) : { seller: args };
   const seller           = [];
   const buyer           = texts(input.buyer);
-  for (const t of texts(input.seller)) {
-    const m = buyerMark(t);
-    if (m && /[a-z]{2}/i.test(t.slice(0, m.index))) { seller.push(t.slice(0, m.index)); buyer.push(t.slice(m.index)); } else seller.push(t);
-  }
+  for (const t of texts(input.seller)) { const [own, theirs] = splitSeller(t); seller.push(own); if (theirs !== null) buyer.push(theirs); }
   // A job title ends where the company or industry of the person begins ("Head of Testing at a bank", "IT infrastructure heads at banks, retail chains"): the industry is the buyer's, not a clue to what the seller sells.
   const role           = [];
   for (const t of texts(input.role)) { const m = /\s+(?:at|in|from|across)\s+(?!charge\b)/i.exec(t); if (m && /[a-z]{2}/i.test(t.slice(0, m.index))) { role.push(t.slice(0, m.index)); buyer.push(t.slice(m.index)); } else role.push(t); }
