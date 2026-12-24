@@ -154,3 +154,13 @@ test('primary_focus: a value outside E, P, I, C and the aliases is refused, nami
     assert.match(text, /primary_focus must be E \(Ecosystem and ABM\), P \(Product-Led Growth\), I \(Inbound and Outbound\) or C \(Community-Led\), or one of these aliases: ecosystem, .*plg.*community led growth/, bad);
   }
 });
+
+// QA14: no empty headings.
+const FULL = {business_stage: 'series-b', industry: 'saas', acv_usd: 30000, deal_cycle_days: 60, nrr_percent: 105, tam_accounts: 3000, self_serve: false, deal_source: 'outbound', geography: 'united_kingdom'};
+test('QA14 an empty warnings, notes or skipped list prints no heading', async () => {
+  const {result, text} = await call('epic_audit', {challenge: 'We sell billing software to retailers.', ...FULL});
+  assert.equal(result.structuredContent.warnings.length, 0);
+  assert.equal(result.structuredContent.skipped_adjustments.length, 0);
+  assert.doesNotMatch(text, /## (Warnings|Skipped adjustments|Limits and assumptions)\n\n\s*\n/);
+  assert.doesNotMatch(text, /## (Warnings|Skipped adjustments)\b/);
+});

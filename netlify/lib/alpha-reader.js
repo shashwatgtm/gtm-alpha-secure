@@ -72,6 +72,8 @@ export function readableAlpha(value, depth=2) {
   if (Array.isArray(value)) return value.map(item=>readableAlpha(item,depth)).join('\n\n');
   return Object.entries(value).map(([key,item])=>{
     if(item===null||item===undefined)return '';
+    // QA14 (25 Dec 2026): an empty list (no warnings, no skipped adjustments) prints no heading.
+    if(Array.isArray(item)&&item.length===0)return '';
     // The missing model prompt already includes its label.
     if (key === "business_model" && typeof item === "string" && item.startsWith("Business model:")) return item;
     // QA24 (25 Dec 2026): the consultation summary already prints the scores, warnings and notes, so the full scoring detail
