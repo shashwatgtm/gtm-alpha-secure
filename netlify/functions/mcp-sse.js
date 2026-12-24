@@ -2,12 +2,12 @@ import { readLimitedText } from "../lib/read-limited-text.js";
 import { epicInputs, hasEpicContext } from '../lib/epic-inputs.js';
 import { missingEvidence, copyEvidenceReview } from '../lib/input-evidence.js';
 import { readableAlpha, serviceRoadmap } from '../lib/alpha-reader.js';
-import { regionNotes } from '../lib/region-reader.js';
+import { regionNotes, NO_REGION_SUFFIX } from '../lib/region-reader.js';
 import { regionalInputs, ROADMAP_REGION_LIMIT } from '../lib/region-adapter.js';
 import { readingGuide } from '../lib/reader-actions.js';
 import { softwareAdvice } from '../lib/software-policy.js';
 import { marketChoice } from "../lib/region-scope.js";
-import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
+import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS, SERVED_REGIONS } from "../lib/epic-advanced.js";
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
@@ -392,6 +392,14 @@ var CHOICE_NAMES = {
   geography: { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States and Canada", western_europe: "Western Europe", global: "Global (several regions)", other: "Other (outside the served regions)" },
   business_model: { saas: "software subscription", services: "services", connectivity: "connectivity", transactions: "per transaction", marketplace: "marketplace", hardware_software: "hardware plus software", investment: "investment management" }
 };
+// QA18 (25 Dec 2026): when the geography field was given, the answer never asks which region applies. It names the region read
+// from the field and says that country checks need a named buyer country.
+function chosenRegionLine(geography) {
+  if (!geography || !CHOICE_NAMES.geography[geography]) return "";
+  if (geography === "other") return "\n\nRegion context: the market you chose is outside the regions Helix serves (" + SERVED_REGIONS + "). The scores use no geography adjustment and the advice is general, not country specific.";
+  var name = geography === "global" ? "several regions" : CHOICE_NAMES.geography[geography];
+  return "\n\nRegion context: " + name + ", from your geography input. No buyer country is named, so country specific checks are left out.";
+}
 function readAsNote(key, mapped) {
   var name = (CHOICE_NAMES[key] && CHOICE_NAMES[key][mapped]) || String(mapped).replace(/_/g, " ");
   return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ") + " read as " + name + ".";
@@ -617,11 +625,13 @@ async function handleRequest(req, context) {
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
       var result = handleToolCall(toolName, toolArgs);
+      var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
+      if (regionText === NO_REGION_SUFFIX) regionText = chosenRegionLine(toolArgs.geography) || regionText;
       return reply(200, {
         jsonrpc: "2.0",
         id: id,
         result: {
-          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : (toolName === "generate_roadmap" ? focusReading(typedFocus, toolArgs.primary_focus) : "") + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + (softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}))) + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
+          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : (toolName === "generate_roadmap" ? focusReading(typedFocus, toolArgs.primary_focus) : "") + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + regionText + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
           ...(typeof result === 'object' && result !== null ? { structuredContent: result } : {})
         }
       });

@@ -180,3 +180,17 @@ test('QA16 the roadmap region line is plain and points to the EPIC scores', asyn
   assert.ok(text.endsWith('\n\nRegion notes: this roadmap does not use your country. For country checks, run the EPIC scores (epic_audit or gtm_consultation) with your selling countries.'), text.slice(-200));
   assert.doesNotMatch(text, /enum|reviewed enum inputs|Keep geography out/);
 });
+
+// QA18: a supplied geography is never asked for again.
+test('QA18 with a geography given, the answer names it and never asks which region applies', async () => {
+  for (const [geography, line] of [['global', /Region context: several regions, from your geography input\./], ['united_states', /Region context: United States and Canada, from your geography input\./], ['india', /Region context: India, from your geography input\./], ['other', /Region context: the market you chose is outside the regions Helix serves/]]) {
+    for (const [tool, key] of [['gtm_consultation', 'gtm_challenge'], ['epic_audit', 'challenge']]) {
+      const {text} = await call(tool, {[key]: 'help us choose a motion', business_stage: 'seed', geography});
+      assert.doesNotMatch(text, /Which region applies/, tool + ' ' + geography);
+      // A served region with sourced notes gets its notes section; otherwise the region line replaces the question.
+      assert.ok(line.test(text) || /\n### (India|United States)\n/.test(text), tool + ' ' + geography);
+    }
+  }
+  const none = (await call('gtm_consultation', {gtm_challenge: 'help us choose a motion', business_stage: 'seed'})).text;
+  assert.match(none, /Which region applies/);
+});
