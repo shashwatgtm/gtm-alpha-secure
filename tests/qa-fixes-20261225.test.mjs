@@ -173,3 +173,10 @@ test('QA15 the score labels use the motion names of the tools', async () => {
     for (const name of Object.values(MOTION_NAMES)) assert.ok(text.includes('**' + name + ':** '), tool + ' ' + name);
   }
 });
+
+// QA16: the roadmap region line is written for the reader.
+test('QA16 the roadmap region line is plain and points to the EPIC scores', async () => {
+  const {text} = await call('generate_roadmap', {primary_focus: 'C', timeframe: '60-day', business_model: 'saas'});
+  assert.ok(text.endsWith('\n\nRegion notes: this roadmap does not use your country. For country checks, run the EPIC scores (epic_audit or gtm_consultation) with your selling countries.'), text.slice(-200));
+  assert.doesNotMatch(text, /enum|reviewed enum inputs|Keep geography out/);
+});
