@@ -226,3 +226,34 @@ test('QA21 PRIVACY.md describes a usage record as day only, matching privacy.htm
   assert.match(readFileSync(new URL('../privacy.html', import.meta.url), 'utf8'), /The day of the call \(records made before 13 November 2026 also hold the time\)/);
   assert.match(readFileSync(new URL('../netlify/lib/usage-count.js', import.meta.url), 'utf8'), /const day = new Date\(\)\.toISOString\(\)\.slice\(0, 10\);/);
 });
+
+// QA review m1 (25 Dec 2026): Canadian provinces, major cities and the word "Canadian" are read as the United States and
+// Canada region, like Canada and Toronto. A US note is still never shown as a Canadian rule.
+const CANADA_WORDS = ['Ontario', 'Quebec', 'British Columbia', 'Alberta', 'Toronto', 'Vancouver', 'Montreal', 'Calgary', 'Canadian'];
+for (const place of CANADA_WORDS) {
+  test(`QA m1 "${place}" is read as the United States and Canada region, with the Canada section and no US rule`, async () => {
+    assert.equal(readGeo(place), 'united_states', place);
+    const us = scoreEpic({business_stage: 'Series A', geography: 'United States'});
+    assert.deepEqual(scoreEpic({business_stage: 'Series A', geography: place}).scores, us.scores, place);
+    const challenge = place === 'Canadian' ? 'We sell payroll software to Canadian banks.' : `We sell payroll software to employers in ${place}.`;
+    const notes = regionNotes({challenge});
+    assert.equal(notes.split('### Canada\nCanada is in the United States and Canada region').length, 2, place);
+    assert.doesNotMatch(notes, /### United States|FTC|Which region applies|outside the regions/, place);
+    const {text} = await call('epic_audit', {challenge, business_stage: 'series-a', industry: 'saas'});
+    assert.doesNotMatch(text, /Which region applies/, place);
+    assert.match(text, /Canada is in the United States and Canada region/, place);
+  });
+}
+test('QA m1 "Ontario and Texas" gives the United States section and the Canada section, each exactly once', async () => {
+  const {text} = await call('epic_audit', {challenge: 'We sell payroll software to employers in Ontario and Texas.', business_stage: 'series-a', industry: 'saas'});
+  const count = s => text.split(s).length - 1;
+  assert.equal(count('### United States · Texas\n' + US_ONLY_LINE), 1);
+  assert.equal(count('### Canada\n'), 1);
+  assert.equal(count('Canada is in the United States and Canada region'), 1);
+  assert.equal(count('## Region and industry context'), 1);
+  const canada = text.slice(text.indexOf('### Canada'));
+  assert.doesNotMatch(canada.slice(0, canada.indexOf('Next action')), /FTC|United States:|state law|federal/i, 'no US rule under Canada');
+  assert.equal(readGeo('Ontario and Texas'), 'united_states');
+  // Mexico stays outside the served regions.
+  assert.equal(readGeo('Mexico'), 'other');
+});

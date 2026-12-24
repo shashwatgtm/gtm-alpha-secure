@@ -42,8 +42,14 @@ export const COUNTRY_SEEDS: [RegionId, string, string[]][] = [
 // and past markets parse as before, but they never select a region or notes. Canada (QA3, owner decision of 25 Dec 2026) is
 // listed here only so the notes reader gives it no United States note; for scores and choices it is read as the United States
 // and Canada region (see COVERED_WITHOUT_NOTES below).
+// QA review m1 (25 Dec 2026): Canadian provinces, territories and major cities, read like Toronto, so "Ontario and Texas" or
+// "Vancouver" gives the United States and Canada region. Names shared with a United States place are left out (for
+// example London, Hamilton, Victoria, Windsor, Waterloo).
+export const CANADA_PLACES:string[]=['Toronto','Ontario','Quebec','Québec','British Columbia','Alberta','Manitoba','Saskatchewan',
+ 'Nova Scotia','New Brunswick','Newfoundland and Labrador','Newfoundland','Prince Edward Island','Yukon','Northwest Territories','Nunavut',
+ 'Vancouver','Montreal','Montréal','Calgary','Ottawa','Edmonton','Winnipeg','Quebec City','Québec City','Halifax','Mississauga'];
 export const OUT_OF_SCOPE:[RegionId,string,string[],string[]][]=[
- ['north-america','CA',['Canada'],['Toronto']],
+ ['north-america','CA',['Canada','Canadian'],CANADA_PLACES],
  ['north-america','MX',['Mexico','México'],['Mexico City','Ciudad de México','Monterrey','Guadalajara']],
  ['southeast-asia','TH',['Thailand'],['Bangkok']],['southeast-asia','VN',['Vietnam','Viet Nam'],['Hanoi','Ho Chi Minh City']],
  ['southeast-asia','BN',['Brunei','Brunei Darussalam'],['Bandar Seri Begawan']],['southeast-asia','KH',['Cambodia'],['Phnom Penh']],
@@ -89,7 +95,7 @@ add('other', [...OUTSIDE_MARKETS, 'Korea']);
 // QA3 (25 Dec 2026): the owner's buyer regions list "United States and Canada". Canada is read as that one region for scores
 // and choices. It has no sourced country notes yet, and a United States note is never presented as a Canadian one.
 export const COVERED_WITHOUT_NOTES: string[] = ['CA'];
-add('united_states', ['Canada', 'Toronto']);
+add('united_states', ['Canada', 'Canadian', ...CANADA_PLACES]);
 // Legacy score aliases are broader than the named countries eligible for notes.
 add('western_europe', ['Europe', 'European Union', 'EU', 'EEA']);
 add('southeast_asia', ['Asia', 'Asia Pacific', 'APAC', 'SEA']);
