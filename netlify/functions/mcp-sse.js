@@ -109,6 +109,15 @@ const GTM_CONSULTANT = {
     // The chosen timeframe sets the day range of each phase (thirds of 30, 60 or 90 days).
     var days = { "30-day": 30, "60-day": 60, "90-day": 90 }[timeframe] || 90;
     var third = days / 3;
+    // QA2 (25 Dec 2026): the steps fit the chosen timeframe. A 30 day plan uses only the first month steps, a 60 day plan the
+    // first and second month steps, a 90 day plan all three; the steps are then split across the three phases in order. When
+    // a business model leaves the window with fewer than three steps, the next month's first steps fill it, so no phase is empty.
+    var months = [steps.days_30, steps.days_60, steps.first_quarter];
+    var sequence = [].concat.apply([], months.slice(0, days / 30));
+    var later = [].concat.apply([], months.slice(days / 30));
+    while (sequence.length < 3 && later.length) sequence.push(later.shift());
+    var cut1 = Math.ceil(sequence.length / 3), cut2 = cut1 + Math.ceil((sequence.length - cut1) / 2);
+    var phases = { immediate: sequence.slice(0, cut1), short_term: sequence.slice(cut1, cut2), medium_term: sequence.slice(cut2) };
     return {
       // A timeframe the user did not choose is shown as the default, not as their choice.
       timeframe: timeframe || "90-day (default, not supplied; Example figure: replace with your own)",
@@ -118,11 +127,7 @@ const GTM_CONSULTANT = {
         short_term: "Days " + (third + 1) + " to " + (2 * third),
         medium_term: "Days " + (2 * third + 1) + " to " + days
       },
-      action_plan: {
-        immediate: steps.days_30.slice(),
-        short_term: steps.days_60.slice(),
-        medium_term: steps.first_quarter.slice()
-      },
+      action_plan: phases,
       business_model: model ? MODEL_NAME[model] : "Business model: not stated. Tell us how you charge and the plan will adjust.",
       note: dropped ? dropped + " step" + (dropped === 1 ? "" : "s") + " that need a product people can try on their own (a trial, self-service sign-up or in-app prompts) were left out, because the business model is " + (model ? MODEL_NAME[model] : "not stated") + "." : undefined
     };
