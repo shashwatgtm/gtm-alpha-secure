@@ -3,7 +3,9 @@
 // from the private Helix data package; that module is not committed, so a checkout without it prints no line.
 //
 // Matching rule (fail closed). With rows R and the epic_audit input:
-//   1. model  = input.business_model, only when it is exactly one of the listed business model labels.
+//   1. model  = input.business_model, only when it is exactly one of the listed business model labels. When the caller
+//      did not send business_model, epic_audit passes the model read by detectBilling from how the seller says it
+//      charges (never the sector's usual model) and asks for the line to say the model was read.
 //   2. sector = input.industry written as a key (lower case, every run of other characters becomes "_", no "_" at either
 //      end), for example "Vertical SaaS" gives "vertical_saas". No synonym, guess or sector inference is used.
 //   3. Candidates are the rows with model in row.models and sector in row.markets.
@@ -63,10 +65,11 @@ export function matchPeerRow(input, rows) {
 }
 
 // Returns the line text, or null when no single row matches.
-export function peerNrrLine(input, rows = currentPeerRows()) {
+// With { read: true } the line ends by saying the business model was read from the inputs.
+export function peerNrrLine(input, rows = currentPeerRows(), opts = {}) {
   const r = matchPeerRow(input, rows);
   if (!r) return null;
   const peers = r.short_population + (r.group && r.group.label ? ", " + r.group.label : "");
-  const line = `low ${r.cells.low}, medium ${r.cells.medium}, high ${r.cells.high} for ${peers}. Source: ${r.cite}, ${r.place}, ${r.source_year}. A published peer range shown beside the score; it does not change the score.`;
+  const line = `low ${r.cells.low}, medium ${r.cells.medium}, high ${r.cells.high} for ${peers}. Source: ${r.cite}, ${r.place}, ${r.source_year}. A published peer range shown beside the score; it does not change the score.${opts && opts.read ? " Business model read from your inputs." : ""}`;
   return /[\r\n]/.test(line) ? null : line;
 }

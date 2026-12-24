@@ -220,3 +220,139 @@ test("the generated module path is ignored by git", () => {
   assert.match(ignore, /^netlify\/lib\/generated\/$/m);
   assert.match(ignore, /^helix-data-v1\.json$/m);
 });
+
+// W2 follow up (25 Dec): epic_audit declares business_model, and when it is left out the model is read only from how the
+// seller says it charges (detectBilling), never from the sector's usual model. A read model is marked in the line.
+const READ_MARK = " Business model read from your inputs.";
+const SECTOR_SAAS = { industry: "vertical SaaS", business_stage: "series-a" };
+const lineOf = (r) => r.structuredContent && typeof r.structuredContent === "object" ? r.structuredContent[KEY] ?? null : null;
+
+test("schema: tools/list declares epic_audit business_model as an optional choice of the business model labels", async () => {
+  const { BUSINESS_MODELS } = await import("../netlify/lib/legacy-sector-notes.js");
+  const r = await handler(new Request("https://example.com/mcp", { method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) }));
+  const tools = (await r.json()).result.tools;
+  const epic = tools.find(t => t.name === "epic_audit"), gtmc = tools.find(t => t.name === "gtm_consultation");
+  const field = epic.inputSchema.properties.business_model;
+  assert.equal(field.type, "string");
+  assert.deepEqual(field.enum, [...BUSINESS_MODELS]);
+  assert.deepEqual(field.enum, ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"]);
+  assert.deepEqual(field.enum, gtmc.inputSchema.properties.business_model.enum);
+  assert.deepEqual(epic.inputSchema.required, ["challenge"]);
+  assert.match(field.description, /^Optional\. How you charge: /);
+  assert.match(field.description, /Read from how your other inputs say you charge when left out\./);
+  assert.match(field.description, /For example, "saas"\.$/);
+  for (const m of BUSINESS_MODELS) assert.match(field.description, new RegExp("\\b" + m + " is "));
+  assert.doesNotMatch(field.description, /[!\u2013\u2014]| - /u);
+});
+
+test("given: business_model sent and matching prints the line unchanged, with no read mark", async () => {
+  const r = await callWith(synRows, { challenge: "We sell workflow software to clinics", ...SECTOR_SAAS, business_model: "saas" });
+  const line = lineOf(r);
+  assert.equal(line, peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows));
+  assert.ok(line && !line.includes(READ_MARK));
+  assert.ok(r.content[0].text.includes(LABEL + line + "\n"));
+});
+
+test("read: business_model missing with a clear charging statement in challenge prints the line marked as read", async () => {
+  for (const [challenge, model, extra] of [
+    ["We charge a monthly subscription per seat for workflow software used by clinics", "saas", SECTOR_SAAS],
+    ["Merchants pay transaction fees on every payment we process", "transactions", { industry: "fintech", business_stage: "series-a" }],
+  ]) {
+    const r = await callWith(synRows, { challenge, ...extra });
+    const plain = peerNrrLine({ business_model: model, industry: extra.industry }, synRows);
+    assert.ok(plain, model);
+    assert.equal(lineOf(r), plain + READ_MARK);
+    assert.equal(peerNrrLine({ business_model: model, industry: extra.industry }, synRows, { read: true }), plain + READ_MARK);
+    assert.ok(r.content[0].text.includes(LABEL + plain + READ_MARK + "\n"));
+    assert.doesNotMatch(lineOf(r), /[\r\n!\u2013\u2014]/u);
+    // The scores and every other field are those of the same call without rows.
+    const without = await callWith([], { challenge, ...extra });
+    const s = structuredClone(r.structuredContent); delete s[KEY];
+    assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
+    assert.equal(r.content[0].text.replace("\n\n" + LABEL + plain + READ_MARK, ""), without.content[0].text);
+  }
+  // current_channels is the seller's own words too.
+  const c = await callWith(synRows, { challenge: "Clinics churn after the first year", current_channels: "outbound, priced per seat", ...SECTOR_SAAS });
+  assert.equal(lineOf(c), peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows) + READ_MARK);
+});
+
+test("unset: no charging statement prints no line, even when the sector's usual model would match", async () => {
+  const { detectModel } = await import("../netlify/lib/legacy-sector-notes.js");
+  // The sector assumption for this input is saas, and saas with vertical SaaS has a range in the synthetic table.
+  assert.deepEqual(detectModel(undefined, "vertical SaaS", "We sell workflow software to clinics"), { model: "saas", how: "sector" });
+  assert.ok(peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows));
+  assert.deepEqual(detectModel(undefined, "fintech", "Banks are slow to adopt our tools"), { model: "saas", how: "sector" });
+  for (const args of [
+    { challenge: "We sell workflow software to clinics", ...SECTOR_SAAS },
+    { challenge: "We sell workflow software to clinics", ...SECTOR_SAAS, company_name: "Clinic SaaS subscriptions" },
+    { challenge: "We do not charge per seat", ...SECTOR_SAAS },
+    { challenge: "Clinics pay a one-time fee for our workflow software subscription", ...SECTOR_SAAS },
+    { challenge: "Banks are slow to adopt our tools", industry: "fintech", business_stage: "series-a" },
+    { challenge: "We sell workflow software to clinics", ...SECTOR_SAAS, business_model: "" },
+  ]) {
+    const r = await callWith(synRows, args);
+    assert.ok(!r.isError, JSON.stringify(args));
+    assert.equal(lineOf(r), null, JSON.stringify(args));
+    assert.ok(!r.content[0].text.includes(LABEL), JSON.stringify(args));
+    assert.deepEqual(r, await callWith([], args));
+  }
+});
+
+test("invalid: an unlisted label is left out with the gtm_consultation note, and no model is read for it", async () => {
+  for (const bad of ["freemium", "unknown", 7]) {
+    const args = { challenge: "We charge a monthly subscription per seat for workflow software", ...SECTOR_SAAS, business_model: bad };
+    const r = await callWith(synRows, args);
+    assert.ok(!r.isError);
+    assert.equal(lineOf(r), null, String(bad));
+    const note = r.content[0].text.match(/Input note: (.*)$/s)?.[1];
+    assert.match(note, /^business_model was left out: ".*" is not listed for business_model\. Please choose business_model from saas, services, connectivity, transactions, marketplace, hardware_software, investment\./);
+    const g = await rpc("gtm_consultation", { gtm_challenge: args.challenge, industry: args.industry, business_stage: args.business_stage, business_model: bad });
+    assert.equal(g.content[0].text.match(/Input note: (.*)$/s)?.[1], note);
+  }
+  // A near form is read through the same alias map as gtm_consultation and counts as given (no read mark).
+  const near = await callWith(synRows, { challenge: "We sell workflow software", ...SECTOR_SAAS, business_model: "Software subscription" });
+  assert.equal(lineOf(near), peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows));
+  assert.match(near.content[0].text, /Input note: "Software subscription" is not listed for business_model\. We read it as saas\./);
+});
+
+test("evidence: a placeholder business_model is treated as a listed choice, as for gtm_consultation", async () => {
+  const { missingEvidence } = await import("../netlify/lib/input-evidence.js");
+  const r = await handler(new Request("https://example.com/mcp", { method: "POST",
+    headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }) }));
+  const tools = (await r.json()).result.tools;
+  for (const name of ["epic_audit", "gtm_consultation"]) {
+    const schema = tools.find(t => t.name === name).inputSchema;
+    assert.equal(missingEvidence({ business_model: "n/a" }, schema), null, name);
+    assert.equal(missingEvidence({ business_model: "saas" }, schema), null, name);
+  }
+});
+
+// Byte equality for read lines on the repository's fixtures: every epic_audit fixture input with a charging statement
+// added to its challenge and a sector that the synthetic table matches, without business_model.
+let printedRead = 0;
+for (const [name, args] of inputs) {
+  const { business_model, ...rest } = args;
+  const input = { ...rest, industry: "vertical SaaS", challenge: String(args.challenge ?? "") + " We charge a monthly subscription per seat." };
+  test(`byte equality (read): ${name}`, async () => {
+    const without = await callWith([], input);
+    const withRows = await callWith(synRows, input);
+    assert.ok(!without.isError);
+    const a = without.content[0].text, b = withRows.content[0].text;
+    assert.ok(!a.includes(LABEL));
+    if (typeof without.structuredContent !== "object") { assert.deepEqual(withRows, without); return; }
+    printedRead += 1;
+    const expected = peerNrrLine({ business_model: "saas", industry: "vertical SaaS" }, synRows) + READ_MARK;
+    assert.equal(withRows.structuredContent[KEY], expected);
+    assert.equal(b.split(LABEL).length, 2, "exactly one line");
+    assert.equal(b.replace("\n\n" + LABEL + expected, ""), a, "text minus the line is byte identical");
+    const s = structuredClone(withRows.structuredContent); delete s[KEY];
+    assert.equal(JSON.stringify(s), JSON.stringify(without.structuredContent));
+    assert.deepEqual(withRows.structuredContent.scores, without.structuredContent.scores);
+  });
+}
+test("byte equality (read) covered printed lines", () => {
+  assert.ok(printedRead >= 10, "expected read lines for many fixture inputs, got " + printedRead);
+});
