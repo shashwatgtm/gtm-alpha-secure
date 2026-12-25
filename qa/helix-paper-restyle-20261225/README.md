@@ -2,6 +2,8 @@
 
 25 December 2026
 
+**[F1 fixes and current screenshots](f1/README.md)** cover the official mark, icons, launcher and contrast. The original review below records the earlier implementation.
+
 Compared `d1d1dc6c716d5a6c5072716cac43651b943b8874` with the implementation at `c14757d151db5f7c2eb0b191c27406e047c8ad85` on `codex/helix-paper-restyle-20261225`. The following commit adds this review, the [file manifest](files.txt) and 57 screenshots. The manifest includes source, generated, removed and QA files. All screenshots are outside the build and the npm package.
 
 **Results**   All 3,202 answer texts matched. The tool list matched byte for byte. All 57 browser comparisons matched the release on text, links, headings and section order. The lowest measured text contrast was 5.36 to 1. All previously passing tests still pass.
