@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { directive, siteCsp } from "../scripts/csp-hashes.mjs";
 
 // Check what ships, including inactive media rules, the shadow panel and the live report.
 const paper = new Set([
@@ -15,10 +16,15 @@ const sky = new Set([
   "#f2c6bf", "#f8e1da", "#f3f0eb", "#d8e8ee",
   "rgba(176,52,44,.42)", "rgba(60,38,34,.22)",
 ]);
-const legacy = /ibm\s*plex\s*mono|vt323|archivo|unbounded|monospace|georgia|arial|system-ui/i;
+const legacy = /ibm\s*plex\s*mono|vt323|archivo|unbounded|monospace|georgia|\barial\b|system-ui/i;
 const paint = /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color(?:-mix)?|light-dark|device-cmyk)\([^)]*\)/gi;
 const read = path => readFileSync(path, "utf8");
-const files = dir => readdirSync(dir, {recursive: true}).map(name => join(dir, name));
+const files = dir => readdirSync(dir, { recursive: true }).map(name => join(dir, name));
+const family = /^(?:inherit|var\(--(?:display|serif)\)|["']?Fraunces["']?(?:,\s*serif)?|["']?Instrument Sans["']?(?:,\s*sans-serif)?)$/i;
+const layout = new Set((
+  "transparent currentcolor inherit initial none auto unset solid dotted dashed double inset outset " +
+  "circle ellipse at to left right top bottom center no-repeat repeat cover contain normal"
+).split(" "));
 
 function checkCss(css, fail) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -32,13 +38,16 @@ function checkCss(css, fail) {
         if (!paper.has(color) && !(hero && sky.has(color))) fail(color);
       }
       if (/^(?:font(?:-family)?|--(?:serif|display|mono|pixel))$/i.test(property)) {
-        if (!/(?:^|\s)(?:inherit|var\(--[\w-]+\)|["']?Fraunces["']?(?:,\s*serif)?|["']?Instrument Sans["']?(?:,\s*sans-serif)?)$/i.test(v)) fail(v);
+        // The shorthand includes a size and optional line height before the family.
+        const stack = property === "font" ? v.match(/(?:^|\s)(?:inherit|var\(--(?:display|serif)\)|["'][^"']+["'](?:,.*)?)$/i)?.[0].trim() : v;
+        if (!family.test(stack)) fail(v);
+        continue;
       }
       // Reject named paints too. The remaining words are layout or stroke keywords.
-      if (/(?:color|^background(?:-image)?$|^border(?:-(?:left|right|top|bottom))?$|^outline$|shadow|^fill$|^stroke$|^--)/i.test(property)) {
+      if (/(?:color$|^background(?:-image)?$|^border(?:-(?:left|right|top|bottom))?$|^outline$|shadow|^fill$|^stroke$|^--)/i.test(property)) {
         const words = v.replace(paint, "").replace(/(?:url|var)\([^)]*\)|-?[\d.]+(?:%|[a-z]+)?|[\w-]+\(/gi, " ");
         for (const word of words.match(/[a-z][\w-]*/gi) ?? []) {
-          if (!/^(?:transparent|currentColor|inherit|initial|none|auto|unset|solid|dotted|dashed|double|inset|outset|circle|ellipse|at|to|left|right|top|bottom|center|no-repeat|repeat|cover|contain|normal|sans-serif|serif|instrument|sans|fraunces)$/i.test(word)) fail(word);
+          if (!layout.has(word.toLowerCase())) fail(word);
         }
       }
     }
@@ -56,16 +65,25 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
     if (!/\.(?:css|html|m?js)$/.test(path)) continue;
     const text = read(path);
     if (legacy.test(text)) fail(text.match(legacy)[0]);
-    if (path.endsWith(".css")) checkCss(text, fail);
-    for (const [,css] of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) checkCss(css, fail);
+    if (path.endsWith(".css")) {
+      checkCss(text, fail);
+      for (const [, face] of text.matchAll(/@font-face\s*\{([^}]+)\}/gi)) {
+        if (!/src:\s*url\(\/assets\/fonts\/(?:fraunces|instrumentsans)-(?:normal|italic)-latin\.woff2(?:\?v=[a-f0-9]+)?\)\s*format\(['"]woff2['"]\)\s*;/i.test(face)) fail(face);
+      }
+    }
+    for (const [, css] of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) checkCss(css, fail);
     for (const [, , css] of text.matchAll(/\bstyle\s*=\s*(["'])(.*?)\1/gis)) checkCss("inline{" + css + "}", fail);
-    for (const [,name,,value] of text.matchAll(/\b(fill|stroke|bgcolor|color)=(["'])(.*?)\2/gi)) checkCss("svg{" + name + ":" + value + "}", fail);
+    for (const [, name, , value] of text.matchAll(/\b(fill|stroke|bgcolor|color)=(["'])(.*?)\2/gi)) checkCss("svg{" + name + ":" + value + "}", fail);
     // Canvas paints and CSS strings in launcher scripts are outside <style> elements.
     if (/\.m?js$/.test(path) && !path.startsWith("netlify/")) {
+      for (const [, , css] of text.matchAll(/(["'`])([^\n]*?\{[^{}\n]*?(?:color|background|font|border|shadow|fill|stroke)\s*:[^{}\n]*?\}.*?)\1/g)) {
+        checkCss(css, fail);
+      }
       for (const raw of text.match(paint) ?? []) {
         if (!paper.has(raw.toLowerCase().replaceAll(/\s/g, ""))) fail(raw);
       }
     }
   }
+  assert.deepEqual(directive(siteCsp(read("site/_headers")), "font-src"), ["'self'"]);
   assert.equal([...errors].join("\n"), "");
 });

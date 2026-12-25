@@ -198,33 +198,36 @@
 </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    <link rel="preload" href="/assets/fonts/Archivo-latin-1.woff2?v=8f704806db" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/assets/fonts/VT323-latin-400.woff2?v=8ddbebcc10" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/assets/fonts.css?v=a7f7495a4f">
+    <link rel="preload" href="/assets/fonts/fraunces-normal-latin.woff2?v=7234ed860a" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/instrumentsans-normal-latin.woff2?v=2ee17598a9" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/fonts.css?v=80967c5b42">
     <style>
-        /* Run 10 R10-A1-5 e: the report in the Helix design (Archivo, Helix colours, no gradient banners). The page links
-           fonts.css, brand.css, helix.css and site.css (premium-audit.js), so headings follow the shared type scale. */
-        .report-container { max-width: 960px; background: #FAF8F6; color: #1A0E10; font-family: 'Archivo', Arial, sans-serif; line-height: 1.6; }
-        .header { padding: 0 0 18px; margin: 0 0 8px; border-bottom: 1.5px solid rgba(26, 14, 16, 0.12); }
-        .header h1 { font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
+        body { background: #FBF7F1; color: #1D1416; font-family: "Instrument Sans", sans-serif; }
+        h1, h2, h3, h4 { font-family: "Fraunces", serif; }
+        a { color: #641220; }
+        a:hover { color: #4D0D18; }
+        .report-container, .epic-item, .roadmap-item { background: #FFFDF9; border: 1px solid #EADFD6; border-radius: 14px; box-shadow: 0 8px 24px rgba(100,18,32,.08); }
+        .report-container { max-width: 960px; padding: 20px; line-height: 1.6; }
+        .header { padding: 0 0 18px; margin: 0 0 8px; border-bottom: 1.5px solid #E3D3CA; }
+        .header h1 { font-weight: 700; letter-spacing: -0.02em; margin: 0 0 12px; }
         .header h2, .header h3 { font-size: 18px !important; font-weight: 600; line-height: 1.4 !important; margin: 0; }
-        .header h3 { color: rgba(26, 14, 16, 0.72); }
-        .section { margin: 0; padding: 24px 0; border-top: 1.5px solid rgba(26, 14, 16, 0.12); background: transparent; }
+        .header h3 { color: #5A4B4E; }
+        .section { margin: 0; padding: 24px 0; border-top: 1.5px solid #E3D3CA; background: transparent; }
         .header + .section { border-top: 0; }
-        .section h2 { font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
-        .section h2::before { content: ""; display: block; width: 10px; height: 10px; background: #C1121F; margin: 0 0 14px; }
+        .section h2 { font-weight: 700; letter-spacing: -0.02em; margin: 0 0 12px; }
+        .section h2::before { content: ""; display: block; width: 10px; height: 10px; background: #641220; margin: 0 0 14px; }
         .section ul { padding-left: 22px; }
         .section li { margin: 6px 0; }
-        .primary-focus { background: #EAD9D5; border-left: 4px solid #641220; padding: 18px 20px; margin: 16px 0; color: #1A0E10; }
+        .primary-focus { background: #F6E1DD; border-left: 4px solid #641220; padding: 18px 20px; margin: 16px 0; color: #1D1416; }
         .epic-scores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; }
-        .epic-item { padding: 14px 16px; background: #FAF8F6; border: 1.5px solid rgba(26, 14, 16, 0.12); border-top: 4px solid #641220; text-align: left; }
-        .epic-letter { font-size: 28px; font-weight: 800; line-height: 1; color: #641220; }
-        .epic-score { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 600; color: #1A0E10; margin: 6px 0 4px; }
+        .epic-item { padding: 14px 16px; text-align: left; }
+        .epic-letter { font-size: 28px; font-weight: 700; line-height: 1; color: #641220; }
+        .epic-score { font-family: "Instrument Sans", sans-serif; font-size: 20px; font-weight: 600; color: #1D1416; margin: 6px 0 4px; }
         .roadmap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-        .roadmap-item { padding: 16px; background: #FAF8F6; border: 1.5px solid rgba(26, 14, 16, 0.12); border-top: 3px solid #641220; }
+        .roadmap-item { padding: 16px; }
         .roadmap-item h3 { margin: 0 0 8px; }
-        .consultation-id { font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: rgba(26, 14, 16, 0.72); margin: 4px 0; }
-        .report-footer { margin: 8px 0 0; padding: 18px 0 0; border-top: 1.5px solid rgba(26, 14, 16, 0.12); font-size: 15px; }
+        .consultation-id { font-family: "Instrument Sans", sans-serif; font-size: 13px; color: #5A4B4E; margin: 4px 0; }
+        .report-footer { margin: 8px 0 0; padding: 18px 0 0; border-top: 1.5px solid #E3D3CA; font-size: 15px; }
         .report-footer p { margin: 2px 0; }
         @media (max-width: 768px) {
             .epic-scores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -232,17 +235,12 @@
         }
         @media print { .hx10-actions, .hx9-gh, footer.hx-footer { display: none; } }
     </style>
-    <link rel="stylesheet" href="/assets/helix.css?v=758e46b79b">
-    <link rel="stylesheet" href="/assets/helix-report.css?v=f78ed582b4">
-    <link rel="stylesheet" href="/assets/site.css?v=5ea99bcb33">
-    <link rel="stylesheet" href="/assets/jtbd.css?v=e2bb671434">
-<link rel="stylesheet" href="/assets/helix-look.css?v=b481567588">
-<link rel="stylesheet" href="/assets/site-access.css?v=0006f8e63d">
-    <style>
-        @media (prefers-color-scheme: dark) {
-            html:root body.ga-sample .giant text { fill: #F2AAB3; }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/helix.css?v=092e2b9b6a">
+    <link rel="stylesheet" href="/assets/helix-report.css?v=0e299ed9ce">
+    <link rel="stylesheet" href="/assets/site.css?v=26f69a2768">
+    <link rel="stylesheet" href="/assets/jtbd.css?v=ee426c0527">
+<link rel="stylesheet" href="/assets/helix-look.css?v=6888fa480b">
+<link rel="stylesheet" href="/assets/site-access.css?v=46cb9c0930">
 </head>
 
 <body class="ga-sample">

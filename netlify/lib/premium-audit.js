@@ -64,8 +64,8 @@ const PAGE_HEADERS = {
 // site's icon comes first, as on the static pages, so the browser does not ask for a missing /favicon.ico.
 // Run 12 R12-12 l: the two fonts are preloaded, as on the static pages (their ?v= is set by scripts/build-site.mjs).
 const STYLESHEETS = `<link rel="icon" type="image/svg+xml" href="/favicon.svg">` +
-  (RC.V_ARCHIVO ? `<link rel="preload" href="/assets/fonts/Archivo-latin-1.woff2?v=${RC.V_ARCHIVO}" as="font" type="font/woff2" crossorigin>` : "") +
-  (RC.V_VT323 ? `<link rel="preload" href="/assets/fonts/VT323-latin-400.woff2?v=${RC.V_VT323}" as="font" type="font/woff2" crossorigin>` : "") +
+  (RC.V_FRAUNCES ? `<link rel="preload" href="/assets/fonts/fraunces-normal-latin.woff2?v=${RC.V_FRAUNCES}" as="font" type="font/woff2" crossorigin>` : "") +
+  (RC.V_INSTRUMENT_SANS ? `<link rel="preload" href="/assets/fonts/instrumentsans-normal-latin.woff2?v=${RC.V_INSTRUMENT_SANS}" as="font" type="font/woff2" crossorigin>` : "") +
   `<link rel="stylesheet" href="/assets/fonts.css?v=${V_FONTS}">` +
   `<link rel="stylesheet" href="/assets/helix.css?v=${V_HELIX}">` +
   `<link rel="stylesheet" href="/assets/helix-report.css?v=${V_HELIX_REPORT}">` +

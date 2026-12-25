@@ -240,10 +240,10 @@
 
     <style>
         :root {
-            --primary-navy: var(--ink);
+            --primary-ink: var(--ink);
             --primary-dark: var(--ink);
             --primary-slate: var(--ink);
-            --accent-coral: var(--signal);
+            --accent-coral: var(--ox);
             --accent-rose: var(--ga-soft);
             --accent-gold: var(--ox);
             --accent-green: var(--ox);
@@ -254,12 +254,12 @@
             --bg-secondary: var(--paper);
             --bg-accent: var(--paper);
             --bg-code: var(--ink);
-            --border-light: var(--ga-soft);
+            --border-light: var(--line);
             --gradient-primary: var(--ox);
             --gradient-accent: var(--ox);
-            --shadow-sm: 0 1px 2px 0 rgba(26, 14, 16, 0.05);
-            --shadow-md: 0 4px 6px -1px rgba(26, 14, 16, 0.1);
-            --shadow-lg: 0 10px 15px -3px rgba(26, 14, 16, 0.1);
+            --shadow-sm: 0 1px 2px 0 rgba(100,18,32,.08);
+            --shadow-md: 0 4px 6px -1px rgba(100,18,32,.08);
+            --shadow-lg: 0 10px 15px -3px rgba(100,18,32,.08);
         }
 
         * {
@@ -278,7 +278,7 @@
 
         .sidebar h3, .sidebar .sidebar-title {
             font-size: 12px;
-            text-transform: uppercase;
+            text-transform: none;
             color: var(--text-light);
             margin-bottom: 16px;
             letter-spacing: 0.5px;
@@ -328,7 +328,7 @@
             font-size: 12px;
             color: var(--accent-rose);
             font-weight: 600;
-            text-transform: uppercase;
+            text-transform: none;
         }
 
         /* Endpoint Cards */
@@ -349,16 +349,16 @@
 
         .method-get {
             background: var(--ox);
-            color: var(--paper);
+            color: var(--white);
         }
 
         .method-post {
             background: var(--ox);
-            color: var(--paper);
+            color: var(--white);
         }
 
         .endpoint-path {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: "Instrument Sans", sans-serif;
             font-size: 14px;
             color: var(--text-primary);
         }
@@ -386,7 +386,7 @@
 
         .tool-name .free-badge {
             background: var(--accent-green);
-            color: var(--paper);
+            color: var(--white);
             padding: 2px 8px;
 
             font-size: 10px;
@@ -420,7 +420,6 @@
 
         /* Responsive */
 
-        /* Brand: Archivo display, IBM Plex Mono eyebrows and footers */
 
             /* run 9 U3: section H2s on the shared type scale */ 
     </style>
