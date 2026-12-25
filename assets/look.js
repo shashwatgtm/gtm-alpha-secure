@@ -7,7 +7,7 @@
   var root = document.documentElement;
   if (!root.classList.contains('hx-look')) return;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var TAU = Math.PI * 2, OX = '#641220', ROSE = '#A85660', INK = '#1D1416';
+  var TAU = Math.PI * 2, OX = '#641220', MUTED = '#5A4B4E', INK = '#1D1416';
 
   // header shadow once the page has moved
   var sy = window.pageYOffset, push = 0;
@@ -18,7 +18,7 @@
   };
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-  // 1. hero: the helix behind the example card. Two strands, oxblood and rose, with faint rungs. Decoration only.
+  // 1. hero: the helix behind the example card. Two strands, oxblood and muted ink, with faint rungs. Decoration only.
   var fig = document.querySelector('.hx-hero .hx-fig');
   if (fig) {
     var cv = document.createElement('canvas');
@@ -48,7 +48,7 @@
         }
         for (var id in groups) {
           var p = groups[id], k = (+id + 0.5) / 4;
-          c.strokeStyle = s ? ROSE : OX; c.globalAlpha = 0.24 + 0.68 * k; c.lineWidth = 1.4 + 2.8 * k;
+          c.strokeStyle = s ? MUTED : OX; c.globalAlpha = 0.24 + 0.68 * k; c.lineWidth = 1.4 + 2.8 * k;
           c.beginPath();
           for (var q = 0; q < p.length; q += 4) { c.moveTo(p[q], p[q + 1]); c.lineTo(p[q + 2], p[q + 3]); }
           c.stroke();

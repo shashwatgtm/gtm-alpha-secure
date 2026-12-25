@@ -39,7 +39,7 @@ main > :last-child { margin-bottom: clamp(56px, 7vw, 112px); }
 .doc li { margin: 6px 0; }
 .doc p, .doc li { color: var(--ink); }
 .doc table { margin: 16px 0; }
-.highlight-box, .warning-box { background: var(--rose); color: var(--ink); border-left: 4px solid var(--signal); padding: 16px 20px; margin: 16px 0; }
+.highlight-box, .warning-box { background: var(--rose); color: var(--ink); border-left: 4px solid var(--ox); padding: 16px 20px; margin: 16px 0; }
 .warning-box { background: var(--white); border: 2px solid var(--edge); border-left: 4px solid var(--ox); }
 /* D9 item 7: the closing "Ready to score your GTM motions?" box is a solid B2 band (no gradient) */
 .ga-band { background: var(--rose-mid); color: var(--ink); padding: clamp(28px, 4vw, 48px) clamp(20px, 3vw, 40px); margin: 40px 0 0; }
@@ -88,8 +88,8 @@ main > :last-child { margin-bottom: clamp(56px, 7vw, 112px); }
 #audit-seen { font-weight: 600; }
 #colleague-check { margin: 10px 0 0; display: grid; gap: 8px; max-width: 640px; }
 #colleague-check button { justify-self: start; min-height: 44px; padding: 8px 16px; background: var(--ox); color: var(--white); border: 1px solid var(--ox); border-radius: 10px; font: inherit; font-size: 15px; cursor: pointer; }
-#colleague-check blockquote { margin: 0; padding: 10px 14px; border-left: 4px solid var(--signal); white-space: pre-wrap; }
-.security-note { margin: 0 0 20px; padding: 12px 16px; background: var(--rose); color: var(--ink); border-left: 4px solid var(--signal); max-width: 72ch; }
+#colleague-check blockquote { margin: 0; padding: 10px 14px; border-left: 4px solid var(--ox); white-space: pre-wrap; }
+.security-note { margin: 0 0 20px; padding: 12px 16px; background: var(--rose); color: var(--ink); border-left: 4px solid var(--ox); max-width: 72ch; }
 .ga-form-win .win-body { padding: clamp(18px, 2.4vw, 32px); }
 .form-grid { max-width: 1320px; }
 .form-row { gap: 20px 40px; }
@@ -131,12 +131,12 @@ main > :last-child { margin-bottom: clamp(56px, 7vw, 112px); }
 .sidebar { align-self: start; }
 .sidebar-nav { list-style: none; margin: 0; padding: 0; }
 .sidebar-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ox); font: 600 14px/1.3 var(--display); text-decoration: none; border-left: 3px solid transparent; }
-.sidebar-nav a:hover, .sidebar-nav a.active { border-left-color: var(--signal); background: var(--rose); color: #1D1416; }
+.sidebar-nav a:hover, .sidebar-nav a.active { border-left-color: var(--ox); background: var(--rose); color: #1D1416; }
 .docs-section { padding: 0 0 40px; }
 .docs-section h2 { margin: 0 0 18px; font-size: clamp(32px, 3.4vw, 52px); }
 .docs-section p code, .docs-section li code, .docs-section td code { overflow-wrap: anywhere; }
 .tool-item, .alert { background: var(--white); color: var(--ink); border: 1.5px solid var(--edge); padding: 16px 18px; margin: 14px 0; }
-.alert { display: flex; gap: 12px; border-left: 4px solid var(--signal); }
+.alert { display: flex; gap: 12px; border-left: 4px solid var(--ox); }
 .method-badge { display: inline-block; font: 600 13px/1 var(--display); padding: 6px 8px; background: var(--ox); color: var(--white); }
 .inline-code { font-family: var(--display); background: var(--ga-soft); color: #1D1416; padding: 1px 5px; }
 @media (max-width: 900px) { .container > .main-content { grid-template-columns: minmax(0, 1fr); } .sidebar { display: none; } }
@@ -153,7 +153,7 @@ main li > a:only-child { display: inline-flex; align-items: center; min-height: 
 .hx10-actions a:hover, .hx10-actions button:hover { background: var(--ox-d); border-color: var(--ox-d); color: var(--white); }
 .hx9-report-next { margin: 20px 0 0; padding-top: 14px; border-top: 1.5px solid var(--line); font-size: 17px; }
 .hx9-report-next a { color: var(--link); font-weight: 700; }
-.hx10-note { margin: 0 0 18px; padding: 12px 16px; background: var(--rose); border-left: 4px solid var(--signal); font-size: 17px; color: #1D1416; }
+.hx10-note { margin: 0 0 18px; padding: 12px 16px; background: var(--rose); border-left: 4px solid var(--ox); font-size: 17px; color: #1D1416; }
 .hx10-links { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .hx10-links a { font-weight: 700; color: var(--ox); text-decoration: underline; text-decoration-color: var(--ox); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .hx-message { padding-top: 48px; padding-bottom: 48px; max-width: 720px; }

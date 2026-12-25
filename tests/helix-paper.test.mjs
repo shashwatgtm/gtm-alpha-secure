@@ -8,8 +8,7 @@ import { directive, siteCsp } from "../scripts/csp-hashes.mjs";
 const paper = new Set([
   "#fbf7f1", "#f3eadf", "#fffdf9", "#1d1416", "#5a4b4e",
   "#641220", "#4d0d18", "#eadfd6", "#e3d3ca", "#f6e1dd",
-  "#c1121f", // mark, focus and alerts
-  "#a85660", // secondary chart series
+  "#c1121f", // mark, focus, errors and charts
   "rgba(100,18,32,.08)", // soft shadow
 ]);
 const sky = new Set([
@@ -26,6 +25,36 @@ const layout = new Set((
   "circle ellipse at to left right top bottom center no-repeat repeat cover contain normal"
 ).split(" "));
 
+// Pinned to gtmhelix-main b53242a2, public/index.html and public/assets/helix.css.
+// Only this exact rule may use the brand glyph's white foreground and local font stack.
+const mark = '<span class="hx9-mark" aria-hidden="true">h</span>';
+const markRule = '.hx9-mark { width: 40px; height: 40px; display: grid; place-items: center; background: var(--signal); color: #FFFFFF; font: italic 700 30px/1 Georgia, "DejaVu Serif", serif; padding-bottom: 3px; }';
+const smallMark = '.hx9-mark { width: 34px; height: 34px; font-size: 26px; }';
+
+test("B1 page and report marks match the official header and responsive rules", async () => {
+  const { HEADER, SAMPLE_HEADER, FOOTER } = await import("../netlify/lib/report-chrome.js");
+  for (const part of [HEADER, SAMPLE_HEADER, FOOTER]) assert.ok(part.includes(mark));
+  const pages = files("site").filter(path => path.endsWith(".html"));
+  assert.equal(pages.length, 10);
+  for (const page of pages) {
+    const html = read(page);
+    const count = page.endsWith("sample-report/index.html") ? 1 : 2;
+    assert.equal(html.split(mark).length - 1, count, page);
+    assert.equal(html.match(/hx9-mark/g)?.length, count, page);
+    assert.ok(html.match(/<header\b[^>]*>.*?<\/header>/s)?.[0].includes(mark), page);
+  }
+  for (const dir of ["assets", "site/assets"]) {
+    const css = read(join(dir, "helix.css"));
+    assert.match(css, /--signal: #C1121F;/);
+    assert.deepEqual(css.match(/(?<![\w-])\.hx9-mark \{[^}]*\}/g), [
+      markRule, smallMark, smallMark, ".hx9-mark { flex: none; text-transform: none; }"
+    ]);
+    assert.ok(css.slice(css.indexOf("@media (max-width: 900px)")).split("\n}")[0].includes(smallMark));
+    const look = read(join(dir, "helix-look.css"));
+    assert.deepEqual(look.match(/\.hx-look \.hx9-mark \{[^}]*\}/g), [".hx-look .hx9-mark { border-radius: 9px; }"]);
+  }
+});
+
 function checkCss(css, fail) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, "");
   if (legacy.test(css)) fail(css.match(legacy)[0]);
@@ -33,6 +62,9 @@ function checkCss(css, fail) {
     const hero = selector.split(",").every(s => /\.(?:hx-)?hero(?:\s*|::before|::after)\s*$/.test(s));
     for (const [, property, value] of block.matchAll(/([\w-]+)\s*:\s*([^;{}]+)/g)) {
       const v = value.replace(/\s*!important/i, "").trim();
+      if (/#c1121f|var\(--signal\)/i.test(v) &&
+          !["--signal", "--bar-2"].includes(property) &&
+          !/:focus|\.hx-error\b|\.hx8-svg \.v-sigt\b/.test(selector)) fail("signal red in " + selector.trim());
       for (const raw of v.match(paint) ?? []) {
         const color = raw.toLowerCase().replaceAll(/\s/g, "");
         if (!paper.has(color) && !(hero && sky.has(color))) fail(color);
@@ -63,7 +95,7 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
     const fail = value => errors.add(path + "   " + value);
     if (legacy.test(path)) fail("retired font");
     if (!/\.(?:css|html|m?js)$/.test(path)) continue;
-    const text = read(path);
+    const text = path === "site/assets/helix.css" ? read(path).replace(markRule, "") : read(path);
     if (legacy.test(text)) fail(text.match(legacy)[0]);
     if (path.endsWith(".css")) {
       checkCss(text, fail);
