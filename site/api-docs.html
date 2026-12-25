@@ -246,7 +246,6 @@
             --accent-coral: var(--ox);
             --accent-rose: var(--ga-soft);
             --accent-gold: var(--ox);
-            --accent-green: var(--ox);
             --text-primary: var(--ink);
             --text-secondary: var(--muted);
             --text-light: var(--muted);
@@ -385,13 +384,16 @@
         }
 
         .tool-name .free-badge {
-            background: var(--accent-green);
-            color: var(--white);
+            display: inline-block;
+            background: var(--rose);
+            color: var(--ox);
             padding: 2px 8px;
-
-            font-size: 10px;
-            font-weight: 700;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: lowercase;
         }
+        .tool-name .free-badge::first-letter { text-transform: capitalize; }
 
         .tool-desc {
             color: var(--text-secondary);
