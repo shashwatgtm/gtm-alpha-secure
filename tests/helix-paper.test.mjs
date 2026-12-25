@@ -1,4 +1,5 @@
 import test from "node:test";
+import { createHash } from "node:crypto";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -55,6 +56,24 @@ test("B1 page and report marks match the official header and responsive rules", 
   }
 });
 
+// The tools hub master at 0aaaf573 supplies the SVG including CRLF.
+// The binary icons are from gtmhelix-main at b53242a2.
+const iconHashes = {
+  "favicon.svg": "43403cc661d58cf12ec4c8bdfbf1a1f2aa8999b0cdfcb42f2cee04568a43c27b",
+  "favicon.ico": "51ca84ab6f66054702c28be90735bdf86e26c1a74dbbc10a9defb67cbaced28e",
+  "apple-touch-icon.png": "d1caed5a0aaa89087377c923a117a8c68733725ddffe2cd2652bb4d8a3e820d3",
+};
+const sha256 = file => createHash("sha256").update(readFileSync(file)).digest("hex");
+
+test("B2 source and shipped icons match the official bytes at both SVG URLs", () => {
+  for (const dir of [".", "site"]) {
+    for (const [name, expected] of Object.entries(iconHashes)) {
+      assert.equal(sha256(join(dir, name)), expected, join(dir, name));
+    }
+    assert.equal(sha256(join(dir, "logo.svg")), iconHashes["favicon.svg"]);
+  }
+});
+
 function checkCss(css, fail) {
   css = css.replace(/\/\*[\s\S]*?\*\//g, "");
   if (legacy.test(css)) fail(css.match(legacy)[0]);
@@ -94,7 +113,8 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
   for (const path of [...output, "netlify/lib/analyze.js", "netlify/lib/premium-audit.js", "netlify/lib/report-chrome.js"]) {
     const fail = value => errors.add(path + "   " + value);
     if (legacy.test(path)) fail("retired font");
-    if (!/\.(?:css|html|m?js)$/.test(path)) continue;
+    if (!/\.(?:css|html|m?js|svg)$/.test(path)) continue;
+    if (["site/favicon.svg", "site/logo.svg"].includes(path) && sha256(path) === iconHashes["favicon.svg"]) continue;
     const text = path === "site/assets/helix.css" ? read(path).replace(markRule, "") : read(path);
     if (legacy.test(text)) fail(text.match(legacy)[0]);
     if (path.endsWith(".css")) {
@@ -105,7 +125,7 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
     }
     for (const [, css] of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) checkCss(css, fail);
     for (const [, , css] of text.matchAll(/\bstyle\s*=\s*(["'])(.*?)\1/gis)) checkCss("inline{" + css + "}", fail);
-    for (const [, name, , value] of text.matchAll(/\b(fill|stroke|bgcolor|color)=(["'])(.*?)\2/gi)) checkCss("svg{" + name + ":" + value + "}", fail);
+    for (const [, name, , value] of text.matchAll(/\b(fill|stroke|bgcolor|color|font-family|stop-color|flood-color)=(["'])(.*?)\2/gi)) checkCss("svg{" + name + ":" + value + "}", fail);
     // Canvas paints and CSS strings in launcher scripts are outside <style> elements.
     if (/\.m?js$/.test(path) && !path.startsWith("netlify/")) {
       for (const [, , css] of text.matchAll(/(["'`])([^\n]*?\{[^{}\n]*?(?:color|background|font|border|shadow|fill|stroke)\s*:[^{}\n]*?\}.*?)\1/g)) {
