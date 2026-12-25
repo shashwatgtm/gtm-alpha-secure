@@ -139,3 +139,13 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
   assert.deepEqual(directive(siteCsp(read("site/_headers")), "font-src"), ["'self'"]);
   assert.equal([...errors].join("\n"), "");
 });
+
+test("B3 all four launcher corners stay rounded on phones and desktop", () => {
+  const css = read("site/assistant/launcher.css");
+  const desktop = css.split("@media")[0];
+  assert.match(desktop, /button, \.primary \{[^}]*border-radius: 10px;/);
+  const phone = css.split("@media (max-width: 767px)")[1].split("@media")[0];
+  const launcher = phone.match(/\.launcher \{([^}]*)\}/)[1];
+  assert.match(launcher, /border-radius: (8|9|10|11|12)px;/);
+  assert.doesNotMatch(css, /border-(?:top|bottom)-(?:left|right)-radius/);
+});

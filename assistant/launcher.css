@@ -165,7 +165,7 @@ select { margin-bottom: 8px; min-height: 40px; }
     height: 44px;
     padding: 0;
     justify-content: center;
-    border-radius: 12px 0 0 12px;
+    border-radius: 12px;
     gap: 0;
   }
   .launcher span {
