@@ -54,9 +54,9 @@ for (const [tool, near, exact] of [
   ['epic_audit', { ...eb, deal_source: 'Partners', self_serve: 'no' }, { ...eb, deal_source: 'partnerships', self_serve: false }],
   ['epic_audit', { ...eb, nrr_percent: '108%', geography: '' }, { ...eb, nrr_percent: 108 }],
   ['generate_roadmap', { primary_focus: 'p' }, { primary_focus: 'P' }],
-  ['generate_roadmap', { primary_focus: 'Product-Led Growth', timeframe: '30 days' }, { primary_focus: 'P', timeframe: '30-day' }],
-  ['generate_roadmap', { primary_focus: 'I', timeframe: '3 months', business_model: 'SaaS' }, { primary_focus: 'I', timeframe: '90-day', business_model: 'saas' }],
-  ['generate_roadmap', { primary_focus: 'E', timeframe: '', business_model: '' }, { primary_focus: 'E' }],
+  ['generate_roadmap', { primary_focus: 'Product-Led Growth', timeframe: '30-DAY' }, { primary_focus: 'P', timeframe: '30-day' }],
+  ['generate_roadmap', { primary_focus: 'I', timeframe: '90-day ', business_model: 'SaaS' }, { primary_focus: 'I', timeframe: '90-day', business_model: 'saas' }],
+  ['generate_roadmap', { primary_focus: 'E', business_model: '' }, { primary_focus: 'E' }],
 ]) test(tool + ' reads ' + JSON.stringify(near) + ' as the exact value', async () => {
   const a = await call(near, tool), b = await call(exact, tool);
   assert.ok(!a.isError, a.content[0].text);

@@ -369,7 +369,7 @@ var INPUT_SYNONYMS = {
     inbound_and_outbound: "I", inbound_outbound: "I", inbound: "I", outbound: "I",
     community: "C", community_led: "C", community_led_growth: "C"
   },
-  timeframe: {
+  horizon_days: {
     "30": "30-day", "30_day": "30-day", "30_days": "30-day", "30d": "30-day", "1_month": "30-day", one_month: "30-day",
     "60": "60-day", "60_day": "60-day", "60_days": "60-day", "60d": "60-day", "2_months": "60-day", two_months: "60-day",
     "90": "90-day", "90_day": "90-day", "90_days": "90-day", "90d": "90-day", "3_months": "90-day", three_months: "90-day", quarter: "90-day"
@@ -383,7 +383,9 @@ var FOCUS_ALIASES = Object.keys(INPUT_SYNONYMS.primary_focus).map(function(k) { 
 var FOCUS_REFUSAL = "primary_focus must be E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led), or one of these aliases: " + FOCUS_ALIASES.join(", ");
 function focusReading(typed, letter) {
   if (typeof typed !== "string" || typed === letter || !MOTIONS[letter]) return "";
-  return "Read " + escapeText(typed.trim()) + " as " + letter + ", " + MOTIONS[letter] + ".\n\n";
+  const trimmed = typed.trim();
+  const label = trimmed.toLowerCase() === letter.toLowerCase() ? `"${letter.toLowerCase()}"` : escapeText(trimmed);
+  return "Read " + label + " as " + letter + ", " + MOTIONS[letter] + ".\n\n";
 }
 
 function choiceKey(v) {
@@ -617,21 +619,27 @@ async function handleRequest(req, context) {
         if (typeof toolName !== "string" || toolName.length > 100) return toolError(id, "Unknown tool.");
         return toolError(id, "Unknown tool: " + escapeText(toolName) + ". Available tools: " + TOOLS.map(function(t) { return t.name; }).join(", ") + ".");
       }
+      let roadmapReading = "";
       if (toolName === "generate_roadmap") {
         const choices = tool.inputSchema.properties.timeframe.enum;
-        const values = [toolArgs.timeframe, toolArgs.horizon_days].filter(
-          value => value != null && !(typeof value === "string" && !value.trim())
-        );
-        const horizons = values.map(value => {
-          if (typeof value !== "string" && typeof value !== "number") return null;
-          const duration = String(value).normalize("NFKC").trim();
-          if (!/^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration)) return null;
-          return matchChoice("timeframe", choices, duration);
-        });
-        if (horizons.some(value => !value || value !== horizons[0])) {
-          return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+        const typed = toolArgs.timeframe;
+        if (typed !== undefined) {
+          const trimmed = typeof typed === "string" ? typed.trim() : "";
+          const choice = trimmed.toLowerCase();
+          if (!choices.includes(choice)) return toolError(id, "timeframe must be one of: " + choices.join(", ") + ".");
+          if (typed !== choice) roadmapReading = `Read "${trimmed}" as ${choice}.\n\n`;
+          toolArgs.timeframe = choice;
         }
-        if (horizons.length) toolArgs.timeframe = horizons[0];
+        // Only the legacy horizon_days field accepts day counts and duration aliases.
+        const days = toolArgs.horizon_days;
+        if (days != null && !(typeof days === "string" && !days.trim())) {
+          const duration = typeof days === "string" || typeof days === "number" ? String(days).normalize("NFKC").trim() : "";
+          const horizon = /^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration) && matchChoice("horizon_days", choices, duration);
+          if (!horizon || (toolArgs.timeframe && toolArgs.timeframe !== horizon)) {
+            return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+          }
+          toolArgs.timeframe = horizon;
+        }
       }
       var inputNotes = [];
       var typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
@@ -654,13 +662,14 @@ async function handleRequest(req, context) {
       countUse("gtm-alpha", toolName, req, "mcp", context);
       if (toolName === "epic_audit") { const pm = await loadPeerModule(); if (pm) await pm.loadPeerRows(); }
       var result = handleToolCall(toolName, toolArgs, modelSent);
+      if (toolName === "generate_roadmap") roadmapReading += focusReading(typedFocus, toolArgs.primary_focus);
       var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
       if (regionText === NO_REGION_SUFFIX) regionText = chosenRegionLine(toolArgs.geography) || regionText;
       return reply(200, {
         jsonrpc: "2.0",
         id: id,
         result: {
-          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : (toolName === "generate_roadmap" ? focusReading(typedFocus, toolArgs.primary_focus) : "") + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + regionText + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
+          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : roadmapReading + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + regionText + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
           ...(typeof result === 'object' && result !== null ? { structuredContent: result } : {})
         }
       });
