@@ -101,6 +101,7 @@ a:hover, .text-link:hover, .secondary:hover, .close:hover, .consult:hover, .priv
   scrollbar-width: thin;
   scrollbar-color: var(--ox) var(--sand);
 }
+.panel-body:has(.connect) { background: var(--cream); }
 .roles { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .roles button {
   min-height: 32px;

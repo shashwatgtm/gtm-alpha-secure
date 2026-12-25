@@ -301,8 +301,9 @@ html.hx-look {
 .hx-look #hx-consent a { color: var(--ox); }
 .hx-look #hx-consent .hx-b { flex-wrap: nowrap; gap: 10px; }
 .hx-look #hx-consent button { min-height: 44px; padding: .5rem 1.3rem; border-radius: 8px; cursor: pointer; }
-.hx-look #hx-consent .hx-a { border: 1px solid var(--ox); background: var(--ox); color: var(--white); }
-.hx-look #hx-consent .hx-a:hover { background: var(--ox-d); }
+/* Keep the consent choice at the original ink on cream contrast. */
+.hx-look #hx-consent .hx-a { border: 1px solid var(--ox); background: var(--white); color: var(--ink); }
+.hx-look #hx-consent .hx-a:hover { border-color: var(--ox-d); box-shadow: inset 0 0 0 1px var(--ox-d); }
 .hx-look #hx-consent .hx-d { border: 0; background: none; color: var(--ox); text-decoration: underline; }
 .hx-look #hx-consent .hx-d:hover { color: var(--ox-d); }
 @media (max-width: 600px) {
@@ -864,7 +865,7 @@ html.hx-look .gd-hub .gd-filter.lk-shut:hover .gd-pills input:checked + label sp
 .hx-look .plan-cta:hover, .hx-look .plan-cta:focus-visible, .hx-look .btn-primary:hover, .hx-look .submit-btn:hover:not(:disabled) { background: var(--ox-d); border-color: var(--ox-d); color: #FFFDF9; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(100,18,32,.08); }
 .hx-look .form-group input:not([type=checkbox]):not([type=radio]), .hx-look .form-group select, .hx-look .form-group textarea { border: 1px solid var(--muted); border-radius: 8px; background: #FFFDF9; transition: border-color .2s, box-shadow .2s; }
 .hx-look .form-group input:not([type=checkbox]):not([type=radio]):focus, .hx-look .form-group select:focus, .hx-look .form-group textarea:focus { border-color: var(--ox); box-shadow: 0 0 0 3px #C1121F; outline: 0; }
-.hx-look .tab-btn { font: 600 15.5px/1 var(--display); border: 1px solid var(--edge); border-radius: 10px; color: var(--ox); background: var(--white); transition: background .2s, color .2s, border-color .2s; }
+.hx-look .tab-btn { font: 600 15.5px/1 var(--display); border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: var(--white); transition: border-color .2s; }
 .hx-look .tab-btn.active { background: var(--ox); border-color: var(--ox); color: #FFFDF9; }
 .hx-look .file-location, .hx-look .code-block { font-family: var(--display); }
 .hx-look .file-location { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--soft); }
@@ -908,7 +909,7 @@ html.hx-look .gd-hub .gd-filter.lk-shut:hover .gd-pills input:checked + label sp
 .hx-look .hx-byline a:hover, .hx-look .hx7-strip a:hover, .hx-look nav.hx10-actions > a:not([class]):hover {
   color: var(--ox-d);
 }
-.hx-look .tab-btn:not(.active):hover { background: var(--clay); color: var(--ox-d); }
+.hx-look .tab-btn:not(.active):hover { border-color: var(--ox-d); text-decoration: underline; }
 .hx-look :is(.tab-btn.active, .hx10-actions .hx10-primary):hover, #colleague-check button:hover {
   color: var(--white); background: var(--ox-d); border-color: var(--ox-d);
 }

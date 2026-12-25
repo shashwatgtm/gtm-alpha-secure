@@ -611,7 +611,7 @@ main p, main li { text-wrap: pretty; }
 .hx-lock2 .hx-lock-b { font: 600 14px/1 var(--display); letter-spacing: .12em; text-transform: none; }
 .hx-lock2 .hx-lock-s { font: 500 13px/1.1 var(--display); letter-spacing: .02em; color: var(--muted); }
 .hx-footer .hx-lock2 { color: inherit; }
-.hx-footer .hx-lock2 .hx-lock-s { color: inherit; opacity: .8; }
+.hx-footer .hx-lock2 .hx-lock-s { color: var(--ox); }
 
 /* What you get, in one picture: labelled example visuals on each app home (HTML and CSS only) */
 .hx-viz { margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(20px, 3vw, 40px); }

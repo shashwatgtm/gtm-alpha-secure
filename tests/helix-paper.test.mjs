@@ -149,3 +149,24 @@ test("B3 all four launcher corners stay rounded on phones and desktop", () => {
   assert.match(launcher, /border-radius: (8|9|10|11|12)px;/);
   assert.doesNotMatch(css, /border-(?:top|bottom)-(?:left|right)-radius/);
 });
+
+test("M1 consent, tabs, setup links and the footer retain release contrast", () => {
+  const look = read("site/assets/helix-look.css");
+  const helix = read("site/assets/helix.css");
+  const widget = read("site/assistant/launcher.css");
+  // The consent choice and inactive tabs need ink on cream (17.76 to 1).
+  for (const selector of [".hx-look #hx-consent .hx-a", ".hx-look .tab-btn"]) {
+    const block = look.split(selector + " {")[1].split("}")[0];
+    assert.match(block, /color: var\(--ink\);/);
+    assert.match(block, /background: var\(--white\);/);
+  }
+  assert.match(helix, /--white: #FFFDF9;/);
+  assert.match(helix, /--ink: #1D1416;/);
+  // Oxblood on cream (12.53 to 1) for both setup copy controls.
+  assert.match(widget, /\.panel-body:has\(\.connect\) \{ background: var\(--cream\); \}/);
+  assert.match(widget, /\.secondary, \.close, \.consult, \.privacy summary \{[^}]*color: var\(--ox\);/);
+  assert.match(widget, /--cream: #FFFDF9;/);
+  assert.match(widget, /--ox: #641220;/);
+  // Fully opaque oxblood on sand (10.70 to 1) exceeds the original 8.61.
+  assert.match(helix, /\.hx-footer \.hx-lock2 \.hx-lock-s \{ color: var\(--ox\); \}/);
+});
