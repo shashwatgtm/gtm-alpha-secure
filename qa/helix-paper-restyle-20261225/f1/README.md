@@ -1,6 +1,6 @@
 # GTM Alpha F1 review evidence
 
-The implementation at `9c28d538` addresses the four findings in review `3b34cc1a` against `5ecedcb9`. These are local Chromium 156 captures at 375 × 844 and 1440 × 960.
+The implementation at `9c28d538` addresses the four findings in review `3b34cc1a` against `5ecedcb9`. The screenshots were refreshed for B1 and B4 in recheck `803a9bfc`. They are local Chromium 156 captures at 375 × 844 and 1440 × 960.
 
 | View | Mobile | Desktop |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The implementation at `9c28d538` addresses the four findings in review `3b34cc1a
 
 ## B1 and B2
 
-The existing h spans on pages and reports match the header in `shashwatgtm/gtmhelix-main` at `b53242a2`. The CSS now matches the source mark rule in `public/assets/helix.css` and the 9 px radius in `public/assets/helix-look.css`. The measured desktop box is 40 px with 30 px type. The mobile box is 34 px with 26 px type. Only the mark uses the white foreground and italic 700 Georgia with DejaVu Serif and generic serif fallbacks. Other page and widget text uses Fraunces and Instrument Sans. The widget has no separate h. Its header content, links and actions are unchanged.
+The existing h spans on pages and reports match the header in `shashwatgtm/gtmhelix-main` at `b53242a2`. The CSS now matches the source mark rule in `public/assets/helix.css` and the 9 px radius in `public/assets/helix-look.css`. The measured desktop box is 40 px with 30 px type. The mobile box is 34 px with 26 px type. Only the mark uses the white foreground and italic 700 Georgia with DejaVu Serif and generic serif fallbacks. Other page and widget text uses Fraunces and Instrument Sans. The shared widget header now includes the same decorative h in its shadow root. All 28 open panel states showed exactly one mark. Its title, links and actions are unchanged.
 
 Signal red `#C1121F` is reserved for the official mark, focus indicators, the error border and chart series including bars and SVG data shapes. The decorative canvas uses muted ink and oxblood. The previous dusty rose is gone. Secondary accents and required field indicators use oxblood.
 
@@ -21,6 +21,10 @@ The approved SVG serves both existing SVG paths. Its internal Georgia and `#FAF8
 | `favicon.svg`, `logo.svg` | `gtmhelix-tools-hub` master `0aaaf573`, `public/favicon.svg` | `43403cc661d58cf12ec4c8bdfbf1a1f2aa8999b0cdfcb42f2cee04568a43c27b` |
 | `favicon.ico` | `gtmhelix-main` `b53242a2`, `public/favicon.ico` | `51ca84ab6f66054702c28be90735bdf86e26c1a74dbbc10a9defb67cbaced28e` |
 | `apple-touch-icon.png` | `gtmhelix-main` `b53242a2`, `public/apple-touch-icon.png` | `d1caed5a0aaa89087377c923a117a8c68733725ddffe2cd2652bb4d8a3e820d3` |
+
+## B4
+
+The previous rose fill now uses sand. The two hero dot layers use oxblood at 29 percent opacity and ink at 18 percent opacity. The lowest measured hero contrast across both widths was 5.53 to 1. Across 87 comparisons with `8bf55860`, the added h was the only text change.
 
 ## B3 and M1
 
