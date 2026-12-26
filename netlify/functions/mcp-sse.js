@@ -498,7 +498,6 @@ function belowMinimum(tool, args) {
       problems.push(choiceNote(key, v, p.enum));
       return;
     }
-    if (key === "primary_focus" && p.enum.indexOf(v) === -1) { problems.push(FOCUS_REFUSAL); return; }
     if (Array.isArray(p.enum) && typeof v === "string" && p.enum.indexOf(v) === -1) { problems.push(key + " must be one of: " + p.enum.join(", ")); return; }
     // Run 12 R12-12 a (A5-4 d): a value of the wrong type is refused with the type it must be, as on the connectors.
     if (p.type === "string" && typeof v !== "string") { problems.push(key + " must be text"); return; }
@@ -620,16 +619,27 @@ async function handleRequest(req, context) {
         return toolError(id, "Unknown tool: " + escapeText(toolName) + ". Available tools: " + TOOLS.map(function(t) { return t.name; }).join(", ") + ".");
       }
       let roadmapReading = "";
+      const typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
       if (toolName === "generate_roadmap") {
-        const choices = tool.inputSchema.properties.timeframe.enum;
-        const typed = toolArgs.timeframe;
-        if (typed !== undefined) {
+        // Validate supplied choices before shared normalization can drop an optional value or infer a synonym.
+        const fields = tool.inputSchema.properties;
+        if (typedFocus !== undefined) {
+          const focus = typeof typedFocus === "string" ? typedFocus.trim() : "";
+          const letter = /^[a-z]+(?:[ -]+[a-z]+)*$/i.test(focus) && matchChoice("primary_focus", fields.primary_focus.enum, focus);
+          if (!letter) return toolError(id, FOCUS_REFUSAL + ".");
+          toolArgs.primary_focus = letter;
+        }
+        for (const key of ["timeframe", "business_model"]) {
+          const typed = toolArgs[key];
+          if (typed === undefined) continue;
           const trimmed = typeof typed === "string" ? typed.trim() : "";
           const choice = trimmed.toLowerCase();
-          if (!choices.includes(choice)) return toolError(id, "timeframe must be one of: " + choices.join(", ") + ".");
-          if (typed !== choice) roadmapReading = `Read "${trimmed}" as ${choice}.\n\n`;
-          toolArgs.timeframe = choice;
+          const allowed = fields[key].enum;
+          if (!allowed.includes(choice)) return toolError(id, key + " must be one of: " + allowed.join(", ") + ".");
+          if (key === "timeframe" && typed !== choice) roadmapReading = `Read "${trimmed}" as ${choice}.\n\n`;
+          toolArgs[key] = choice;
         }
+        const choices = fields.timeframe.enum;
         // Only the legacy horizon_days field accepts day counts and duration aliases.
         const days = toolArgs.horizon_days;
         if (days != null && !(typeof days === "string" && !days.trim())) {
@@ -642,7 +652,6 @@ async function handleRequest(req, context) {
         }
       }
       var inputNotes = [];
-      var typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
       var modelSent = toolArgs.business_model !== undefined && toolArgs.business_model !== null && !(typeof toolArgs.business_model === "string" && toolArgs.business_model.trim() === "");
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;
       var missing = missingRequired(tool, toolArgs);
