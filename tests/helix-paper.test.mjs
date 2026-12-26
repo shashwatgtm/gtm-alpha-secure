@@ -56,6 +56,22 @@ test("B1 page and report marks match the official header and responsive rules", 
   }
 });
 
+test("B1 the shared assistant heading has one official mark before the title and Close", () => {
+  for (const dir of ["assistant", "site/assistant"]) {
+    const panel = read(join(dir, "panel.mjs"));
+    assert.equal(panel.match(/hx9-mark/g)?.length, 1, dir);
+    assert.match(panel, /const mark=node\('span','h',\{class:'hx9-mark','aria-hidden':'true'\}\);/);
+    assert.match(panel, /header\.append\(mark,heading,close\);/);
+    assert.match(panel, /'aria-labelledby':'helix-heading'/);
+    const css = read(join(dir, "launcher.css"));
+    assert.match(css, /--signal: #C1121F;/);
+    assert.ok(css.includes(markRule), dir);
+    assert.ok(css.includes("@media (max-width: 900px) { " + smallMark + " }"), dir);
+    assert.match(css, /\.heading \.hx9-mark \{ flex: none; border-radius: 9px; \}/);
+    assert.doesNotMatch(css.replace(markRule, ""), /Georgia|DejaVu Serif|#fff(?:fff)?\b/i);
+  }
+});
+
 // The tools hub master at 0aaaf573 supplies the SVG including CRLF.
 // The binary icons are from gtmhelix-main at b53242a2.
 const iconHashes = {
@@ -115,7 +131,7 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
     if (legacy.test(path)) fail("retired font");
     if (!/\.(?:css|html|m?js|svg)$/.test(path)) continue;
     if (["site/favicon.svg", "site/logo.svg"].includes(path) && sha256(path) === iconHashes["favicon.svg"]) continue;
-    const text = path === "site/assets/helix.css" ? read(path).replace(markRule, "") : read(path);
+    const text = ["site/assets/helix.css", "site/assistant/launcher.css"].includes(path) ? read(path).replace(markRule, "") : read(path);
     if (legacy.test(text)) fail(text.match(legacy)[0]);
     if (path.endsWith(".css")) {
       checkCss(text, fail);

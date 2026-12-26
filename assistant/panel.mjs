@@ -10,7 +10,9 @@ if (!document.getElementById('helix-assistant-launcher') && !excluded(path) && (
  const host=node('div','',{id:'helix-assistant-launcher'});host.hidden=true;
  const root=host.attachShadow({mode:'open'}),style=node('link','',{rel:'stylesheet',href:new URL('./launcher.css',import.meta.url).href});root.append(style);
  const panel=node('section','',{class:'panel',id:'helix-panel',role:'dialog','aria-labelledby':'helix-heading'});panel.hidden=true;
- const header=node('div','',{class:'heading'}),heading=node('h2','What are you trying to work out?',{id:'helix-heading'}),close=node('button','Close',{type:'button',class:'close','aria-label':'Close panel'});header.append(heading,close);
+ const header=node('div','',{class:'heading'}),heading=node('h2','What are you trying to work out?',{id:'helix-heading'}),close=node('button','Close',{type:'button',class:'close','aria-label':'Close panel'});
+ const mark=node('span','h',{class:'hx9-mark','aria-hidden':'true'});
+ header.append(mark,heading,close);
  const body=node('div','',{class:'panel-body'}),roles=node('div','',{class:'roles',role:'group','aria-label':'Your role'});
  const roleNote=node('span','',{class:'role-note'});
  const roleButtons=ROLES.map(role=>{const b=node('button',role,{type:'button','aria-pressed':'false'});b.addEventListener('click',()=>chooseRole(role));roles.append(b);return b;});roles.append(roleNote);

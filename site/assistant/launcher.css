@@ -7,6 +7,7 @@
   --ink: #1D1416;
   --muted: #5A4B4E;
   --ox: #641220;
+  --signal: #C1121F;
   --hover: #4D0D18;
   --line: #EADFD6;
   --edge: #E3D3CA;
@@ -90,6 +91,10 @@ a:hover, .text-link:hover, .secondary:hover, .close:hover, .consult:hover, .priv
   padding: 10px 16px;
   border-bottom: 1px solid var(--line);
 }
+/* Page styles cannot reach the mark inside the shadow root. */
+.hx9-mark { width: 40px; height: 40px; display: grid; place-items: center; background: var(--signal); color: #FFFFFF; font: italic 700 30px/1 Georgia, "DejaVu Serif", serif; padding-bottom: 3px; }
+.heading .hx9-mark { flex: none; border-radius: 9px; }
+@media (max-width: 900px) { .hx9-mark { width: 34px; height: 34px; font-size: 26px; } }
 .close { flex: none; min-width: 44px; }
 .panel-body {
   flex: 1 1 auto;
