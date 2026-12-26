@@ -8,13 +8,12 @@ import { directive, siteCsp } from "../scripts/csp-hashes.mjs";
 // Check what ships, including inactive media rules, the shadow panel and the live report.
 const paper = new Set([
   "#fbf7f1", "#f3eadf", "#fffdf9", "#1d1416", "#5a4b4e",
-  "#641220", "#4d0d18", "#eadfd6", "#e3d3ca", "#f6e1dd",
+  "#641220", "#4d0d18", "#eadfd6", "#e3d3ca",
   "#c1121f", // mark, focus, errors and charts
   "rgba(100,18,32,.08)", // soft shadow
 ]);
 const sky = new Set([
   "#f2c6bf", "#f8e1da", "#f3f0eb", "#d8e8ee",
-  "rgba(176,52,44,.42)", "rgba(60,38,34,.22)",
 ]);
 const legacy = /ibm\s*plex\s*mono|vt323|archivo|unbounded|monospace|georgia|\barial\b|system-ui/i;
 const paint = /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color(?:-mix)?|light-dark|device-cmyk)\([^)]*\)/gi;
@@ -185,4 +184,27 @@ test("M1 consent, tabs, setup links and the footer retain release contrast", () 
   assert.match(widget, /--ox: #641220;/);
   // Fully opaque oxblood on sand (10.70 to 1) exceeds the original 8.61.
   assert.match(helix, /\.hx-footer \.hx-lock2 \.hx-lock-s \{ color: var\(--ox\); \}/);
+});
+
+test("B4 reject the retired fill and both dot paints while retaining permitted colours", () => {
+  const errors = css => {
+    const found = [];
+    checkCss(css, value => found.push(value));
+    return found;
+  };
+  for (const paint of ["#F6E1DD", "rgba(176,52,44,.42)", "rgba(60,38,34,.22)"]) {
+    assert.deepEqual(errors(".hx-hero::before { background: radial-gradient(circle, " + paint + ", transparent); }"),
+      [paint.toLowerCase()]);
+  }
+  assert.deepEqual(errors(".primary-focus { background: #F6E1DD; }"), ["#f6e1dd"]);
+  assert.deepEqual(errors(".primary-focus { background: #F3EADF; }"), []);
+  assert.deepEqual(errors(".hx-hero::after { background: radial-gradient(circle, #1D1416, transparent); opacity: .2; }"), []);
+  assert.deepEqual(errors(".hx-hero { background: #D8E8EE; }"), []);
+  assert.deepEqual(errors(".card { background: #D8E8EE; }"), ["#d8e8ee"]);
+  assert.deepEqual(errors(".card { background: #C1121F; }"), ["signal red in .card"]);
+  assert.deepEqual(errors(":focus-visible { outline: 3px solid #C1121F; }"), []);
+  for (const path of ["assets/helix.css", "assets/helix-look.css", "assets/helix-report.css",
+    "netlify/lib/analyze.js", "sample-report/index.html", "site/sample-report/index.html"]) {
+    assert.doesNotMatch(read(path), /#f6e1dd|rgba\(176,52,44,\.42\)|rgba\(60,38,34,\.22\)/i, path);
+  }
 });

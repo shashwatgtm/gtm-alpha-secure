@@ -50,7 +50,7 @@
 @media print {
   @page { size: A4; margin: 16mm 14mm 18mm; }
   html:root { --ink: #1D1416; --paper: #FBF7F1; --white: #FFFDF9; --muted: #5A4B4E; --ox: #641220; --line: #EADFD6;
-    --edge: #1D1416; --shadow: #1D1416; --link: #1D1416; --rose-mid: #F6E1DD; --bar-1: #641220; --bar-2: #C1121F; --bar-3: #5A4B4E;
+    --edge: #1D1416; --shadow: #1D1416; --link: #1D1416; --rose-mid: #F3EADF; --bar-1: #641220; --bar-2: #C1121F; --bar-3: #5A4B4E;
     --hx-ink-55: #5A4B4E; color-scheme: light; }
   html, body { background: #FFFDF9 !important; color: #1D1416 !important; }
   body { font-size: 11pt; }
