@@ -3,3 +3,7 @@ README.md text eol=lf
 
 # 19 Nov 2026: the IndexNow key file keeps the CRLF bytes that the live site serves, on every checkout.
 5d1ec46b7e579accde50872ab5aef7a4.txt -text
+
+# Keep the tools hub mark byte identical, including its CRLF endings.
+favicon.svg -text -whitespace
+logo.svg -text -whitespace
