@@ -2,10 +2,10 @@
 // automatically (netlify/functions/audit-prune.js runs pruneAudits daily). This file imports no store library, so the
 // site build (scripts/build-site.mjs reads premium-audit.js) runs without node_modules; callers pass the store. Deletion on request stays within 30 days.
 // A record is kept only when the visitor gives a company website whose domain is a company domain (never a free mail
-// domain or a shared host). It holds the company domain (in the key), the day (never the time), the GTM challenge and,
-// only when a colleague confirmed a work email, a keyed hash of that email. Nothing else from the form is kept.
-// A later visitor from the same domain sees only that an audit was run N days ago. The earlier GTM challenge is shown only
-// after a work email check at that domain (the colleague check), which is OFF until the owner picks an email sender.
+// domain or a shared host). We keep the company domain in the key, the day and the GTM challenge.
+// Anyone who enters the same website sees only that an audit was run and how many days ago.
+// Nobody can read the earlier text through the site today. The colleague check is switched off.
+// Colleague access is planned for later.
 import { randomUUID, randomInt, createHmac, timingSafeEqual } from "node:crypto";
 
 export const KEEP_DAYS = 90;
@@ -108,8 +108,8 @@ export async function pruneAudits(store, now = new Date()) {
   return { cutoff, deleted };
 }
 
-// ---- Colleague check (step 3). OFF unless AUDIT_COLLEAGUE_CHECK is "on", AUDIT_CHECK_SECRET is set and an email sender
-// exists. No email sender is set up for this site (13 Nov 2026), so mailSender returns null and the check stays off.
+// The colleague check is switched off. There is no email sender, so nobody can read the earlier text
+// through the site today. Colleague access is planned for later.
 export function mailSender(/* env */) {
   return null;  // The owner picks an email sender; wire it here as async ({ to, subject, text }) => void.
 }

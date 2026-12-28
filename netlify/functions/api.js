@@ -8,7 +8,7 @@ import { jsonInert } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
 
 const ROUTES = { "/api/epic-audit": epicAudit, "/api/premium-audit": premiumAudit, "/api/health": health,
-  // 13 Nov 2026 (owner): the audit form asks whether a colleague ran an audit (never the earlier text without a work email check).
+  // Nobody can read the earlier text through the site today. The colleague check is switched off. Colleague access is planned for later.
   "/api/audit-seen": (req) => auditSeen(req), "/api/colleague-check": (req) => colleagueCheck(req) };
 
 export default async (req, context) => {

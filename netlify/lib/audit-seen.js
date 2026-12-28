@@ -1,8 +1,8 @@
 // netlify/lib/audit-seen.js (served by netlify/functions/api.js at POST /api/audit-seen and POST /api/colleague-check)
 // 13 Nov 2026 (owner decision): the free EPIC audit form asks /api/audit-seen when the visitor types a company website.
 // The answer says only whether someone from that company domain ran an audit in the last 90 days, and how many days ago.
-// It never holds the earlier text. /api/colleague-check shows the earlier GTM challenge only after a work email check at
-// that domain; it answers 404 while the check is off (no email sender is set up yet).
+// Nobody can read the earlier text through the site today. The colleague check is switched off,
+// so /api/colleague-check returns 404. Colleague access is planned for later.
 import { readLimitedText } from "./read-limited-text.js";
 import { getStore } from "@netlify/blobs";
 import { STORE, domainOf, findRecent, mailSender, colleagueCheckOn, startCheck, finishCheck } from "./audit-memory.js";
