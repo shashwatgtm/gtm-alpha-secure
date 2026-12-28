@@ -179,6 +179,17 @@ test("B3 all four launcher corners stay rounded on phones and desktop", () => {
   assert.doesNotMatch(css, /border-(?:top|bottom)-(?:left|right)-radius/);
 });
 
+test("Decline keeps the same button and hover styles as Accept", () => {
+  for (const dir of ["assets", "site/assets"]) {
+    for (const [file, prefix] of [["helix-look.css", ".hx-look "], ["consent.css", ""]]) {
+      const css = read(join(dir, file));
+      const rule = selector => css.split(prefix + "#hx-consent " + selector + " {")[1].split("}")[0].trim();
+      assert.equal(rule(".hx-d"), rule(".hx-a") + " text-decoration: none;");
+      assert.equal(rule(".hx-d:hover"), rule(".hx-a:hover"));
+    }
+  }
+});
+
 test("M1 consent, tabs, setup links and the footer retain release contrast", () => {
   const look = read("site/assets/helix-look.css");
   const helix = read("site/assets/helix.css");

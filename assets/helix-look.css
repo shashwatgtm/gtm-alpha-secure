@@ -304,8 +304,8 @@ html.hx-look {
 /* Keep the consent choice at the original ink on cream contrast. */
 .hx-look #hx-consent .hx-a { border: 1px solid var(--ox); background: var(--white); color: var(--ink); }
 .hx-look #hx-consent .hx-a:hover { border-color: var(--ox-d); box-shadow: inset 0 0 0 1px var(--ox-d); }
-.hx-look #hx-consent .hx-d { border: 0; background: none; color: var(--ox); text-decoration: underline; }
-.hx-look #hx-consent .hx-d:hover { color: var(--ox-d); }
+.hx-look #hx-consent .hx-d { border: 1px solid var(--ox); background: var(--white); color: var(--ink); text-decoration: none; }
+.hx-look #hx-consent .hx-d:hover { border-color: var(--ox-d); box-shadow: inset 0 0 0 1px var(--ox-d); }
 @media (max-width: 600px) {
   .hx-look #hx-consent { display: flex; padding: 12px 16px; font-size: 15px; gap: 10px; left: 0; right: 0; bottom: 0; }
   .hx-look #hx-consent .hx-b { width: 100%; }
