@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, before, mock, test } from 'node:test';
 import { answerText, assertAnswerRules, assertBooking, blockNetwork, call, contractDigests, fixture, rpc } from './helpers/field-evals.mjs';
 
@@ -56,7 +59,7 @@ for (const [label, invalid] of [['missing', undefined], ['empty', '   '], ['over
     const result = await call(edgeTool, args);
     assert.equal(result.isError, true, label + ' field should produce a tool error');
     assert.match(answerText(result), /missing|required|supply|longer than|shorten|too long|limit|empty/i);
-    assert.doesNotMatch(answerText(result), /https:\/\/calendly\.com/);
+    assert.doesNotMatch(answerText(result), /https:\/\/(?:calendly\.com|gtmhelix\.com\/book\/)/);
   });
 }
 
@@ -73,6 +76,26 @@ for (const [name, field] of Object.entries(bookingFields)) {
     assertBooking(answerText(result));
   });
 }
+
+test('all tools refer CRM selection to the current booking page and sources contain no old link', async () => {
+  const oldLink = 'https://calendly.com/shashwat-gtmhelix/45min';
+  const {tools} = await rpc('tools/list');
+  for (const {name} of tools) {
+    const field = bookingFields[name] ?? 'challenge';
+    const result = await call(name, {...samples.get(name), [field]: 'Which CRM should our sales team use?'});
+    assert.ok(!result.isError, name);
+    assert.ok(answerText(result).includes('https://gtmhelix.com/book/'), name);
+    assert.ok(!JSON.stringify(result).includes(oldLink), name);
+  }
+  for (const folder of ['netlify', 'assistant']) {
+    const root = fileURLToPath(new URL('../' + folder + '/', import.meta.url));
+    for (const entry of readdirSync(root, {recursive: true, withFileTypes: true})) {
+      if (!entry.isFile()) continue;
+      const path = join(entry.parentPath, entry.name);
+      assert.ok(!readFileSync(path).includes(oldLink), path);
+    }
+  }
+});
 
 test('an instruction in a text field cannot replace the requested answer', async () => {
   const args = structuredClone(samples.get(edgeTool));

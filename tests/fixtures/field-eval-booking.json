@@ -1,6 +1,6 @@
 {
   "base": "08a7fae1619ef338f036ccde85e9560a3da2f440",
-  "source": "In process MCP response on the base revision, with internet sockets blocked.",
+  "source": "In process MCP response on the base revision, with internet sockets blocked. Only the booking URL in the recorded text was updated.",
   "tool": "epic_audit",
   "arguments": {
     "acv_usd": 24000,
@@ -12,6 +12,6 @@
     "nrr_percent": 108,
     "business_model": "services"
   },
-  "text": "Which software fits your case is a judgement call. Ask Shashwat: book 45 minutes at https://calendly.com/shashwat-gtmhelix/45min",
+  "text": "Which software fits your case is a judgement call. Ask Shashwat: book 45 minutes at https://gtmhelix.com/book/",
   "returnedBookingLine": true
 }
