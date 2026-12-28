@@ -7,9 +7,11 @@ import { KEEP_DAYS, mailSender, pruneAudits, recordAudit } from '../netlify/lib/
 import api from '../netlify/functions/api.js';
 import { auditSeen, colleagueCheck } from '../netlify/lib/audit-seen.js';
 
-const note = 'If you give a company website, we keep your GTM challenge, your company web address and the date for 90 days, then delete them. Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read it. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
+const note = 'If you give a company website, we keep your GTM challenge, your company web address and the date for 90 days, then delete them. Shashwat Ghosh and people he gives access to our hosting account at Netlify can read it. A colleague with a work email address at the same company domain can ask to read it: they write to shashwat@gtmhelix.com from that address, we check it and, if we give access, we send them the text there. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
 const obsolete = /verified colleagues|may show it to|work email check|email hash/i;
 const oldWording = [
+  'Your colleagues cannot see it',
+  'They are not logged or emailed',
   'this site keeps only the GTM challenge from the audit form, for 90 days',
   'keeps only your GTM challenge, for 90 days',
   'keeps only your GTM challenge, with your company domain, for 90 days',
@@ -112,7 +114,7 @@ test('README distinguishes the free EPIC audit form from the MCP server and EPIC
   const phrases = [
     "The website's free EPIC audit form and the EPIC audit API receive the answers you type.",
     `- **Use and storage, MCP server and EPIC audit API:** inputs are used only to build that reply. Our code does not store or log them, and new audits sent to the API are not kept.
-- **Use and storage, free EPIC audit form:** the free EPIC audit form keeps only your GTM challenge, your company web address and the date, for 90 days, and only when you give a company website. Your other answers build your report and are not stored or used for AI training. Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.`,
+- **Use and storage, free EPIC audit form:** the free EPIC audit form keeps only your GTM challenge, your company web address and the date, for 90 days, and only when you give a company website. Your other answers build your report and are not stored or used for AI training. Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. A colleague with a work email address at the same company domain can ask to read it: they write to shashwat@gtmhelix.com from that address, we check it and, if we give access, we send them the text there. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.`,
     "Netlify hosts the site, stores the usage counts and the audits kept for 90 days, and processes requests under its own policy",
     "we keep no tool inputs or outputs. Audits from the free EPIC audit form are kept for 90 days, then deleted automatically. On request we delete them within 30 days. Older records are deleted on request within 30 days.",
   ];
@@ -123,6 +125,38 @@ test('README distinguishes the free EPIC audit form from the MCP server and EPIC
     }
   }
   assert.doesNotMatch(readme, /Premium Audit form|new audits are not kept\./);
+});
+
+test('the privacy policies, README and terms explain who can read the GTM challenge', () => {
+  const readers = 'Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. A colleague with a work email address at the same company domain can ask to read it: they write to shashwat@gtmhelix.com from that address, we check it and, if we give access, we send them the text there.';
+  const later = 'Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
+  const privacy = readSource('privacy.html');
+  const markdown = readSource('PRIVACY.md');
+  for (const page of [privacy, markdown, readSource('README.md')]) {
+    assert.equal(count(page, readers), 1);
+    assert.ok(page.includes(readers + ' ' + later));
+  }
+
+  const uses = [
+    '<li>To tell anyone who enters the same company website that an audit was run and how many days ago (see 2.7)</li>',
+    '<li>To let a colleague at the same company domain read the GTM challenge, when they ask by work email and we give access (see 2.7)</li>',
+  ];
+  const recipients = [
+    '<li><strong>Colleagues at your company:</strong> only the GTM challenge, and only when they ask from a work email address at the same company domain and we give access (see 2.7)</li>',
+    '<li><strong>Google (Google Workspace):</strong> our email provider, handles the emails you or a colleague send us and our replies</li>',
+    '<li><strong>Legal authorities:</strong> only when the law requires it</li>',
+  ];
+  for (const group of [uses, recipients]) {
+    for (const item of group) assert.equal(count(privacy, item), 1, item);
+    assert.ok(privacy.includes(group.join('\n            ')));
+  }
+  assert.equal(count(markdown, 'Netlify (hosting, usage counts, audits kept for 90 days, database, logs), Google (Google Workspace, our email provider, for the emails you or a colleague send us and our replies), a colleague at the same company domain whom we give access to the GTM challenge (see Audits from the same company), and legal authorities when required by law.'), 1);
+
+  const terms = readSource('terms.html');
+  assert.equal(count(terms, '<li>To a colleague at your company: only the GTM challenge from the free EPIC audit form, and only when they ask from a work email address at the same company domain and we give access (see section 2.7 of the <a href="/privacy">Privacy Policy</a>)</li>'), 1);
+  assert.equal(count(terms, '"dateModified": "2026-12-28"'), 1);
+  assert.equal(count(terms, '<time datetime="2026-12-28">28 December 2026</time>'), 1);
+  assert.ok(!terms.includes('2026-11-02'));
 });
 
 test('the Markdown and HTML privacy policies agree on the date, records and request limit', () => {

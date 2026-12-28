@@ -22,7 +22,7 @@ test('finding 5: the notice does not claim the visitor is a colleague, and the t
   assert.match(js, /'Someone using this company\\'s website ran this audit ' \+ ago\(r\.days_ago\) \+ '\.'/);
   assert.doesNotMatch(js, /'Someone from your organisation/);
   assert.ok(read('consultation.html').includes('Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.'));
-  const rule = 'Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
+  const rule = 'Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. A colleague with a work email address at the same company domain can ask to read it: they write to shashwat@gtmhelix.com from that address, we check it and, if we give access, we send them the text there. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
   for (const f of ['privacy.html', 'PRIVACY.md']) {
     assert.ok(read(f).includes(rule), f);
     assert.doesNotMatch(read(f), /A later visitor from the same company sees only/, f);

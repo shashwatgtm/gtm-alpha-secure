@@ -294,8 +294,8 @@
         <p>Earlier versions of this site saved the answers people gave in an older consultation form, in the same database at Netlify. For orders placed when that form took payments, the record also holds the service chosen and its price. These records hold no card or bank details. Nothing adds to them now, and they are deleted on request within 30 days.</p>
 
         <h3 id="audits">2.7 Audits from the same company</h3>
-        <p>From 13 November 2026, when you give a company website on the free EPIC audit form, we keep <a href="https://github.com/shashwatgtm/gtm-alpha-secure/blob/89988948d7eedbc117c8ed3d1d9ca82aad4d8836/netlify/lib/audit-memory.js#L1-L8">your GTM challenge, the company domain</a> (the website address without www) and the day of the audit. We keep nothing else from the form. Free mail domains and shared hosts such as linkedin.com are never kept or matched.</p>
-        <p>Audits are kept for 90 days, then deleted automatically. On request we delete them within 30 days. Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.</p>
+        <p>From 13 November 2026, when you give a company website on the free EPIC audit form, we keep <a href="https://github.com/shashwatgtm/gtm-alpha-secure/blob/89988948d7eedbc117c8ed3d1d9ca82aad4d8836/netlify/lib/audit-memory.js#L1-L7">your GTM challenge, the company domain</a> (the website address without www) and the day of the audit. We keep nothing else from the form. Free mail domains and shared hosts such as linkedin.com are never kept or matched.</p>
+        <p>Audits are kept for 90 days, then deleted automatically. On request we delete them within 30 days. Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. A colleague with a work email address at the same company domain can ask to read it: they write to shashwat@gtmhelix.com from that address, we check it and, if we give access, we send them the text there. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.</p>
         </section>
         <section class="hx10-sec">
         <h2>3. How we use your data</h2>
@@ -303,6 +303,7 @@
             <li>To build your free EPIC audit report and EPIC scores from your answers</li>
             <li>To answer requests to the EPIC audit API and the GTM Alpha tools</li>
             <li>To tell anyone who enters the same company website that an audit was run and how many days ago (see 2.7)</li>
+            <li>To let a colleague at the same company domain read the GTM challenge, when they ask by work email and we give access (see 2.7)</li>
             <li>To meet our legal obligations</li>
         </ul>
         <p>We do not sell your data, share it with competitors or use it to train AI models.</p>
@@ -311,6 +312,8 @@
         <h2>4. Who else sees your data</h2>
         <ul>
             <li><strong>Netlify:</strong> hosts the site, stores the usage counts and the audits kept for 90 days (see 2.7), holds the database (older EPIC audit API records and the older consultation records) and keeps request logs, on our behalf</li>
+            <li><strong>Colleagues at your company:</strong> only the GTM challenge, and only when they ask from a work email address at the same company domain and we give access (see 2.7)</li>
+            <li><strong>Google (Google Workspace):</strong> our email provider, handles the emails you or a colleague send us and our replies</li>
             <li><strong>Legal authorities:</strong> only when the law requires it</li>
         </ul>
         </section>
