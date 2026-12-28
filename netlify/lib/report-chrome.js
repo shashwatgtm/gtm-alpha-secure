@@ -18,7 +18,7 @@ export const V_HELIX_REPORT = "9c01ed7b59";
 export const V_SITE = "6241981f90";
 export const V_FRAUNCES = "7234ed860a";
 export const V_INSTRUMENT_SANS = "2ee17598a9";
-export const V_LOOK = "8bca58df60";
+export const V_LOOK = "860ba74def";
 export const V_LOOK_JS = "e5399a3478";
 
 export const APP_ROUTES = "<section class=\"hx-section hx-app-section\" aria-labelledby=\"helix-apps-heading\"><h2 id=\"helix-apps-heading\">Choose your app</h2><p>Run the free audit in your browser. Copy its result into ChatGPT, Claude or Gemini when you want help acting on it. The MCP connector works with supported plans in Claude, ChatGPT, Cursor, VS Code and Windsurf. Gemini CLI and Antigravity use the separate Helix GTM Suite skills package.</p><p><a href=\"/integration\">Connector setup</a> \u00b7 <a href=\"https://github.com/shashwatgtm/helix-gtm-suite\">Skills package setup</a></p></section>";
