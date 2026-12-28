@@ -621,31 +621,45 @@ async function handleRequest(req, context) {
       let roadmapReading = "";
       const typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
       if (toolName === "generate_roadmap") {
-        // Validate supplied choices before shared normalization can drop an optional value or infer a synonym.
+        // Resolve roadmap choices before shared normalization can drop an invalid optional value.
         const fields = tool.inputSchema.properties;
         if (typedFocus !== undefined) {
           const focus = typeof typedFocus === "string" ? typedFocus.trim() : "";
-          const letter = /^[a-z]+(?:[ -]+[a-z]+)*$/i.test(focus) && matchChoice("primary_focus", fields.primary_focus.enum, focus);
+          const letter = /^[a-z]+(?:[ _-]+[a-z]+)*$/i.test(focus) && matchChoice("primary_focus", fields.primary_focus.enum, focus);
           if (!letter) return toolError(id, FOCUS_REFUSAL + ".");
           toolArgs.primary_focus = letter;
         }
-        for (const key of ["timeframe", "business_model"]) {
-          const typed = toolArgs[key];
-          if (typed === undefined) continue;
-          const trimmed = typeof typed === "string" ? typed.trim() : "";
-          const choice = trimmed.toLowerCase();
-          const allowed = fields[key].enum;
-          if (!allowed.includes(choice)) return toolError(id, key + " must be one of: " + allowed.join(", ") + ".");
-          if (key === "timeframe" && typed !== choice) roadmapReading = `Read "${trimmed}" as ${choice}.\n\n`;
-          toolArgs[key] = choice;
-        }
         const choices = fields.timeframe.enum;
-        // Only the legacy horizon_days field accepts day counts and duration aliases.
+        const durationChoice = value => {
+          const duration = typeof value === "string" || typeof value === "number" ? String(value).normalize("NFKC").trim() : "";
+          return /^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration) && matchChoice("horizon_days", choices, duration);
+        };
+        const omitted = value => value == null || (typeof value === "string" && !value.trim());
+        const timeframe = toolArgs.timeframe;
+        const timeframeError = "timeframe must be one of: " + choices.join(", ") + ".";
+        if (omitted(timeframe)) {
+          delete toolArgs.timeframe;
+        } else {
+          const choice = durationChoice(timeframe);
+          if (!choice) return toolError(id, timeframeError);
+          if (timeframe !== choice) roadmapReading = `Read "${String(timeframe).trim()}" as ${choice}.\n\n`;
+          toolArgs.timeframe = choice;
+        }
+        const model = toolArgs.business_model;
+        if (omitted(model)) {
+          delete toolArgs.business_model;
+        } else {
+          const allowed = fields.business_model.enum;
+          const choice = typeof model === "string" && matchChoice("business_model", allowed, model);
+          if (!choice) return toolError(id, "business_model must be one of: " + allowed.join(", ") + ".");
+          toolArgs.business_model = choice;
+        }
         const days = toolArgs.horizon_days;
-        if (days != null && !(typeof days === "string" && !days.trim())) {
-          const duration = typeof days === "string" || typeof days === "number" ? String(days).normalize("NFKC").trim() : "";
-          const horizon = /^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration) && matchChoice("horizon_days", choices, duration);
+        if (!omitted(days)) {
+          const horizon = durationChoice(days);
           if (!horizon || (toolArgs.timeframe && toolArgs.timeframe !== horizon)) {
+            // A conflicting alias previously failed the timeframe check before reaching horizon_days.
+            if (toolArgs.timeframe && String(timeframe).trim().toLowerCase() !== toolArgs.timeframe) return toolError(id, timeframeError);
             return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
           }
           toolArgs.timeframe = horizon;

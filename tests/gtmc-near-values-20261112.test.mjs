@@ -56,17 +56,19 @@ for (const [tool, near, exact] of [
   ['generate_roadmap', { primary_focus: 'p' }, { primary_focus: 'P' }],
   ['generate_roadmap', { primary_focus: 'Product-Led Growth', timeframe: '30-DAY' }, { primary_focus: 'P', timeframe: '30-day' }],
   ['generate_roadmap', { primary_focus: 'I', timeframe: '90-day ', business_model: 'SaaS' }, { primary_focus: 'I', timeframe: '90-day', business_model: 'saas' }],
+  ['generate_roadmap', { primary_focus: 'Product-Led Growth', timeframe: '30 days' }, { primary_focus: 'P', timeframe: '30-day' }],
+  ['generate_roadmap', { primary_focus: 'I', timeframe: '3 months', business_model: 'SaaS' }, { primary_focus: 'I', timeframe: '90-day', business_model: 'saas' }],
+  ['generate_roadmap', { primary_focus: 'E', timeframe: '', business_model: '' }, { primary_focus: 'E' }],
 ]) test(tool + ' reads ' + JSON.stringify(near) + ' as the exact value', async () => {
   const a = await call(near, tool), b = await call(exact, tool);
   assert.ok(!a.isError, a.content[0].text);
   assert.deepEqual(a.structuredContent, b.structuredContent);
 });
 
-test('generate_roadmap distinguishes an empty business model from an omitted one', async () => {
+test('generate_roadmap treats an empty business model as omitted', async () => {
   const empty = await call({ primary_focus: 'E', business_model: '' }, 'generate_roadmap');
-  assert.equal(empty.isError, true);
-  assert.match(empty.content[0].text, /business_model.*saas.*investment/);
   const omitted = await call({ primary_focus: 'E' }, 'generate_roadmap');
+  assert.deepEqual(empty, omitted);
   assert.match(omitted.structuredContent.business_model, /not stated/);
 });
 

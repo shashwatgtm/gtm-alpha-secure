@@ -28,14 +28,33 @@ for (const [key, { enum: choices }] of Object.entries(properties)) {
     });
   }
 
+  const accepted = {
+    timeframe: [['', undefined], ['   ', undefined], [null, undefined], [30, '30-day'],
+      ['60 days', '60-day'], ['60', '60-day'], ['60_day', '60-day']],
+    business_model: [['', undefined], ['   ', undefined], [null, undefined], ['saas!', 'saas'],
+      ['subscription', 'saas'], ['agency', 'services'], ['hardware/software', 'hardware_software']]
+  };
+  for (const [value, choice] of accepted[key] ?? []) {
+    test(`roadmap reads ${key} ${JSON.stringify(value)} as ${choice ?? 'omitted'}`, async () => {
+      const expected = await call(name, { ...base, [key]: choice });
+      const result = await call(name, { ...base, [key]: value });
+      assert.ok(result.structuredContent);
+      if (key === 'timeframe' && choice) {
+        assert.deepEqual(result.structuredContent, expected.structuredContent);
+        assert.equal(answerText(result), `Read "${value}" as ${choice}.\n\n` + answerText(expected));
+      } else {
+        assert.deepEqual(result, expected);
+      }
+    });
+  }
+
   const extra = {
-    primary_focus: ['P.L.G.', 'product/led', 'Z'],
-    timeframe: ['60 days', '60', '60_day'],
-    business_model: ['subscription', 'agency', 'hardware/software', 'sa as']
+    primary_focus: ['', '   ', null, 30, choices[0] + '!', 'P.L.G.', 'product/led', 'Z'],
+    timeframe: [choices[0] + '!'],
+    business_model: [30, 'sa as']
   };
   const invalid = [
-    'unlisted', '  UnLiStEd  ', '', '   ', null, 0, 30, false, [], [choices[0]], choices.slice(0, 2), {},
-    choices[0] + '!', ...(extra[key] || [])
+    'unlisted', '  UnLiStEd  ', 0, false, [], [choices[0]], choices.slice(0, 2), {}, ...extra[key]
   ];
   for (const value of invalid) {
     test(`roadmap refuses ${key} ${JSON.stringify(value)} and lists the choices`, async () => {

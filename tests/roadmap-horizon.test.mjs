@@ -24,9 +24,20 @@ for (const choice of ['30-day', '60-day', '90-day']) {
   });
 }
 
-test('a supplied invalid timeframe cannot select a schedule', async () => {
-  for (const timeframe of ['30 days', '90 days', '3 months', 'quarter', '', '  ', '90 day', '90_day',
-    '90d', '90', '120-day', 90, -30, null, false, ['60-day'], {}]) {
+test('roadmap reads familiar timeframes, omits blanks and refuses invalid values', async () => {
+  for (const timeframe of ['30 days', '90 days', '3 months', 'quarter', '90 day', '90_day', '90d', '90', 90]) {
+    const choice = timeframe === '30 days' ? '30-day' : '90-day';
+    const exact = await roadmap({primary_focus: 'I', timeframe: choice});
+    const result = await roadmap({primary_focus: 'I', timeframe});
+    assert.equal(result.structuredContent.timeframe, choice);
+    assert.deepEqual(result.structuredContent, exact.structuredContent);
+    assert.equal(result.content[0].text, `Read "${timeframe}" as ${choice}.\n\n` + exact.content[0].text);
+  }
+  const omitted = await roadmap({primary_focus: 'I'});
+  for (const timeframe of ['', '  ', null]) {
+    assert.deepEqual(await roadmap({primary_focus: 'I', timeframe}), omitted);
+  }
+  for (const timeframe of ['120-day', -30, false, ['60-day'], {}]) {
     const result = await roadmap({primary_focus: 'I', timeframe});
     assert.equal(result.isError, true);
     assert.equal(result.content[0].text, 'timeframe must be one of: 30-day, 60-day, 90-day.');
@@ -63,7 +74,7 @@ for (const [vertical, focus, model, days] of cases) {
     assert.doesNotMatch(first.content[0].text, /90 day default|default, not supplied/);
   });
 }
-test('supported day count, conflicting horizons and omitted timeframe', async () => {
+test('supported day count, conflicting horizons and blank or omitted timeframe', async () => {
   const result = await roadmap({primary_focus: 'I', horizon_days: 60});
   assert.equal(result.structuredContent.timeframe, '60-day');
   assert.deepEqual(await roadmap({primary_focus: 'I', horizon_days: '60 days'}), await roadmap({primary_focus: 'I', timeframe: '60-day'}));
@@ -72,7 +83,7 @@ test('supported day count, conflicting horizons and omitted timeframe', async ()
   assert.match(unsupported.content[0].text, /30-day.*60-day.*90-day/);
   assert.doesNotMatch(unsupported.content[0].text, /not supplied|## Schedule/);
   assert.equal(unsupported.structuredContent, undefined);
-  assert.equal((await roadmap({primary_focus: 'I', timeframe: '', horizon_days: 60})).isError, true);
+  assert.deepEqual(await roadmap({primary_focus: 'I', timeframe: '', horizon_days: 60}), result);
   assert.equal((await roadmap({primary_focus: 'I', timeframe: '30-day', horizon_days: 60})).isError, true);
   assert.match((await roadmap({primary_focus: 'I'})).structuredContent.timeframe, /90-day \(default, not supplied/);
 });
