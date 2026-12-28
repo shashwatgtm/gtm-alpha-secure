@@ -29,6 +29,7 @@ const layout = new Set((
 // Only this exact rule may use the brand glyph's white foreground and local font stack.
 const mark = '<span class="hx9-mark" aria-hidden="true">h</span>';
 const markRule = '.hx9-mark { width: 40px; height: 40px; display: grid; place-items: center; background: var(--signal); color: #FFFFFF; font: italic 700 30px/1 Georgia, "DejaVu Serif", serif; padding-bottom: 3px; }';
+const codeRule = '.hx-look :is(pre, code, kbd, samp, .hx-addr, .hx-code-block, .endpoint-path, .file-location, .code-block) { font-family: ui-monospace, Consolas, "Courier New", monospace; }';
 const smallMark = '.hx9-mark { width: 34px; height: 34px; font-size: 26px; }';
 
 test("B1 page and report marks match the official header and responsive rules", async () => {
@@ -120,6 +121,18 @@ function checkCss(css, fail) {
   }
 }
 
+test("only the command and path rule may use a fixed width font", () => {
+  for (const path of ["assets/helix-look.css", "site/assets/helix-look.css"]) {
+    const css = read(path);
+    assert.equal(css.split(codeRule).length, 2, path);
+    assert.ok(css.split("\n").includes(codeRule), path);
+    assert.doesNotMatch(css.replace(codeRule, ""), legacy);
+  }
+  const errors = [];
+  checkCss(".code-header { font-family: monospace; }", value => errors.push(value));
+  assert.ok(errors.includes("monospace"));
+});
+
 test("Helix Paper covers shipped CSS, font files, page and widget styles and server HTML", () => {
   const errors = new Set();
   const output = ["site", "dist"].filter(existsSync).flatMap(files);
@@ -130,7 +143,8 @@ test("Helix Paper covers shipped CSS, font files, page and widget styles and ser
     if (legacy.test(path)) fail("retired font");
     if (!/\.(?:css|html|m?js|svg)$/.test(path)) continue;
     if (["site/favicon.svg", "site/logo.svg"].includes(path) && sha256(path) === iconHashes["favicon.svg"]) continue;
-    const text = ["site/assets/helix.css", "site/assistant/launcher.css"].includes(path) ? read(path).replace(markRule, "") : read(path);
+    let text = ["site/assets/helix.css", "site/assistant/launcher.css"].includes(path) ? read(path).replace(markRule, "") : read(path);
+    if (path === "site/assets/helix-look.css") text = text.replace(codeRule, "");
     if (legacy.test(text)) fail(text.match(legacy)[0]);
     if (path.endsWith(".css")) {
       checkCss(text, fail);

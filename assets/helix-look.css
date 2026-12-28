@@ -868,6 +868,7 @@ html.hx-look .gd-hub .gd-filter.lk-shut:hover .gd-pills input:checked + label sp
 .hx-look .tab-btn { font: 600 15.5px/1 var(--display); border: 1px solid var(--edge); border-radius: 10px; color: var(--ink); background: var(--white); transition: border-color .2s; }
 .hx-look .tab-btn.active { background: var(--ox); border-color: var(--ox); color: #FFFDF9; }
 .hx-look .file-location, .hx-look .code-block { font-family: var(--display); }
+.hx-look :is(pre, code, kbd, samp, .hx-addr, .hx-code-block, .endpoint-path, .file-location, .code-block) { font-family: ui-monospace, Consolas, "Courier New", monospace; }
 .hx-look .file-location { border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--soft); }
 .hx-look .code-container { overflow: hidden; }
 .hx-look .code-header { background: #F3EADF; color: var(--muted); font: 600 14px/1.3 var(--display); letter-spacing: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); }
