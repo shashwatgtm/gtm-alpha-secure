@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KEEP_DAYS, mailSender, pruneAudits, recordAudit } from '../netlify/lib/audit-memory.js';
+import api from '../netlify/functions/api.js';
 import { auditSeen, colleagueCheck } from '../netlify/lib/audit-seen.js';
 
 const note = 'If you give a company website, we keep your GTM challenge, your company web address and the date for 90 days, then delete them. Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read it. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.';
@@ -30,7 +31,7 @@ const retained = [
   ['this site keeps only your GTM challenge, your company web address and the date from the audit form, for 90 days',
     {'api-docs.html': 1, 'consultation.html': 1, 'faq.html': 1, 'index.html': 1, 'integration.html': 1, 'pricing.html': 1, 'privacy.html': 1, 'terms.html': 1}],
   ['keeps only your GTM challenge, your company web address and the date, for 90 days',
-    {'faq.html': 4, 'index.html': 2, 'privacy.html': 1}],
+    {'faq.html': 4, 'index.html': 2, 'privacy.html': 1, 'README.md': 1}],
   ['except your GTM challenge, your company web address and the date: when you give a company website, these are kept for 90 days, then deleted',
     {'faq.html': 2}],
   ['the GTM challenge, the company web address and the date are kept for 90 days',
@@ -76,9 +77,12 @@ for (const dir of ['root', 'site']) {
         const n = count(text, phrase);
         if (n) actual[file] = n;
       }
-      // The build does not publish PRIVACY.md.
+      // The build does not publish either Markdown file.
       const places = { ...expected };
-      if (dir === 'site') delete places['PRIVACY.md'];
+      if (dir === 'site') {
+        delete places['PRIVACY.md'];
+        delete places['README.md'];
+      }
       assert.deepEqual(actual, places, phrase);
     }
   });
@@ -100,6 +104,41 @@ for (const dir of ['root', 'site']) {
     }
   });
 }
+
+const readSource = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+test('README distinguishes the free EPIC audit form from the MCP server and EPIC audit API', () => {
+  const readme = readSource('README.md');
+  const phrases = [
+    "The website's free EPIC audit form and the EPIC audit API receive the answers you type.",
+    `- **Use and storage, MCP server and EPIC audit API:** inputs are used only to build that reply. Our code does not store or log them, and new audits sent to the API are not kept.
+- **Use and storage, free EPIC audit form:** the free EPIC audit form keeps only your GTM challenge, your company web address and the date, for 90 days, and only when you give a company website. Your other answers build your report and are not stored or used for AI training. Only Shashwat Ghosh and people he gives access to our hosting account at Netlify can read the GTM challenge. Your colleagues cannot see it. Anyone who later enters the same company website sees only that an audit was run and how many days ago, never the text.`,
+    "Netlify hosts the site, stores the usage counts and the audits kept for 90 days, and processes requests under its own policy",
+    "we keep no tool inputs or outputs. Audits from the free EPIC audit form are kept for 90 days, then deleted automatically. On request we delete them within 30 days. Older records are deleted on request within 30 days.",
+  ];
+  for (const phrase of phrases) {
+    assert.equal(count(readme, phrase), 1, phrase);
+    if (phrase.includes('\n')) {
+      for (const line of phrase.split('\n')) assert.equal(count(readme, line), 1, line);
+    }
+  }
+  assert.doesNotMatch(readme, /Premium Audit form|new audits are not kept\./);
+});
+
+test('the Markdown and HTML privacy policies agree on the date, records and request limit', () => {
+  const markdown = readSource('PRIVACY.md');
+  const html = readSource('privacy.html');
+  const updated = markdown.match(/Last updated: (\d+ [A-Za-z]+ \d{4})\./);
+  assert.ok(updated);
+  assert.equal(html.match(/Last updated <time [^>]+>([^<]+)<\/time>/)?.[1], updated[1]);
+
+  const records = 'Audits kept from the free EPIC audit form since 13 November 2026 carry your GTM challenge, the company domain and the day. Older EPIC audit API and consultation records carry the company name you gave and the time they were saved. So please include your company name or website and roughly when you used the site.';
+  for (const policy of [markdown, html]) {
+    assert.equal(count(policy, records), 1);
+    assert.ok(policy.includes('32,000 bytes'));
+    assert.doesNotMatch(policy, /ach stored record|ach saved record|colleague notice|holds only the date and time/i);
+  }
+});
 
 const now = new Date('2026-12-28T12:00:00Z');
 const daysAgo = days => new Date(now.getTime() - days * 86400000);
@@ -150,10 +189,41 @@ test('a second visitor sees only the audit age and status, never the challenge',
   assert.deepEqual(await response.json(), { seen: true, days_ago: 4, check: false });
 });
 
-test('the production mail sender is absent and the colleague check returns 404', async () => {
-  const env = { NODE_ENV: 'production' };
-  const send = mailSender(env);
-  assert.equal(send, null);
-  const response = await colleagueCheck(request('colleague-check'), { store: fakeStore(), now, env, send });
-  assert.equal(response.status, 404);
+test('only the missing mail sender keeps the colleague check off when configured', async t => {
+  const { AUDIT_COLLEAGUE_CHECK, AUDIT_CHECK_SECRET } = process.env;
+  try {
+    process.env.AUDIT_COLLEAGUE_CHECK = 'on';
+    process.env.AUDIT_CHECK_SECRET = 'x'.repeat(40);
+    const email = 'person@' + audit.domain;
+    const post = step => new Request('https://example.test/api/colleague-check', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ step, website: 'https://' + audit.domain, email, code: '000000' }),
+    });
+    async function expectOff(response) {
+      assert.equal(response.status, 404);
+      assert.deepEqual(await response.json(), { error: 'The work email check is not switched on.' });
+    }
+
+    for (const step of ['code', 'send']) await expectOff(await api(post(step)));
+
+    const store = fakeStore();
+    await recordAudit(store, audit, daysAgo(4));
+    store.get = key => store.records.get(key);
+    const methods = ['list', 'get', 'setJSON', 'delete'].map(name => t.mock.method(store, name));
+    const deps = { store, now, env: process.env, send: mailSender() };
+    for (const step of ['send', 'code']) await expectOff(await colleagueCheck(post(step), deps));
+    for (const method of methods) assert.equal(method.mock.callCount(), 0);
+
+    const messages = [];
+    const response = await colleagueCheck(post('send'), { ...deps, send: message => messages.push(message) });
+    assert.equal(response.status, 200);
+    assert.equal(messages.length, 1);
+    assert.equal(messages[0].to, email);
+  } finally {
+    if (AUDIT_COLLEAGUE_CHECK === undefined) delete process.env.AUDIT_COLLEAGUE_CHECK;
+    else process.env.AUDIT_COLLEAGUE_CHECK = AUDIT_COLLEAGUE_CHECK;
+    if (AUDIT_CHECK_SECRET === undefined) delete process.env.AUDIT_CHECK_SECRET;
+    else process.env.AUDIT_CHECK_SECRET = AUDIT_CHECK_SECRET;
+  }
 });
