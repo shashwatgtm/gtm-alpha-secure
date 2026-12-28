@@ -2,18 +2,29 @@ import { readLimitedText } from "../lib/read-limited-text.js";
 import { epicInputs, hasEpicContext } from '../lib/epic-inputs.js';
 import { missingEvidence, copyEvidenceReview } from '../lib/input-evidence.js';
 import { readableAlpha, serviceRoadmap } from '../lib/alpha-reader.js';
-import { regionNotes } from '../lib/region-reader.js';
+import { regionNotes, NO_REGION_SUFFIX } from '../lib/region-reader.js';
 import { regionalInputs, ROADMAP_REGION_LIMIT } from '../lib/region-adapter.js';
 import { readingGuide } from '../lib/reader-actions.js';
 import { softwareAdvice } from '../lib/software-policy.js';
 import { marketChoice } from "../lib/region-scope.js";
-import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS } from "../lib/epic-advanced.js";
+import { scoreEpic, stageRow, MOTIONS, ROADMAP_STEPS, SERVED_REGIONS } from "../lib/epic-advanced.js";
 // Preserve existing nonregional text and model decisions; the new shared taxonomy
 // is used by region-reader.js for country and industry notes.
 import { detectVertical, detectModel, MODEL_NAME, BUSINESS_MODELS } from "../lib/legacy-sector-notes.js";
-import { profileFor } from "../lib/verticals.js";
+import { profileFor, sellerBilling } from "../lib/verticals.js";
 import { escapeDeep, escapeText, escapePiece, jsonInert, cleanDeep } from "../lib/escape-inputs.js";
 import { countUse } from "../lib/usage-count.js";
+// Release recheck M1 (fail closed): netlify/lib/peer-nrr.js is loaded with a guarded dynamic import, not a static one,
+// because the npm package (package.json files) does not ship it and a static import stopped bin/cli.js from starting.
+// When the module cannot be loaded, epic_audit prints no peer line and no unclear note; every other output is unchanged.
+// The hosted bundle includes the module, so there the peer line and the note behave as before.
+let peerModule = null;   // null until tried, false when it cannot be loaded, else the module
+async function loadPeerModule() {
+  if (peerModule === null) {
+    try { peerModule = await import("../lib/peer-nrr.js"); } catch { peerModule = false; }
+  }
+  return peerModule;
+}
 
 // Run 19 (D80, problems 3, 4 and 8): the plan steps that only fit a product people can try on their own (a software
 // subscription or hardware plus software). For any other business model they are left out and the answer says so.
@@ -26,6 +37,7 @@ function stepsFor(letter, model) {
       : t);
   return { days_30: keep(ROADMAP_STEPS[letter].days_30), days_60: keep(ROADMAP_STEPS[letter].days_60), first_quarter: keep(ROADMAP_STEPS[letter].first_quarter) };
 }
+// QA4 (25 Dec 2026): only the company name is named here; with no name the line says "this purchase", never the challenge text.
 function sectorNotes(v, caseText) {
   if (!v) return null;
   return { sector: v.name, who_decides: "Owner: founder. Before the next planning meeting, ask the buyer who approves " + (caseText || "this purchase") + ". Check the authority and approval steps against the buyer's stated process. Candidate roles, not confirmed facts: " + v.committee, what_it_measures: v.metrics, usual_objections: v.objections.map((o) => o.objection), proof_that_lands: v.proofShape, sales_motion: v.salesMotion };
@@ -89,7 +101,7 @@ const GTM_CONSULTANT = {
       primary_focus: analysis.primary.motion,
       secondary_focus: analysis.secondary.motion,
       first_30_days: first,
-      sector_notes: sectorNotes(v, company || args.gtm_challenge),
+      sector_notes: sectorNotes(v, company),
       business_model: m.model ? MODEL_NAME[m.model] + (m.how === "input" ? "" : m.how === "sector" ? " (the usual model in this sector, assumed; set business_model to change it)" : " (read from your inputs)") : "Business model: not stated. Tell us how you charge and the plan will adjust.",
       epic_detail: analysis
     };
@@ -109,6 +121,15 @@ const GTM_CONSULTANT = {
     // The chosen timeframe sets the day range of each phase (thirds of 30, 60 or 90 days).
     var days = { "30-day": 30, "60-day": 60, "90-day": 90 }[timeframe] || 90;
     var third = days / 3;
+    // QA2 (25 Dec 2026): the steps fit the chosen timeframe. A 30 day plan uses only the first month steps, a 60 day plan the
+    // first and second month steps, a 90 day plan all three; the steps are then split across the three phases in order. When
+    // a business model leaves the window with fewer than three steps, the next month's first steps fill it, so no phase is empty.
+    var months = [steps.days_30, steps.days_60, steps.first_quarter];
+    var sequence = [].concat.apply([], months.slice(0, days / 30));
+    var later = [].concat.apply([], months.slice(days / 30));
+    while (sequence.length < 3 && later.length) sequence.push(later.shift());
+    var cut1 = Math.ceil(sequence.length / 3), cut2 = cut1 + Math.ceil((sequence.length - cut1) / 2);
+    var phases = { immediate: sequence.slice(0, cut1), short_term: sequence.slice(cut1, cut2), medium_term: sequence.slice(cut2) };
     return {
       // A timeframe the user did not choose is shown as the default, not as their choice.
       timeframe: timeframe || "90-day (default, not supplied; Example figure: replace with your own)",
@@ -118,16 +139,18 @@ const GTM_CONSULTANT = {
         short_term: "Days " + (third + 1) + " to " + (2 * third),
         medium_term: "Days " + (2 * third + 1) + " to " + days
       },
-      action_plan: {
-        immediate: steps.days_30.slice(),
-        short_term: steps.days_60.slice(),
-        medium_term: steps.first_quarter.slice()
-      },
+      action_plan: phases,
       business_model: model ? MODEL_NAME[model] : "Business model: not stated. Tell us how you charge and the plan will adjust.",
       note: dropped ? dropped + " step" + (dropped === 1 ? "" : "s") + " that need a product people can try on their own (a trial, self-service sign-up or in-app prompts) were left out, because the business model is " + (model ? MODEL_NAME[model] : "not stated") + "." : undefined
     };
   }
 };
+
+// QA23 (25 Dec 2026): one stage list for the schema and the refusal, with the other words stageRow already reads. The two
+// business_stage descriptions in TOOLS repeat these words literally (tests/tool-titles.test.mjs reads TOOLS as a literal);
+// tests/qa-fixes-20261225.test.mjs checks that they match.
+var STAGE_LIST = "pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped";
+var STAGE_READING = "growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A";
 
 var TOOLS = [
   {
@@ -139,7 +162,7 @@ var TOOLS = [
       properties: {
         company_name: { type: "string", description: "Company name. Format is text. For example, \"invoice review service\"." },
         gtm_challenge: { type: "string", description: "Your GTM challenge. Format is text. For example, \"invoice exceptions delay close\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
@@ -147,7 +170,7 @@ var TOOLS = [
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (the United States and Canada region; North America and Canada are read as this region; its country notes are US only), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
         current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." },
         business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Read from your other inputs when left out. Format is text using one of the listed labels. For example, \"saas\"." }
       },
@@ -165,15 +188,16 @@ var TOOLS = [
         challenge: { type: "string", description: "Describe your GTM situation. Format is text. For example, \"invoice exceptions delay month-end close\"." },
         company_name: { type: "string", description: "Optional. Your company or product name, repeated in the answer. Format is text. For example, \"invoice review service\"." },
         industry: { type: "string", description: "Your industry. Format is text. For example, \"manufacturing\"." },
-        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
+        business_stage: { type: "string", description: "Stage: pre-seed, seed, pre-series-a, series-a, series-b, series-c, bootstrapped (growth counts as Series B; series-d and later series, scale and public count as Series C; MVP and pre-launch count as seed; Pre-Series A is its own stage, not Series A). Format is text. For example, \"series-a\"." },
         acv_usd: { type: "number", minimum: 0, description: "Optional. Average contract value per year in US dollars (for example 42000). Format is a JSON number." },
         deal_cycle_days: { type: "number", minimum: 0, description: "Optional. Days from first touch to closed-won (for example 120). Format is a JSON number." },
         nrr_percent: { type: "number", description: "Optional. Net revenue retention in percent (for example 108). Format is a JSON number." },
         tam_accounts: { type: "number", minimum: 0, description: "Optional. Number of addressable accounts (for example 2500). Format is a JSON number." },
         self_serve: { type: "boolean", description: "Optional. true if customers can sign up and get value without talking to sales. Format is true or false. For example, true." },
         deal_source: { type: "string", enum: ["referrals", "outbound", "partnerships", "inbound", "mixed"], description: "Optional. Where the majority of deals come from. Format is text using one of the listed labels. For example, \"referrals\"." },
-        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (US only; North America is read as the US), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
-        current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." }
+        geography: { type: "string", enum: ["india", "southeast_asia", "middle_east_africa", "united_kingdom", "united_states", "western_europe", "global", "other"], description: "Optional. Primary market. Format is text using one of the listed labels: india, southeast_asia, middle_east_africa (Gulf states, North Africa, Nigeria, Kenya), united_kingdom, united_states (the United States and Canada region; North America and Canada are read as this region; its country notes are US only), western_europe (Europe is read as Western Europe, not the whole EU), global (several regions) or other (a market outside these regions: no geography adjustment). For example, \"united_kingdom\"." },
+        current_channels: { type: "string", description: "Optional. What you do today (content, outbound, events, partnerships, PLG, community). Format is text. For example, \"events and referrals\"." },
+        business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: saas is a software subscription, services is work paid by the hour, ticket, FTE or project, connectivity is per site or link, transactions is a fee per transaction, marketplace is a commission or take rate, hardware_software is devices sold with software, investment is fees on assets managed. Read from how your other inputs say you charge when left out. It picks the peer net revenue retention line. It also counts as business context in the input completeness check, so sending it can let a short request get full scores instead of a request for the business stage. Format is text using one of the listed labels. For example, \"saas\"." }
       },
       required: ["challenge"]
     },
@@ -186,7 +210,7 @@ var TOOLS = [
     inputSchema: {
       type: "object",
       properties: {
-        primary_focus: { type: "string", enum: ["E", "P", "I", "C"], description: "EPIC motion to plan for: E, P, I or C. Format is text using one of the listed labels. For example, \"E\"." },
+        primary_focus: { type: "string", enum: ["E", "P", "I", "C"], description: "EPIC motion to plan for: E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led). Accepted aliases, read without regard to case, spaces or hyphens, and named in the answer: for E, ecosystem, ecosystem and abm, ecosystem led, ecosystem led growth, abm, partner led; for P, product led, product led growth, plg; for I, inbound and outbound, inbound outbound, inbound, outbound; for C, community, community led, community led growth. Any other value is refused. Format is text using one of the listed labels. For example, \"E\"." },
         timeframe: { type: "string", enum: ["30-day", "60-day", "90-day"], description: "30-day, 60-day or 90-day (default 90-day). Format is text using one of the listed labels. For example, \"30-day\"." },
         business_model: { type: "string", enum: ["saas", "services", "connectivity", "transactions", "marketplace", "hardware_software", "investment"], description: "Optional. How you charge: software subscription, services, connectivity, per transaction, marketplace, hardware plus software, or investment management. Steps that need a product people can try on their own are left out for a business that is not a software subscription. Format is text using one of the listed labels. For example, \"saas\"." }
       },
@@ -196,7 +220,7 @@ var TOOLS = [
   }
 ];
 
-function handleToolCall(name, rawArgs) {
+function handleToolCall(name, rawArgs, modelSent) {
   // Run 20 round 1d (D086): the one place where a tools/call reaches a tool. Every text the caller sent is made inert once, here
   // (run 40S, D6, safe by design: escaped once, netlify/lib/escape-inputs.js; an instruction-like text is quoted as the caller's
   // own), so no tool can repeat live markup. The words stay. The checks before this call (required, length, type, minimum) ran
@@ -208,7 +232,7 @@ function handleToolCall(name, rawArgs) {
   let interpretation;
   if (name === "epic_audit") {
     interpretation = epicInputs(rawArgs);
-    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage (pre-seed, seed, Pre-Series A, Series A to D+, growth, public or bootstrapped). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
+    if (!stageRow(interpretation.args.business_stage) && !hasEpicContext(interpretation.args)) return 'Please supply the current business stage, one of ' + STAGE_LIST + ' (' + STAGE_READING + '). Also include ACV in USD, sales cycle in days, addressable account count and region for a fuller assessment. ' + interpretation.issues.join(' ');
     rawArgs = interpretation.args;
   }
   var args = escapeDeep(rawArgs);
@@ -218,11 +242,26 @@ function handleToolCall(name, rawArgs) {
     // Run 19 (D80, problem 8): the scores are unchanged; the company name given is echoed and, when the inputs name a
     // sector clearly, its buying committee and usual objections follow the scores (nothing is invented about the company).
     var audit = GTM_CONSULTANT.analyzeEPIC(Object.assign({}, args, { gtm_challenge: args.challenge || "" }));
+    // Plan item P3: one sourced peer net revenue retention line right after the scores, only when exactly one published
+    // range matches the input (netlify/lib/peer-nrr.js states the rule). The scores and every other field are unchanged.
+    // When business_model is not supplied, the model is read only from how the seller says it charges (challenge and
+    // current channels, with sellerBilling: charging evidence only, never the sector's usual model) and the line says so.
+    // A label that was sent but is not on the list was left out with an input note; no model is read for it.
+    // Review m1 (fail closed): the model is read only from a sentence whose subject is the seller ("we", "our company" or
+    // the company name given) with a charging verb, never from a buyer led sentence, a sentence after a buyer marker or a
+    // product noun alone (sellerBilling in netlify/lib/verticals.js). When that finds no clear model or more than one and
+    // peer rows are loaded, the line is replaced by the plain note PEER_MODEL_UNCLEAR.
+    var billing = rawArgs.business_model !== undefined ? null : modelSent ? { model: null, how: "unknown" }
+      : sellerBilling(rawArgs.challenge, rawArgs.current_channels, rawArgs.company_name);
+    var pm = peerModule || null;
+    var peer = !pm ? null : billing ? (billing.model ? pm.peerNrrLine(Object.assign({}, rawArgs, { business_model: billing.model }), undefined, { read: true })
+      : billing.how === "unclear" && pm.currentPeerRows().length ? pm.PEER_MODEL_UNCLEAR : null) : pm.peerNrrLine(rawArgs);
+    if (peer) audit = Object.keys(audit).reduce(function(o, k) { o[k] = audit[k]; if (k === "scores") o.peer_net_revenue_retention = peer; return o; }, {});
     if (Object.keys(interpretation.inferred).length) audit.inputs_read_from_challenge = escapeDeep(interpretation.inferred);
     if (interpretation.issues.length) audit.input_reading_notes = interpretation.issues;
     var named = typeof args.company_name === "string" ? args.company_name.trim() : "";
     var sv = detectVertical(args.industry, args.challenge, args.current_channels);
-    return Object.assign(named ? { company: escapePiece(named) } : {}, audit, sv ? { sector_notes: sectorNotes(sv, named || args.challenge) } : {});
+    return Object.assign(named ? { company: escapePiece(named) } : {}, audit, sv ? { sector_notes: sectorNotes(sv, named) } : {});
   } else if (name === "generate_roadmap") {
     return GTM_CONSULTANT.generateRoadmap(args.primary_focus || "P", args.timeframe, args.business_model);
   } else {
@@ -330,12 +369,24 @@ var INPUT_SYNONYMS = {
     inbound_and_outbound: "I", inbound_outbound: "I", inbound: "I", outbound: "I",
     community: "C", community_led: "C", community_led_growth: "C"
   },
-  timeframe: {
+  horizon_days: {
     "30": "30-day", "30_day": "30-day", "30_days": "30-day", "30d": "30-day", "1_month": "30-day", one_month: "30-day",
     "60": "60-day", "60_day": "60-day", "60_days": "60-day", "60d": "60-day", "2_months": "60-day", two_months: "60-day",
     "90": "90-day", "90_day": "90-day", "90_days": "90-day", "90d": "90-day", "3_months": "90-day", three_months: "90-day", quarter: "90-day"
   }
 };
+
+// generate_roadmap primary_focus (25 Dec 2026): the aliases above stay, but they are explicit. The field description lists
+// them, the answer states how an alias was read ("Read PLG as P, Product-Led Growth."), and any other value is refused with
+// the allowed values named. Exact E, P, I and C answer as before.
+var FOCUS_ALIASES = Object.keys(INPUT_SYNONYMS.primary_focus).map(function(k) { return k.replace(/_/g, " "); });
+var FOCUS_REFUSAL = "primary_focus must be E (Ecosystem and ABM), P (Product-Led Growth), I (Inbound and Outbound) or C (Community-Led), or one of these aliases: " + FOCUS_ALIASES.join(", ");
+function focusReading(typed, letter) {
+  if (typeof typed !== "string" || typed === letter || !MOTIONS[letter]) return "";
+  const trimmed = typed.trim();
+  const label = trimmed.toLowerCase() === letter.toLowerCase() ? `"${letter.toLowerCase()}"` : escapeText(trimmed);
+  return "Read " + label + " as " + letter + ", " + MOTIONS[letter] + ".\n\n";
+}
 
 function choiceKey(v) {
   return String(v).normalize("NFKC").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_+|_+$/g, "");
@@ -360,8 +411,27 @@ function matchChoice(key, list, v) {
 
 function choiceNote(key, value, choices, mapped) {
   const supplied = escapeText(typeof value === "string" ? value : JSON.stringify(value));
-  const reading = mapped ? ` We read it as ${mapped}.` : "";
+  const reading = mapped ? ` We read it as ${mapped}${key === "geography" && mapped === "united_states" ? " (United States and Canada)" : ""}.` : "";
   return `"${supplied}" is not listed for ${key}.${reading} Please choose ${key} from ${choices.join(", ")}`;
+}
+
+// QA17 (25 Dec 2026): a value that is only a different case or spacing of a listed choice ("United States", "India", "SaaS")
+// is read without a warning: the note says only how it was read. Aliases and place names keep the full note with the choices.
+var CHOICE_NAMES = {
+  geography: { india: "India", southeast_asia: "Southeast Asia", middle_east_africa: "Middle East and Africa", united_kingdom: "United Kingdom", united_states: "United States and Canada", western_europe: "Western Europe", global: "Global (several regions)", other: "Other (outside the served regions)" },
+  business_model: { saas: "software subscription", services: "services", connectivity: "connectivity", transactions: "per transaction", marketplace: "marketplace", hardware_software: "hardware plus software", investment: "investment management" }
+};
+// QA18 (25 Dec 2026): when the geography field was given, the answer never asks which region applies. It names the region read
+// from the field and says that country checks need a named buyer country.
+function chosenRegionLine(geography) {
+  if (!geography || !CHOICE_NAMES.geography[geography]) return "";
+  if (geography === "other") return "\n\nRegion context: the market you chose is outside the regions Helix serves (" + SERVED_REGIONS + "). The scores use no geography adjustment and the advice is general, not country specific.";
+  var name = geography === "global" ? "several regions" : CHOICE_NAMES.geography[geography];
+  return "\n\nRegion context: " + name + ", from your geography input. No buyer country is named, so country specific checks are left out.";
+}
+function readAsNote(key, mapped) {
+  var name = (CHOICE_NAMES[key] && CHOICE_NAMES[key][mapped]) || String(mapped).replace(/_/g, " ");
+  return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, " ") + " read as " + name + ".";
 }
 
 function normalizeToolArgs(tool, args) {
@@ -381,7 +451,7 @@ function normalizeToolArgs(tool, args) {
       var mapped = typeof v === "string" || typeof v === "number" ? matchChoice(key, p.enum, v) : null;
       if (mapped) {
         out[key] = mapped;
-        if (scoring) notes.push(choiceNote(key, v, p.enum, mapped) + ".");
+        if (scoring) notes.push(choiceKey(v) === choiceKey(mapped) ? readAsNote(key, mapped) : choiceNote(key, v, p.enum, mapped) + ".");
       } else if (!isRequired && key !== "geography" && key !== "deal_source") {
         leaveOut(key, scoring ? choiceNote(key, v, p.enum) : "the value given is not one of " + p.enum.join(", "));
       }
@@ -548,23 +618,41 @@ async function handleRequest(req, context) {
         if (typeof toolName !== "string" || toolName.length > 100) return toolError(id, "Unknown tool.");
         return toolError(id, "Unknown tool: " + escapeText(toolName) + ". Available tools: " + TOOLS.map(function(t) { return t.name; }).join(", ") + ".");
       }
+      let roadmapReading = "";
+      const typedFocus = toolName === "generate_roadmap" ? toolArgs.primary_focus : undefined;
       if (toolName === "generate_roadmap") {
-        const choices = tool.inputSchema.properties.timeframe.enum;
-        const values = [toolArgs.timeframe, toolArgs.horizon_days].filter(
-          value => value != null && !(typeof value === "string" && !value.trim())
-        );
-        const horizons = values.map(value => {
-          if (typeof value !== "string" && typeof value !== "number") return null;
-          const duration = String(value).normalize("NFKC").trim();
-          if (!/^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration)) return null;
-          return matchChoice("timeframe", choices, duration);
-        });
-        if (horizons.some(value => !value || value !== horizons[0])) {
-          return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+        // Validate supplied choices before shared normalization can drop an optional value or infer a synonym.
+        const fields = tool.inputSchema.properties;
+        if (typedFocus !== undefined) {
+          const focus = typeof typedFocus === "string" ? typedFocus.trim() : "";
+          const letter = /^[a-z]+(?:[ -]+[a-z]+)*$/i.test(focus) && matchChoice("primary_focus", fields.primary_focus.enum, focus);
+          if (!letter) return toolError(id, FOCUS_REFUSAL + ".");
+          toolArgs.primary_focus = letter;
         }
-        if (horizons.length) toolArgs.timeframe = horizons[0];
+        for (const key of ["timeframe", "business_model"]) {
+          const typed = toolArgs[key];
+          if (typed === undefined) continue;
+          const trimmed = typeof typed === "string" ? typed.trim() : "";
+          const choice = trimmed.toLowerCase();
+          const allowed = fields[key].enum;
+          if (!allowed.includes(choice)) return toolError(id, key + " must be one of: " + allowed.join(", ") + ".");
+          if (key === "timeframe" && typed !== choice) roadmapReading = `Read "${trimmed}" as ${choice}.\n\n`;
+          toolArgs[key] = choice;
+        }
+        const choices = fields.timeframe.enum;
+        // Only the legacy horizon_days field accepts day counts and duration aliases.
+        const days = toolArgs.horizon_days;
+        if (days != null && !(typeof days === "string" && !days.trim())) {
+          const duration = typeof days === "string" || typeof days === "number" ? String(days).normalize("NFKC").trim() : "";
+          const horizon = /^[a-z0-9]+(?:[ _-]+[a-z0-9]+)*$/i.test(duration) && matchChoice("horizon_days", choices, duration);
+          if (!horizon || (toolArgs.timeframe && toolArgs.timeframe !== horizon)) {
+            return toolError(id, "The supplied roadmap horizon is unsupported or conflicting. Choose one timeframe: " + choices.join(", ") + ".");
+          }
+          toolArgs.timeframe = horizon;
+        }
       }
       var inputNotes = [];
+      var modelSent = toolArgs.business_model !== undefined && toolArgs.business_model !== null && !(typeof toolArgs.business_model === "string" && toolArgs.business_model.trim() === "");
       var normal = normalizeToolArgs(tool, toolArgs); toolArgs = normal.args; inputNotes = normal.notes;
       var missing = missingRequired(tool, toolArgs);
       if (missing.length > 0) {
@@ -581,12 +669,16 @@ async function handleRequest(req, context) {
         return toolError(id, "Invalid input for " + toolName + ": " + below.join(". ") + "." + notes);
       }
       countUse("gtm-alpha", toolName, req, "mcp", context);
-      var result = handleToolCall(toolName, toolArgs);
+      if (toolName === "epic_audit") { const pm = await loadPeerModule(); if (pm) await pm.loadPeerRows(); }
+      var result = handleToolCall(toolName, toolArgs, modelSent);
+      if (toolName === "generate_roadmap") roadmapReading += focusReading(typedFocus, toolArgs.primary_focus);
+      var regionText = softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}));
+      if (regionText === NO_REGION_SUFFIX) regionText = chosenRegionLine(toolArgs.geography) || regionText;
       return reply(200, {
         jsonrpc: "2.0",
         id: id,
         result: {
-          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + (softwareAdvice(toolArgs) ? '' : toolName === 'generate_roadmap' ? ROADMAP_REGION_LIMIT : regionNotes(regionalInputs({...cleanDeep(toolArgs), sector: toolArgs.industry}))) + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
+          content: [{ type: "text", text: jsonInert((typeof result === 'string' ? result : roadmapReading + readableAlpha(result) + readingGuide(toolName, readableAlpha(result), escapeDeep(toolArgs))) + regionText + (inputNotes.length ? '\n\nInput note: ' + inputNotes.join(' ') : '')) }],
           ...(typeof result === 'object' && result !== null ? { structuredContent: result } : {})
         }
       });

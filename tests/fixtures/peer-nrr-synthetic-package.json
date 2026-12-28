@@ -1,0 +1,1949 @@
+{
+ "schema": "helix-data-package",
+ "schema_version": "1.0.0",
+ "repo": "SYNTHETIC stand in for tests: every value in this file is invented and is not Helix data",
+ "key_order": {
+  "synthetic": true,
+  "wrapper": [
+   "source",
+   "counts",
+   "value"
+  ]
+ },
+ "blocks": {
+  "pmf_benchmarks": {
+   "source": {
+    "branch": "synthetic",
+    "commit": "0000000000000000000000000000000000000000",
+    "path": "synthetic/rules.json",
+    "json_path": "benchmarks"
+   },
+   "counts": {
+    "sources": 3,
+    "ranges": 51,
+    "ranges_by_signal": {
+     "ltvCac": 2,
+     "retention": 21,
+     "growth": 8,
+     "cacPayback": 6,
+     "churn": 2,
+     "nps": 4,
+     "grossMargin": 8
+    }
+   },
+   "value": {
+    "checked_on": "2001-01-01",
+    "marks_rule": "Synthetic rule text, invented for tests.",
+    "scope_rule": "Synthetic rule text, invented for tests.",
+    "band_edges_rule": "Synthetic rule text, invented for tests.",
+    "band_edges_line": "Synthetic rule text, invented for tests.",
+    "fallback_rule": "Synthetic rule text, invented for tests.",
+    "image_only_rule": "Synthetic rule text, invented for tests.",
+    "source_year_rule": "Synthetic rule text, invented for tests.",
+    "lines_rule": "Synthetic rule text, invented for tests.",
+    "sources": {
+     "syn_a": {
+      "publisher": "Synthetic publisher syn_a",
+      "title": "Synthetic study syn_a (invented for tests)",
+      "year": 2001,
+      "url": "https://example.invalid/synthetic/syn_a",
+      "population": "Synthetic population syn_a",
+      "short_population": "Synthetic peers syn_a",
+      "where": "Synthetic page syn_a",
+      "cite": "Synthetic Source SYN_A 2001"
+     },
+     "syn_b": {
+      "publisher": "Synthetic publisher syn_b",
+      "title": "Synthetic study syn_b (invented for tests)",
+      "year": 2001,
+      "url": "https://example.invalid/synthetic/syn_b",
+      "population": "Synthetic population syn_b",
+      "short_population": "Synthetic peers syn_b",
+      "where": "Synthetic page syn_b",
+      "cite": "Synthetic Source SYN_B 2001"
+     },
+     "syn_c": {
+      "publisher": "Synthetic publisher syn_c",
+      "title": "Synthetic study syn_c (invented for tests)",
+      "year": 2001,
+      "url": "https://example.invalid/synthetic/syn_c",
+      "population": "Synthetic population syn_c",
+      "short_population": "Synthetic peers syn_c",
+      "where": "Synthetic page syn_c",
+      "cite": "Synthetic Source SYN_C 2001"
+     }
+    },
+    "ranges": [
+     {
+      "id": "syn_01",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "enterprise_saas"
+      ],
+      "group": {
+       "by": "acv",
+       "label": "Synthetic ACV band one",
+       "gte": 0,
+       "lt": 25000
+      },
+      "points": {
+       "p25": 11.5,
+       "p50": 11.75,
+       "p75": 12
+      },
+      "cells": {
+       "low": "syn 11.5%",
+       "medium": "syn 11.75%",
+       "high": "syn 12%"
+      },
+      "low": 11.5,
+      "medium": 11.75,
+      "high": 12,
+      "short_population": "Synthetic cohort 1",
+      "population_line": "Synthetic population line 1",
+      "n_line": "Synthetic n line 1",
+      "years_line": "Synthetic years line 1",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 1",
+      "evidence": "Synthetic evidence 1"
+     },
+     {
+      "id": "syn_02",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "enterprise_saas"
+      ],
+      "group": {
+       "by": "acv",
+       "label": "Synthetic ACV band two",
+       "gte": 25000,
+       "lt": 100000
+      },
+      "points": {
+       "p25": 13,
+       "p50": 13.25,
+       "p75": 13.5
+      },
+      "cells": {
+       "low": "syn 13%",
+       "medium": "syn 13.25%",
+       "high": "syn 13.5%"
+      },
+      "low": 13,
+      "medium": 13.25,
+      "high": 13.5,
+      "short_population": "Synthetic cohort 2",
+      "population_line": "Synthetic population line 2",
+      "n_line": "Synthetic n line 2",
+      "years_line": "Synthetic years line 2",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 2",
+      "evidence": "Synthetic evidence 2"
+     },
+     {
+      "id": "syn_03",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "enterprise_saas"
+      ],
+      "group": {
+       "by": "acv",
+       "label": "Synthetic ACV band three",
+       "gte": 100000
+      },
+      "points": {
+       "p25": 14.5,
+       "p50": 14.75,
+       "p75": 15
+      },
+      "cells": {
+       "low": "syn 14.5%",
+       "medium": "syn 14.75%",
+       "high": "syn 15%"
+      },
+      "low": 14.5,
+      "medium": 14.75,
+      "high": 15,
+      "short_population": "Synthetic cohort 3",
+      "population_line": "Synthetic population line 3",
+      "n_line": "Synthetic n line 3",
+      "years_line": "Synthetic years line 3",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 3",
+      "evidence": "Synthetic evidence 3"
+     },
+     {
+      "id": "syn_04",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "smb_saas"
+      ],
+      "group": null,
+      "points": {
+       "p25": 16,
+       "p50": 16.25,
+       "p75": 16.5
+      },
+      "cells": {
+       "low": "syn 16%",
+       "medium": "syn 16.25%",
+       "high": "syn 16.5%"
+      },
+      "low": 16,
+      "medium": 16.25,
+      "high": 16.5,
+      "short_population": "Synthetic cohort 4",
+      "population_line": "Synthetic population line 4",
+      "n_line": "Synthetic n line 4",
+      "years_line": "Synthetic years line 4",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 4",
+      "evidence": "Synthetic evidence 4"
+     },
+     {
+      "id": "syn_05",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "usage"
+      ],
+      "markets": [
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 17.5,
+       "p50": 17.75,
+       "p75": 18
+      },
+      "cells": {
+       "low": "syn 17.5%",
+       "medium": "syn 17.75%",
+       "high": "syn 18%"
+      },
+      "low": 17.5,
+      "medium": 17.75,
+      "high": 18,
+      "short_population": "Synthetic cohort 5",
+      "population_line": "Synthetic population line 5",
+      "n_line": "Synthetic n line 5",
+      "years_line": "Synthetic years line 5",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 5",
+      "evidence": "Synthetic evidence 5"
+     },
+     {
+      "id": "syn_06",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech"
+      ],
+      "group": {
+       "by": "arr",
+       "label": "Synthetic ARR band one",
+       "gte": 0,
+       "lt": 5000000
+      },
+      "points": {
+       "p25": 19,
+       "p50": 19.25,
+       "p75": 19.5
+      },
+      "cells": {
+       "low": "syn 19%",
+       "medium": "syn 19.25%",
+       "high": "syn 19.5%"
+      },
+      "low": 19,
+      "medium": 19.25,
+      "high": 19.5,
+      "short_population": "Synthetic cohort 6",
+      "population_line": "Synthetic population line 6",
+      "n_line": "Synthetic n line 6",
+      "years_line": "Synthetic years line 6",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 6",
+      "evidence": "Synthetic evidence 6"
+     },
+     {
+      "id": "syn_07",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech"
+      ],
+      "group": {
+       "by": "arr",
+       "label": "Synthetic ARR band two",
+       "gte": 5000000
+      },
+      "points": {
+       "p25": 20.5,
+       "p50": 20.75,
+       "p75": 21
+      },
+      "cells": {
+       "low": "syn 20.5%",
+       "medium": "syn 20.75%",
+       "high": "syn 21%"
+      },
+      "low": 20.5,
+      "medium": 20.75,
+      "high": 21,
+      "short_population": "Synthetic cohort 7",
+      "population_line": "Synthetic population line 7",
+      "n_line": "Synthetic n line 7",
+      "years_line": "Synthetic years line 7",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 7",
+      "evidence": "Synthetic evidence 7"
+     },
+     {
+      "id": "syn_08",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas",
+       "usage"
+      ],
+      "markets": [
+       "vertical_saas"
+      ],
+      "group": null,
+      "points": {
+       "p25": 22,
+       "p50": 22.25,
+       "p75": 22.5
+      },
+      "cells": {
+       "low": "syn 22%",
+       "medium": "syn 22.25%",
+       "high": "syn 22.5%"
+      },
+      "low": 22,
+      "medium": 22.25,
+      "high": 22.5,
+      "short_population": "Synthetic cohort 8",
+      "population_line": "Synthetic population line 8",
+      "n_line": "Synthetic n line 8",
+      "years_line": "Synthetic years line 8",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 8",
+      "evidence": "Synthetic evidence 8",
+      "band_name": "Synthetic band name",
+      "definition_line": "Synthetic definition line"
+     },
+     {
+      "id": "syn_09",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "vertical_saas"
+      ],
+      "group": null,
+      "points": {
+       "p25": 23.5,
+       "p50": 23.75,
+       "p75": 24
+      },
+      "cells": {
+       "low": "syn 23.5%",
+       "medium": "syn 23.75%",
+       "high": "syn 24%"
+      },
+      "low": 23.5,
+      "medium": 23.75,
+      "high": 24,
+      "short_population": "Synthetic cohort 9",
+      "population_line": "Synthetic population line 9",
+      "n_line": "Synthetic n line 9",
+      "years_line": "Synthetic years line 9",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 9",
+      "evidence": "Synthetic evidence 9",
+      "reference_only": true
+     },
+     {
+      "id": "syn_10",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "other"
+      ],
+      "group": null,
+      "points": {
+       "p25": 25,
+       "p50": 25.25,
+       "p75": 25.5
+      },
+      "cells": {
+       "low": "syn 25%",
+       "medium": "syn 25.25%",
+       "high": "syn 25.5%"
+      },
+      "low": 25,
+      "medium": 25.25,
+      "high": 25.5,
+      "short_population": "Synthetic cohort 10",
+      "population_line": "Synthetic population line 10",
+      "n_line": "Synthetic n line 10",
+      "years_line": "Synthetic years line 10",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 10",
+      "evidence": "Synthetic evidence 10"
+     },
+     {
+      "id": "syn_11",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "other"
+      ],
+      "group": null,
+      "points": {
+       "p25": 26.5,
+       "p50": 26.75,
+       "p75": 27
+      },
+      "cells": {
+       "low": "syn 26.5%",
+       "medium": "syn 26.75%",
+       "high": "syn 27%"
+      },
+      "low": 26.5,
+      "medium": 26.75,
+      "high": 27,
+      "short_population": "Synthetic cohort 11",
+      "population_line": "Synthetic population line 11",
+      "n_line": "Synthetic n line 11",
+      "years_line": "Synthetic years line 11",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 11",
+      "evidence": "Synthetic evidence 11",
+      "fallback": true
+     },
+     {
+      "id": "syn_12",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "services"
+      ],
+      "markets": [
+       "software"
+      ],
+      "group": {
+       "by": "acv",
+       "label": "Synthetic ACV under 50k",
+       "gte": 0,
+       "lt": 50000
+      },
+      "points": {
+       "p25": 28,
+       "p50": 28.25,
+       "p75": 28.5
+      },
+      "cells": {
+       "low": "syn 28%",
+       "medium": "syn 28.25%",
+       "high": "syn 28.5%"
+      },
+      "low": 28,
+      "medium": 28.25,
+      "high": 28.5,
+      "short_population": "Synthetic cohort 12",
+      "population_line": "Synthetic population line 12",
+      "n_line": "Synthetic n line 12",
+      "years_line": "Synthetic years line 12",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 12",
+      "evidence": "Synthetic evidence 12"
+     },
+     {
+      "id": "syn_13",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "services"
+      ],
+      "markets": [
+       "software"
+      ],
+      "group": {
+       "by": "acv",
+       "label": "Synthetic ACV 50k and above",
+       "gte": 50000
+      },
+      "points": {
+       "p25": 29.5,
+       "p50": 29.75,
+       "p75": 30
+      },
+      "cells": {
+       "low": "syn 29.5%",
+       "medium": "syn 29.75%",
+       "high": "syn 30%"
+      },
+      "low": 29.5,
+      "medium": 29.75,
+      "high": 30,
+      "short_population": "Synthetic cohort 13",
+      "population_line": "Synthetic population line 13",
+      "n_line": "Synthetic n line 13",
+      "years_line": "Synthetic years line 13",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 13",
+      "evidence": "Synthetic evidence 13",
+      "image_only_points": true
+     },
+     {
+      "id": "syn_14",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "marketplace"
+      ],
+      "markets": [
+       "smb_saas"
+      ],
+      "group": null,
+      "points": {
+       "p25": 31,
+       "p50": 31.25,
+       "p75": 31.5
+      },
+      "cells": {
+       "low": "syn 31%",
+       "medium": "syn 31.25%",
+       "high": "syn 31.5%"
+      },
+      "low": 31,
+      "medium": 31.25,
+      "high": 31.5,
+      "short_population": "Synthetic cohort 14",
+      "population_line": "Synthetic population line 14",
+      "n_line": "Synthetic n line 14",
+      "years_line": "Synthetic years line 14",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 14",
+      "evidence": "Synthetic evidence 14"
+     },
+     {
+      "id": "syn_15",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "net_revenue",
+      "unit": "%",
+      "models": [
+       "transactions"
+      ],
+      "markets": [
+       "fintech"
+      ],
+      "group": null,
+      "points": {
+       "p25": 32.5,
+       "p50": 32.75,
+       "p75": 33
+      },
+      "cells": {
+       "low": "syn 32.5%",
+       "medium": "syn 32.75%",
+       "high": "syn 33%"
+      },
+      "low": 32.5,
+      "medium": 32.75,
+      "high": 33,
+      "short_population": "Synthetic cohort 15",
+      "population_line": "Synthetic population line 15",
+      "n_line": "Synthetic n line 15",
+      "years_line": "Synthetic years line 15",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 15",
+      "evidence": "Synthetic evidence 15"
+     },
+     {
+      "id": "syn_16",
+      "source": "syn_a",
+      "signal": "ltvCac",
+      "basis": null,
+      "unit": "x",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 34,
+       "p50": 34.25,
+       "p75": 34.5
+      },
+      "cells": {
+       "low": "syn 34%",
+       "medium": "syn 34.25%",
+       "high": "syn 34.5%"
+      },
+      "low": 34,
+      "medium": 34.25,
+      "high": 34.5,
+      "short_population": "Synthetic cohort 16",
+      "population_line": "Synthetic population line 16",
+      "n_line": "Synthetic n line 16",
+      "years_line": "Synthetic years line 16",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 16",
+      "evidence": "Synthetic evidence 16"
+     },
+     {
+      "id": "syn_17",
+      "source": "syn_b",
+      "signal": "ltvCac",
+      "basis": null,
+      "unit": "x",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 35.5,
+       "p50": 35.75,
+       "p75": 36
+      },
+      "cells": {
+       "low": "syn 35.5%",
+       "medium": "syn 35.75%",
+       "high": "syn 36%"
+      },
+      "low": 35.5,
+      "medium": 35.75,
+      "high": 36,
+      "short_population": "Synthetic cohort 17",
+      "population_line": "Synthetic population line 17",
+      "n_line": "Synthetic n line 17",
+      "years_line": "Synthetic years line 17",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 17",
+      "evidence": "Synthetic evidence 17"
+     },
+     {
+      "id": "syn_18",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 37,
+       "p50": 37.25,
+       "p75": 37.5
+      },
+      "cells": {
+       "low": "syn 37%",
+       "medium": "syn 37.25%",
+       "high": "syn 37.5%"
+      },
+      "low": 37,
+      "medium": 37.25,
+      "high": 37.5,
+      "short_population": "Synthetic cohort 18",
+      "population_line": "Synthetic population line 18",
+      "n_line": "Synthetic n line 18",
+      "years_line": "Synthetic years line 18",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 18",
+      "evidence": "Synthetic evidence 18"
+     },
+     {
+      "id": "syn_19",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 38.5,
+       "p50": 38.75,
+       "p75": 39
+      },
+      "cells": {
+       "low": "syn 38.5%",
+       "medium": "syn 38.75%",
+       "high": "syn 39%"
+      },
+      "low": 38.5,
+      "medium": 38.75,
+      "high": 39,
+      "short_population": "Synthetic cohort 19",
+      "population_line": "Synthetic population line 19",
+      "n_line": "Synthetic n line 19",
+      "years_line": "Synthetic years line 19",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 19",
+      "evidence": "Synthetic evidence 19"
+     },
+     {
+      "id": "syn_20",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 40,
+       "p50": 40.25,
+       "p75": 40.5
+      },
+      "cells": {
+       "low": "syn 40%",
+       "medium": "syn 40.25%",
+       "high": "syn 40.5%"
+      },
+      "low": 40,
+      "medium": 40.25,
+      "high": 40.5,
+      "short_population": "Synthetic cohort 20",
+      "population_line": "Synthetic population line 20",
+      "n_line": "Synthetic n line 20",
+      "years_line": "Synthetic years line 20",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 20",
+      "evidence": "Synthetic evidence 20"
+     },
+     {
+      "id": "syn_21",
+      "source": "syn_a",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 41.5,
+       "p50": 41.75,
+       "p75": 42
+      },
+      "cells": {
+       "low": "syn 41.5%",
+       "medium": "syn 41.75%",
+       "high": "syn 42%"
+      },
+      "low": 41.5,
+      "medium": 41.75,
+      "high": 42,
+      "short_population": "Synthetic cohort 21",
+      "population_line": "Synthetic population line 21",
+      "n_line": "Synthetic n line 21",
+      "years_line": "Synthetic years line 21",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 21",
+      "evidence": "Synthetic evidence 21"
+     },
+     {
+      "id": "syn_22",
+      "source": "syn_b",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 43,
+       "p50": 43.25,
+       "p75": 43.5
+      },
+      "cells": {
+       "low": "syn 43%",
+       "medium": "syn 43.25%",
+       "high": "syn 43.5%"
+      },
+      "low": 43,
+      "medium": 43.25,
+      "high": 43.5,
+      "short_population": "Synthetic cohort 22",
+      "population_line": "Synthetic population line 22",
+      "n_line": "Synthetic n line 22",
+      "years_line": "Synthetic years line 22",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 22",
+      "evidence": "Synthetic evidence 22"
+     },
+     {
+      "id": "syn_23",
+      "source": "syn_c",
+      "signal": "retention",
+      "basis": "gross_revenue",
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 44.5,
+       "p50": 44.75,
+       "p75": 45
+      },
+      "cells": {
+       "low": "syn 44.5%",
+       "medium": "syn 44.75%",
+       "high": "syn 45%"
+      },
+      "low": 44.5,
+      "medium": 44.75,
+      "high": 45,
+      "short_population": "Synthetic cohort 23",
+      "population_line": "Synthetic population line 23",
+      "n_line": "Synthetic n line 23",
+      "years_line": "Synthetic years line 23",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 23",
+      "evidence": "Synthetic evidence 23"
+     },
+     {
+      "id": "syn_24",
+      "source": "syn_a",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 46,
+       "p50": 46.25,
+       "p75": 46.5
+      },
+      "cells": {
+       "low": "syn 46%",
+       "medium": "syn 46.25%",
+       "high": "syn 46.5%"
+      },
+      "low": 46,
+      "medium": 46.25,
+      "high": 46.5,
+      "short_population": "Synthetic cohort 24",
+      "population_line": "Synthetic population line 24",
+      "n_line": "Synthetic n line 24",
+      "years_line": "Synthetic years line 24",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 24",
+      "evidence": "Synthetic evidence 24"
+     },
+     {
+      "id": "syn_25",
+      "source": "syn_b",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 47.5,
+       "p50": 47.75,
+       "p75": 48
+      },
+      "cells": {
+       "low": "syn 47.5%",
+       "medium": "syn 47.75%",
+       "high": "syn 48%"
+      },
+      "low": 47.5,
+      "medium": 47.75,
+      "high": 48,
+      "short_population": "Synthetic cohort 25",
+      "population_line": "Synthetic population line 25",
+      "n_line": "Synthetic n line 25",
+      "years_line": "Synthetic years line 25",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 25",
+      "evidence": "Synthetic evidence 25"
+     },
+     {
+      "id": "syn_26",
+      "source": "syn_c",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 49,
+       "p50": 49.25,
+       "p75": 49.5
+      },
+      "cells": {
+       "low": "syn 49%",
+       "medium": "syn 49.25%",
+       "high": "syn 49.5%"
+      },
+      "low": 49,
+      "medium": 49.25,
+      "high": 49.5,
+      "short_population": "Synthetic cohort 26",
+      "population_line": "Synthetic population line 26",
+      "n_line": "Synthetic n line 26",
+      "years_line": "Synthetic years line 26",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 26",
+      "evidence": "Synthetic evidence 26"
+     },
+     {
+      "id": "syn_27",
+      "source": "syn_a",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 50.5,
+       "p50": 50.75,
+       "p75": 51
+      },
+      "cells": {
+       "low": "syn 50.5%",
+       "medium": "syn 50.75%",
+       "high": "syn 51%"
+      },
+      "low": 50.5,
+      "medium": 50.75,
+      "high": 51,
+      "short_population": "Synthetic cohort 27",
+      "population_line": "Synthetic population line 27",
+      "n_line": "Synthetic n line 27",
+      "years_line": "Synthetic years line 27",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 27",
+      "evidence": "Synthetic evidence 27"
+     },
+     {
+      "id": "syn_28",
+      "source": "syn_b",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 52,
+       "p50": 52.25,
+       "p75": 52.5
+      },
+      "cells": {
+       "low": "syn 52%",
+       "medium": "syn 52.25%",
+       "high": "syn 52.5%"
+      },
+      "low": 52,
+      "medium": 52.25,
+      "high": 52.5,
+      "short_population": "Synthetic cohort 28",
+      "population_line": "Synthetic population line 28",
+      "n_line": "Synthetic n line 28",
+      "years_line": "Synthetic years line 28",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 28",
+      "evidence": "Synthetic evidence 28"
+     },
+     {
+      "id": "syn_29",
+      "source": "syn_c",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 53.5,
+       "p50": 53.75,
+       "p75": 54
+      },
+      "cells": {
+       "low": "syn 53.5%",
+       "medium": "syn 53.75%",
+       "high": "syn 54%"
+      },
+      "low": 53.5,
+      "medium": 53.75,
+      "high": 54,
+      "short_population": "Synthetic cohort 29",
+      "population_line": "Synthetic population line 29",
+      "n_line": "Synthetic n line 29",
+      "years_line": "Synthetic years line 29",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 29",
+      "evidence": "Synthetic evidence 29"
+     },
+     {
+      "id": "syn_30",
+      "source": "syn_a",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 55,
+       "p50": 55.25,
+       "p75": 55.5
+      },
+      "cells": {
+       "low": "syn 55%",
+       "medium": "syn 55.25%",
+       "high": "syn 55.5%"
+      },
+      "low": 55,
+      "medium": 55.25,
+      "high": 55.5,
+      "short_population": "Synthetic cohort 30",
+      "population_line": "Synthetic population line 30",
+      "n_line": "Synthetic n line 30",
+      "years_line": "Synthetic years line 30",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 30",
+      "evidence": "Synthetic evidence 30"
+     },
+     {
+      "id": "syn_31",
+      "source": "syn_b",
+      "signal": "growth",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 56.5,
+       "p50": 56.75,
+       "p75": 57
+      },
+      "cells": {
+       "low": "syn 56.5%",
+       "medium": "syn 56.75%",
+       "high": "syn 57%"
+      },
+      "low": 56.5,
+      "medium": 56.75,
+      "high": 57,
+      "short_population": "Synthetic cohort 31",
+      "population_line": "Synthetic population line 31",
+      "n_line": "Synthetic n line 31",
+      "years_line": "Synthetic years line 31",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 31",
+      "evidence": "Synthetic evidence 31"
+     },
+     {
+      "id": "syn_32",
+      "source": "syn_a",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 58,
+       "p50": 58.25,
+       "p75": 58.5
+      },
+      "cells": {
+       "low": "syn 58%",
+       "medium": "syn 58.25%",
+       "high": "syn 58.5%"
+      },
+      "low": 58,
+      "medium": 58.25,
+      "high": 58.5,
+      "short_population": "Synthetic cohort 32",
+      "population_line": "Synthetic population line 32",
+      "n_line": "Synthetic n line 32",
+      "years_line": "Synthetic years line 32",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 32",
+      "evidence": "Synthetic evidence 32"
+     },
+     {
+      "id": "syn_33",
+      "source": "syn_b",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 59.5,
+       "p50": 59.75,
+       "p75": 60
+      },
+      "cells": {
+       "low": "syn 59.5%",
+       "medium": "syn 59.75%",
+       "high": "syn 60%"
+      },
+      "low": 59.5,
+      "medium": 59.75,
+      "high": 60,
+      "short_population": "Synthetic cohort 33",
+      "population_line": "Synthetic population line 33",
+      "n_line": "Synthetic n line 33",
+      "years_line": "Synthetic years line 33",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 33",
+      "evidence": "Synthetic evidence 33"
+     },
+     {
+      "id": "syn_34",
+      "source": "syn_c",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 61,
+       "p50": 61.25,
+       "p75": 61.5
+      },
+      "cells": {
+       "low": "syn 61%",
+       "medium": "syn 61.25%",
+       "high": "syn 61.5%"
+      },
+      "low": 61,
+      "medium": 61.25,
+      "high": 61.5,
+      "short_population": "Synthetic cohort 34",
+      "population_line": "Synthetic population line 34",
+      "n_line": "Synthetic n line 34",
+      "years_line": "Synthetic years line 34",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 34",
+      "evidence": "Synthetic evidence 34"
+     },
+     {
+      "id": "syn_35",
+      "source": "syn_a",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 62.5,
+       "p50": 62.75,
+       "p75": 63
+      },
+      "cells": {
+       "low": "syn 62.5%",
+       "medium": "syn 62.75%",
+       "high": "syn 63%"
+      },
+      "low": 62.5,
+      "medium": 62.75,
+      "high": 63,
+      "short_population": "Synthetic cohort 35",
+      "population_line": "Synthetic population line 35",
+      "n_line": "Synthetic n line 35",
+      "years_line": "Synthetic years line 35",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 35",
+      "evidence": "Synthetic evidence 35"
+     },
+     {
+      "id": "syn_36",
+      "source": "syn_b",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 64,
+       "p50": 64.25,
+       "p75": 64.5
+      },
+      "cells": {
+       "low": "syn 64%",
+       "medium": "syn 64.25%",
+       "high": "syn 64.5%"
+      },
+      "low": 64,
+      "medium": 64.25,
+      "high": 64.5,
+      "short_population": "Synthetic cohort 36",
+      "population_line": "Synthetic population line 36",
+      "n_line": "Synthetic n line 36",
+      "years_line": "Synthetic years line 36",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 36",
+      "evidence": "Synthetic evidence 36"
+     },
+     {
+      "id": "syn_37",
+      "source": "syn_c",
+      "signal": "cacPayback",
+      "basis": null,
+      "unit": "months",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 65.5,
+       "p50": 65.75,
+       "p75": 66
+      },
+      "cells": {
+       "low": "syn 65.5%",
+       "medium": "syn 65.75%",
+       "high": "syn 66%"
+      },
+      "low": 65.5,
+      "medium": 65.75,
+      "high": 66,
+      "short_population": "Synthetic cohort 37",
+      "population_line": "Synthetic population line 37",
+      "n_line": "Synthetic n line 37",
+      "years_line": "Synthetic years line 37",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 37",
+      "evidence": "Synthetic evidence 37"
+     },
+     {
+      "id": "syn_38",
+      "source": "syn_a",
+      "signal": "churn",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 67,
+       "p50": 67.25,
+       "p75": 67.5
+      },
+      "cells": {
+       "low": "syn 67%",
+       "medium": "syn 67.25%",
+       "high": "syn 67.5%"
+      },
+      "low": 67,
+      "medium": 67.25,
+      "high": 67.5,
+      "short_population": "Synthetic cohort 38",
+      "population_line": "Synthetic population line 38",
+      "n_line": "Synthetic n line 38",
+      "years_line": "Synthetic years line 38",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 38",
+      "evidence": "Synthetic evidence 38"
+     },
+     {
+      "id": "syn_39",
+      "source": "syn_b",
+      "signal": "churn",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 68.5,
+       "p50": 68.75,
+       "p75": 69
+      },
+      "cells": {
+       "low": "syn 68.5%",
+       "medium": "syn 68.75%",
+       "high": "syn 69%"
+      },
+      "low": 68.5,
+      "medium": 68.75,
+      "high": 69,
+      "short_population": "Synthetic cohort 39",
+      "population_line": "Synthetic population line 39",
+      "n_line": "Synthetic n line 39",
+      "years_line": "Synthetic years line 39",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 39",
+      "evidence": "Synthetic evidence 39"
+     },
+     {
+      "id": "syn_40",
+      "source": "syn_a",
+      "signal": "nps",
+      "basis": null,
+      "unit": "score",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 70,
+       "p50": 70.25,
+       "p75": 70.5
+      },
+      "cells": {
+       "low": "syn 70%",
+       "medium": "syn 70.25%",
+       "high": "syn 70.5%"
+      },
+      "low": 70,
+      "medium": 70.25,
+      "high": 70.5,
+      "short_population": "Synthetic cohort 40",
+      "population_line": "Synthetic population line 40",
+      "n_line": "Synthetic n line 40",
+      "years_line": "Synthetic years line 40",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 40",
+      "evidence": "Synthetic evidence 40"
+     },
+     {
+      "id": "syn_41",
+      "source": "syn_b",
+      "signal": "nps",
+      "basis": null,
+      "unit": "score",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 71.5,
+       "p50": 71.75,
+       "p75": 72
+      },
+      "cells": {
+       "low": "syn 71.5%",
+       "medium": "syn 71.75%",
+       "high": "syn 72%"
+      },
+      "low": 71.5,
+      "medium": 71.75,
+      "high": 72,
+      "short_population": "Synthetic cohort 41",
+      "population_line": "Synthetic population line 41",
+      "n_line": "Synthetic n line 41",
+      "years_line": "Synthetic years line 41",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 41",
+      "evidence": "Synthetic evidence 41"
+     },
+     {
+      "id": "syn_42",
+      "source": "syn_c",
+      "signal": "nps",
+      "basis": null,
+      "unit": "score",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 73,
+       "p50": 73.25,
+       "p75": 73.5
+      },
+      "cells": {
+       "low": "syn 73%",
+       "medium": "syn 73.25%",
+       "high": "syn 73.5%"
+      },
+      "low": 73,
+      "medium": 73.25,
+      "high": 73.5,
+      "short_population": "Synthetic cohort 42",
+      "population_line": "Synthetic population line 42",
+      "n_line": "Synthetic n line 42",
+      "years_line": "Synthetic years line 42",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 42",
+      "evidence": "Synthetic evidence 42"
+     },
+     {
+      "id": "syn_43",
+      "source": "syn_a",
+      "signal": "nps",
+      "basis": null,
+      "unit": "score",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 74.5,
+       "p50": 74.75,
+       "p75": 75
+      },
+      "cells": {
+       "low": "syn 74.5%",
+       "medium": "syn 74.75%",
+       "high": "syn 75%"
+      },
+      "low": 74.5,
+      "medium": 74.75,
+      "high": 75,
+      "short_population": "Synthetic cohort 43",
+      "population_line": "Synthetic population line 43",
+      "n_line": "Synthetic n line 43",
+      "years_line": "Synthetic years line 43",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 43",
+      "evidence": "Synthetic evidence 43"
+     },
+     {
+      "id": "syn_44",
+      "source": "syn_a",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 76,
+       "p50": 76.25,
+       "p75": 76.5
+      },
+      "cells": {
+       "low": "syn 76%",
+       "medium": "syn 76.25%",
+       "high": "syn 76.5%"
+      },
+      "low": 76,
+      "medium": 76.25,
+      "high": 76.5,
+      "short_population": "Synthetic cohort 44",
+      "population_line": "Synthetic population line 44",
+      "n_line": "Synthetic n line 44",
+      "years_line": "Synthetic years line 44",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 44",
+      "evidence": "Synthetic evidence 44"
+     },
+     {
+      "id": "syn_45",
+      "source": "syn_b",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 77.5,
+       "p50": 77.75,
+       "p75": 78
+      },
+      "cells": {
+       "low": "syn 77.5%",
+       "medium": "syn 77.75%",
+       "high": "syn 78%"
+      },
+      "low": 77.5,
+      "medium": 77.75,
+      "high": 78,
+      "short_population": "Synthetic cohort 45",
+      "population_line": "Synthetic population line 45",
+      "n_line": "Synthetic n line 45",
+      "years_line": "Synthetic years line 45",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 45",
+      "evidence": "Synthetic evidence 45"
+     },
+     {
+      "id": "syn_46",
+      "source": "syn_c",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 79,
+       "p50": 79.25,
+       "p75": 79.5
+      },
+      "cells": {
+       "low": "syn 79%",
+       "medium": "syn 79.25%",
+       "high": "syn 79.5%"
+      },
+      "low": 79,
+      "medium": 79.25,
+      "high": 79.5,
+      "short_population": "Synthetic cohort 46",
+      "population_line": "Synthetic population line 46",
+      "n_line": "Synthetic n line 46",
+      "years_line": "Synthetic years line 46",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 46",
+      "evidence": "Synthetic evidence 46"
+     },
+     {
+      "id": "syn_47",
+      "source": "syn_a",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 80.5,
+       "p50": 80.75,
+       "p75": 81
+      },
+      "cells": {
+       "low": "syn 80.5%",
+       "medium": "syn 80.75%",
+       "high": "syn 81%"
+      },
+      "low": 80.5,
+      "medium": 80.75,
+      "high": 81,
+      "short_population": "Synthetic cohort 47",
+      "population_line": "Synthetic population line 47",
+      "n_line": "Synthetic n line 47",
+      "years_line": "Synthetic years line 47",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 47",
+      "evidence": "Synthetic evidence 47"
+     },
+     {
+      "id": "syn_48",
+      "source": "syn_b",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 82,
+       "p50": 82.25,
+       "p75": 82.5
+      },
+      "cells": {
+       "low": "syn 82%",
+       "medium": "syn 82.25%",
+       "high": "syn 82.5%"
+      },
+      "low": 82,
+      "medium": 82.25,
+      "high": 82.5,
+      "short_population": "Synthetic cohort 48",
+      "population_line": "Synthetic population line 48",
+      "n_line": "Synthetic n line 48",
+      "years_line": "Synthetic years line 48",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 48",
+      "evidence": "Synthetic evidence 48"
+     },
+     {
+      "id": "syn_49",
+      "source": "syn_c",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 83.5,
+       "p50": 83.75,
+       "p75": 84
+      },
+      "cells": {
+       "low": "syn 83.5%",
+       "medium": "syn 83.75%",
+       "high": "syn 84%"
+      },
+      "low": 83.5,
+      "medium": 83.75,
+      "high": 84,
+      "short_population": "Synthetic cohort 49",
+      "population_line": "Synthetic population line 49",
+      "n_line": "Synthetic n line 49",
+      "years_line": "Synthetic years line 49",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 49",
+      "evidence": "Synthetic evidence 49"
+     },
+     {
+      "id": "syn_50",
+      "source": "syn_a",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 85,
+       "p50": 85.25,
+       "p75": 85.5
+      },
+      "cells": {
+       "low": "syn 85%",
+       "medium": "syn 85.25%",
+       "high": "syn 85.5%"
+      },
+      "low": 85,
+      "medium": 85.25,
+      "high": 85.5,
+      "short_population": "Synthetic cohort 50",
+      "population_line": "Synthetic population line 50",
+      "n_line": "Synthetic n line 50",
+      "years_line": "Synthetic years line 50",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 50",
+      "evidence": "Synthetic evidence 50"
+     },
+     {
+      "id": "syn_51",
+      "source": "syn_b",
+      "signal": "grossMargin",
+      "basis": null,
+      "unit": "%",
+      "models": [
+       "saas"
+      ],
+      "markets": [
+       "fintech",
+       "software"
+      ],
+      "group": null,
+      "points": {
+       "p25": 86.5,
+       "p50": 86.75,
+       "p75": 87
+      },
+      "cells": {
+       "low": "syn 86.5%",
+       "medium": "syn 86.75%",
+       "high": "syn 87%"
+      },
+      "low": 86.5,
+      "medium": 86.75,
+      "high": 87,
+      "short_population": "Synthetic cohort 51",
+      "population_line": "Synthetic population line 51",
+      "n_line": "Synthetic n line 51",
+      "years_line": "Synthetic years line 51",
+      "source_year": 2001,
+      "data_year": 2000,
+      "place": "Synthetic page 51",
+      "evidence": "Synthetic evidence 51"
+     }
+    ]
+   }
+  },
+  "market_entry_pack19": {
+   "source_commit": "0000000000000000000000000000000000000000",
+   "countries": {}
+  },
+  "treaty_pairs": {
+   "source_commit": "0000000000000000000000000000000000000000",
+   "countries": {}
+  }
+ },
+ "missing": []
+}
